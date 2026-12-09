@@ -3,8 +3,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import AnimatedBackground from '@/components/ui/AnimatedBackground'
-import AnimatedSection from '@/components/ui/AnimatedSection'
 import {
   MapPin,
   Search,
@@ -84,7 +82,6 @@ export default function YakinimdaPage() {
   const [error, setError] = useState('')
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null)
 
-  // Filtre state'leri
   const [q, setQ] = useState('')
   const [kategori, setKategori] = useState('')
   const [fiyat, setFiyat] = useState('')
@@ -98,16 +95,14 @@ export default function YakinimdaPage() {
     return map
   }, [categories])
 
-  // Kategorileri çek
   useEffect(() => {
     const fetchCategories = async () => {
       const { data } = await supabase.from('categories').select('id, name').order('id')
       setCategories(data ?? [])
     }
-    fetchCategories()
+    void fetchCategories()
   }, [supabase])
 
-  // Konum alma fonksiyonu
   const requestLocation = useCallback((isManualRefresh = false) => {
     if (!navigator.geolocation) {
       setError('Tarayıcınız konum paylaşımını desteklemiyor.')
@@ -146,7 +141,6 @@ export default function YakinimdaPage() {
     requestLocation(false)
   }, [requestLocation])
 
-  // Veritabanından mekanları çek
   const fetchPlaces = useCallback(async () => {
     if (!userLocation) return
 
@@ -211,11 +205,10 @@ export default function YakinimdaPage() {
 
   useEffect(() => {
     if (userLocation) {
-      fetchPlaces()
+      void fetchPlaces()
     }
   }, [userLocation, fetchPlaces])
 
-  // İstemci tarafında anlık metin araması ve sıralama
   const filteredPlaces = useMemo(() => {
     const search = q.trim().toLocaleLowerCase('tr-TR')
     const list = search
@@ -249,18 +242,15 @@ export default function YakinimdaPage() {
 
   if (locationLoading) {
     return (
-      <div className="relative min-h-screen">
-        <AnimatedBackground />
-        <div className="relative z-10 flex items-center justify-center min-h-screen px-4">
-          <div className="text-center bg-white/[0.05] backdrop-blur-md border border-white/10 rounded-2xl p-8 max-w-sm w-full shadow-2xl">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 mx-auto mb-4">
-              <Navigation className="w-6 h-6 animate-pulse" />
-            </div>
-            <h2 className="text-base font-semibold text-gray-100">Konumunuz Alınıyor</h2>
-            <p className="text-xs text-gray-400 mt-1.5">
-              Çevrenizdeki en yakın mekanlar sıralanıyor...
-            </p>
+      <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] flex items-center justify-center px-4">
+        <div className="glass-panel text-center p-8 max-w-sm w-full">
+          <div className="w-12 h-12 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300 mx-auto mb-4 shadow-[0_0_24px_rgba(255,107,74,0.2)]">
+            <Navigation className="w-6 h-6 animate-pulse" />
           </div>
+          <h2 className="font-serif text-xl text-white">Konumun Alınıyor</h2>
+          <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">
+            Çevrendeki en yakın İstanbul durakları sıralanıyor...
+          </p>
         </div>
       </div>
     )
@@ -268,300 +258,330 @@ export default function YakinimdaPage() {
 
   if (error) {
     return (
-      <div className="relative min-h-screen">
-        <AnimatedBackground />
-        <div className="relative z-10 max-w-xl mx-auto px-4 py-16">
-          <AnimatedSection>
-            <div className="text-center py-12 bg-white/[0.05] backdrop-blur-md border border-white/10 rounded-2xl p-8 shadow-2xl">
-              <div className="w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 mx-auto mb-4">
-                <MapPin className="w-7 h-7" />
-              </div>
-              <p className="text-gray-300 text-sm leading-relaxed">{error}</p>
-              <button
-                type="button"
-                onClick={() => requestLocation(false)}
-                className="btn-primary mt-6 inline-flex items-center gap-2"
-              >
-                <RefreshCw className="w-4 h-4" />
-                <span>Tekrar Dene</span>
-              </button>
-            </div>
-          </AnimatedSection>
+      <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 flex items-center justify-center px-4 py-16">
+        <div className="glass-panel text-center p-8 max-w-md w-full animate-[var(--animate-page-enter)]">
+          <div className="w-14 h-14 rounded-2xl bg-red-950/60 border border-red-500/35 flex items-center justify-center text-red-300 mx-auto mb-4">
+            <MapPin className="w-7 h-7" />
+          </div>
+          <h2 className="font-serif text-xl text-white mb-2">Konuma Erişilemedi</h2>
+          <p className="text-gray-300 text-xs sm:text-sm leading-relaxed">{error}</p>
+          <button
+            type="button"
+            onClick={() => requestLocation(false)}
+            className="btn-primary mt-6"
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>Tekrar Dene</span>
+          </button>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="relative min-h-screen">
-      <AnimatedBackground />
-      <div className="relative z-10 max-w-5xl mx-auto px-4 py-12">
-        {/* Başlık ve Konum Yenile */}
-        <AnimatedSection>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium mb-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Konum Aktif</span>
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
+      {/* Boğaz Gecesi ambient ışık katmanı */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.12), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.1), transparent 65%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-10 animate-[var(--animate-page-enter)]">
+        {/* ÜST BAŞLIK & KONUM YENİLE */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-500/15 border border-secondary-400/35 text-secondary-200 text-xs font-semibold mb-3">
+              <span className="w-2 h-2 rounded-full bg-secondary-400 animate-pulse" />
+              <span>Konum Aktif</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300 shadow-[0_0_24px_rgba(255,107,74,0.18)] shrink-0">
+                <Compass className="w-5 h-5" strokeWidth={2} />
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-100 flex items-center gap-2.5">
-                <Compass className="w-7 h-7 text-amber-400 shrink-0" />
-                <span>Yakınımdaki Mekanlar</span>
+              <h1 className="display text-3xl sm:text-5xl text-white">
+                Yakınımdaki <span className="gradient-text-orange">Mekanlar</span>
               </h1>
             </div>
+            <p className="text-gray-300 text-xs sm:text-sm mt-2">
+              Bulunduğun konuma göre yürüme ve kısa sürüş mesafesindeki onaylı mekanlar.
+            </p>
+          </div>
 
+          <button
+            type="button"
+            onClick={() => requestLocation(true)}
+            disabled={isRefreshingLoc}
+            className="btn-secondary btn-sm self-start sm:self-auto shrink-0 disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-primary-400 ${isRefreshingLoc ? 'animate-spin' : ''}`} />
+            <span>{isRefreshingLoc ? 'Güncelleniyor...' : 'Konumu Yenile'}</span>
+          </button>
+        </div>
+
+        {/* MESAFE YARIÇAPI & SIRALAMA */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 mr-1">
+              Mesafe:
+            </span>
+            {RADIUS_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setMaxRadius(opt.value)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  maxRadius === opt.value
+                    ? 'bg-primary-500 text-white shadow-sm'
+                    : 'bg-[var(--color-ink-900)] hover:bg-white/[0.08] text-gray-300 border border-white/10'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="inline-flex items-center gap-1 bg-[var(--color-ink-900)] p-1 rounded-full border border-white/10">
             <button
               type="button"
-              onClick={() => requestLocation(true)}
-              disabled={isRefreshingLoc}
-              className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] backdrop-blur-md border border-white/10 hover:border-amber-400/40 text-xs font-semibold text-gray-200 transition cursor-pointer"
+              onClick={() => setSortBy('distance')}
+              className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                sortBy === 'distance' ? 'bg-primary-500 text-white shadow-sm' : 'text-gray-300 hover:text-white'
+              }`}
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${isRefreshingLoc ? 'animate-spin' : ''}`} />
-              <span>{isRefreshingLoc ? 'Güncelleniyor...' : 'Konumu Yenile'}</span>
+              En Yakın
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortBy('rating')}
+              className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                sortBy === 'rating' ? 'bg-primary-500 text-white shadow-sm' : 'text-gray-300 hover:text-white'
+              }`}
+            >
+              En Yüksek Puan
             </button>
           </div>
-        </AnimatedSection>
+        </div>
 
-        {/* Mesafe Yarıçapı & Sıralama */}
-        <AnimatedSection delay={0.05}>
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-medium text-gray-400 mr-1">Mesafe:</span>
-              {RADIUS_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setMaxRadius(opt.value)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                    maxRadius === opt.value
-                      ? 'bg-amber-400 text-slate-950 shadow-sm'
-                      : 'bg-white/[0.05] hover:bg-white/[0.1] text-gray-300 border border-white/10'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-1 bg-white/[0.05] backdrop-blur-md p-1 rounded-xl border border-white/10">
+        {/* FİLTRE PANELİ */}
+        <div className="glass-panel p-5 sm:p-6 mb-8 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-300">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-primary-400" />
+              <span>Filtrele</span>
+            </span>
+            {hasActiveFilters && (
               <button
                 type="button"
-                onClick={() => setSortBy('distance')}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  sortBy === 'distance' ? 'bg-white/15 text-amber-300' : 'text-gray-400 hover:text-gray-200'
-                }`}
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary-300 hover:text-primary-200 transition cursor-pointer"
               >
-                En Yakın
+                <X className="w-3.5 h-3.5" />
+                <span>Sıfırla</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setSortBy('rating')}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  sortBy === 'rating' ? 'bg-white/15 text-amber-300' : 'text-gray-400 hover:text-gray-200'
-                }`}
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1.5">
+                Arama
+              </label>
+              <div className="relative">
+                <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Mekan veya ilçe..."
+                  className="input-field !pl-10 !pr-9"
+                />
+                {q && (
+                  <button
+                    type="button"
+                    aria-label="Aramayı temizle"
+                    onClick={() => setQ('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1.5">
+                Kategori
+              </label>
+              <select
+                value={kategori}
+                onChange={(e) => setKategori(e.target.value)}
+                className="input-field cursor-pointer"
               >
-                En Yüksek Puan
-              </button>
+                <option value="">Tümü</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1.5">
+                Fiyat Aralığı
+              </label>
+              <select
+                value={fiyat}
+                onChange={(e) => setFiyat(e.target.value)}
+                className="input-field cursor-pointer"
+              >
+                <option value="">Tümü</option>
+                <option value="1">₺ · Ekonomik</option>
+                <option value="2">₺₺ · Orta</option>
+                <option value="3">₺₺₺ · Üst Segment</option>
+                <option value="4">₺₺₺₺ · Lüks</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1.5">
+                Minimum Puan
+              </label>
+              <select
+                value={minPuan}
+                onChange={(e) => setMinPuan(e.target.value)}
+                className="input-field cursor-pointer"
+              >
+                <option value="">Seçiniz</option>
+                <option value="4">4+ Yıldız</option>
+                <option value="3">3+ Yıldız</option>
+                <option value="2">2+ Yıldız</option>
+                <option value="1">1+ Yıldız</option>
+              </select>
             </div>
           </div>
-        </AnimatedSection>
+        </div>
 
-        {/* Filtre Paneli (Orijinal glassmorphism stili) */}
-        <AnimatedSection delay={0.1}>
-          <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-6 mb-8 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-300">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
-                <span>Filtrele</span>
-              </span>
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  <span>Sıfırla</span>
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Arama</label>
-                <div className="relative">
-                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="Mekan veya ilçe..."
-                    className="input-field pl-9 pr-8"
-                  />
-                  {q && (
-                    <button
-                      type="button"
-                      onClick={() => setQ('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Kategori</label>
-                <select value={kategori} onChange={(e) => setKategori(e.target.value)} className="input-field">
-                  <option value="">Tümü</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Fiyat Aralığı</label>
-                <select value={fiyat} onChange={(e) => setFiyat(e.target.value)} className="input-field">
-                  <option value="">Tümü</option>
-                  <option value="1">₺</option>
-                  <option value="2">₺₺</option>
-                  <option value="3">₺₺₺</option>
-                  <option value="4">₺₺₺₺</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Minimum Puan</label>
-                <select value={minPuan} onChange={(e) => setMinPuan(e.target.value)} className="input-field">
-                  <option value="">Seçiniz</option>
-                  <option value="4">4+ Yıldız</option>
-                  <option value="3">3+ Yıldız</option>
-                  <option value="2">2+ Yıldız</option>
-                  <option value="1">1+ Yıldız</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </AnimatedSection>
-
-        {/* Sonuç Sayısı */}
+        {/* SONUÇ SAYISI */}
         {!loading && (
           <div className="flex items-center justify-between text-xs text-gray-400 mb-4 px-1">
             <span>
-              <strong className="text-gray-100">{filteredPlaces.length}</strong> mekan bulundu
+              <strong className="text-white">{filteredPlaces.length}</strong> mekan bulundu
               {maxRadius > 0 ? ` (${maxRadius} km çevrede)` : ''}
             </span>
           </div>
         )}
 
-        {/* Sonuçlar */}
+        {/* SONUÇLAR */}
         {loading ? (
           <div className="space-y-4">
             {[...Array(4)].map((_, i) => (
               <div
                 key={i}
-                className="h-28 rounded-2xl bg-white/[0.04] backdrop-blur-md border border-white/10 animate-pulse"
+                className="h-28 rounded-2xl bg-[var(--color-ink-900)]/75 border border-white/10 animate-pulse"
               />
             ))}
           </div>
         ) : filteredPlaces.length > 0 ? (
-          <div className="space-y-4">
-            {filteredPlaces.map((place, index) => {
+          <div className="stagger space-y-4">
+            {filteredPlaces.map((place) => {
               const catName = place.category_id ? categoryMap.get(Number(place.category_id)) : null
               const priceLabel = formatPriceRange(place.price_range)
               const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`
 
               return (
-                <AnimatedSection key={place.id} delay={Math.min(index * 0.04, 0.3)}>
-                  <div className="group bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 hover:border-amber-400/35 rounded-2xl p-5 md:p-6 transition-all">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      {/* Sol Bilgi Alanı */}
-                      <Link href={`/mekan/${place.id}`} className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1.5">
-                          {catName && (
-                            <span className="px-2.5 py-0.5 rounded-md bg-amber-400/15 border border-amber-400/25 text-amber-300 text-xs font-semibold">
-                              {catName}
-                            </span>
-                          )}
-                          {priceLabel && (
-                            <span className="px-2 py-0.5 rounded-md bg-white/10 text-gray-300 text-xs font-medium">
-                              {priceLabel}
-                            </span>
-                          )}
-                        </div>
-
-                        <h2 className="text-lg md:text-xl font-bold text-gray-100 group-hover:text-amber-300 transition truncate">
-                          {place.name}
-                        </h2>
-
-                        <p className="text-gray-400 text-sm mt-1 truncate flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                          <span className="truncate">{place.address}</span>
-                        </p>
-
-                        <div className="flex items-center gap-3 mt-2.5 text-xs">
-                          <span className="inline-flex items-center gap-1 font-semibold text-amber-400">
-                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                            <span>{Number(place.average_rating).toFixed(1)}</span>
-                            <span className="text-gray-400 font-normal">({place.total_reviews} yorum)</span>
+                <div key={place.id} className="glass-card group p-5 sm:p-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    {/* Sol Bilgi Alanı */}
+                    <Link href={`/mekan/${place.id}`} className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap mb-2">
+                        {catName && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-secondary-500/15 border border-secondary-400/30 text-secondary-200 text-xs font-semibold">
+                            {catName}
                           </span>
-
-                          <span className="text-gray-600">•</span>
-
-                          <span className="inline-flex items-center gap-1 text-gray-300">
-                            <Footprints className="w-3.5 h-3.5 text-gray-400" />
-                            <span>{estimateWalkTime(place.distance_km)}</span>
+                        )}
+                        {priceLabel && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--color-ink-900)] border border-white/10 text-gray-300 text-xs font-medium">
+                            {priceLabel}
                           </span>
-                        </div>
-                      </Link>
-
-                      {/* Sağ Mesafe & Yol Tarifi Alanı */}
-                      <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/10 shrink-0">
-                        <div className="sm:text-right">
-                          <div className="text-2xl font-bold text-amber-400 leading-none">
-                            {place.distance_km < 1
-                              ? `${Math.round(place.distance_km * 1000)} m`
-                              : `${place.distance_km.toFixed(1)} km`}
-                          </div>
-                          <p className="text-xs text-gray-400 mt-0.5">mesafede</p>
-                        </div>
-
-                        <a
-                          href={mapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-amber-400 text-gray-100 hover:text-slate-950 border border-white/15 hover:border-amber-400 text-xs font-semibold transition"
-                        >
-                          <Navigation className="w-3.5 h-3.5" />
-                          <span>Yol Tarifi</span>
-                          <ExternalLink className="w-3 h-3 opacity-75" />
-                        </a>
+                        )}
                       </div>
+
+                      <h2 className="font-serif text-xl sm:text-2xl text-white group-hover:text-primary-300 transition-colors truncate">
+                        {place.name}
+                      </h2>
+
+                      <p className="text-gray-400 text-xs sm:text-sm mt-1 truncate flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-primary-400 shrink-0" />
+                        <span className="truncate">{place.address}</span>
+                      </p>
+
+                      <div className="flex items-center gap-3 mt-3 text-xs">
+                        <span className="inline-flex items-center gap-1 font-semibold text-gold-300">
+                          <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" />
+                          <span>{Number(place.average_rating).toFixed(1)}</span>
+                          <span className="text-gray-400 font-normal">
+                            ({place.total_reviews || 0} yorum)
+                          </span>
+                        </span>
+
+                        <span className="text-gray-600">•</span>
+
+                        <span className="inline-flex items-center gap-1 text-gray-300">
+                          <Footprints className="w-3.5 h-3.5 text-secondary-300" />
+                          <span>{estimateWalkTime(place.distance_km)}</span>
+                        </span>
+                      </div>
+                    </Link>
+
+                    {/* Sağ Mesafe & Yol Tarifi Alanı */}
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/10 shrink-0">
+                      <div className="sm:text-right">
+                        <div className="font-serif text-2xl sm:text-3xl font-bold text-primary-300 leading-none">
+                          {place.distance_km < 1
+                            ? `${Math.round(place.distance_km * 1000)} m`
+                            : `${place.distance_km.toFixed(1)} km`}
+                        </div>
+                        <p className="text-[11px] text-gray-400 mt-1">mesafede</p>
+                      </div>
+
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary btn-sm hover:!border-primary-400/50 hover:!text-primary-200"
+                      >
+                        <Navigation className="w-3.5 h-3.5 text-primary-400" />
+                        <span>Yol Tarifi</span>
+                        <ExternalLink className="w-3 h-3 opacity-75" />
+                      </a>
                     </div>
                   </div>
-                </AnimatedSection>
+                </div>
               )
             })}
           </div>
         ) : (
-          <div className="text-center py-16 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl px-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-gray-300 mx-auto mb-3">
+          <div className="glass-card text-center py-14 px-6">
+            <div className="w-12 h-12 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300 mx-auto mb-3">
               <MapPin className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-semibold text-gray-100">Kriterlere uygun yakın mekan bulunamadı</h3>
-            <p className="text-xs md:text-sm text-gray-400 mt-1 max-w-md mx-auto">
-              Mesafe yarıçapını artırabilir veya aktif filtreleri sıfırlayabilirsiniz.
+            <h3 className="font-serif text-xl text-white">Kriterlere uygun yakın mekan bulunamadı</h3>
+            <p className="text-xs sm:text-sm text-gray-400 mt-1.5 max-w-md mx-auto leading-relaxed">
+              Mesafe yarıçapını artırabilir veya aktif filtreleri sıfırlayarak çevrendeki tüm durakları görebilirsin.
             </p>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/30 text-xs font-semibold transition cursor-pointer"
+                className="btn-secondary btn-sm mt-5"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 text-primary-400" />
                 <span>Filtreleri Temizle</span>
               </button>
             )}

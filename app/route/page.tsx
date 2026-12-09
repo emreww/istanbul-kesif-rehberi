@@ -64,8 +64,8 @@ type LatLng = [number, number]
 interface RouteLeg {
   distanceKm: number
   durationMin: number
-  startIdx: number // path içindeki başlangıç indeksi
-  endIdx: number // path içindeki bitiş indeksi
+  startIdx: number
+  endIdx: number
 }
 
 interface RouteResult {
@@ -73,7 +73,7 @@ interface RouteResult {
   legs: RouteLeg[]
   distanceKm: number
   durationMin: number
-  approximate: boolean // true: yol verisi alınamadı, kuş uçuşu çizildi
+  approximate: boolean
   mode: TravelMode
 }
 
@@ -91,17 +91,9 @@ const ISTANBUL_DISTRICTS = [
   'Ümraniye', 'Üsküdar', 'Zeytinburnu',
 ]
 
-const inputClass =
-  'w-full rounded-xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/70 focus:ring-2 focus:ring-amber-400/15 transition-all'
-
-// Rota servisleri. Kendi OSRM sunucunuz varsa .env ile değiştirin:
-// NEXT_PUBLIC_ROUTING_CAR_URL=https://osrm.siteniz.com
-// NEXT_PUBLIC_ROUTING_FOOT_URL=https://osrm-foot.siteniz.com
-// Not: herkese açık demo sunucuların kullanım limiti vardır; yoğun trafikte kendi sunucunuzu kullanın.
 const ROUTING_BASE: Record<TravelMode, string> = {
   driving: process.env.NEXT_PUBLIC_ROUTING_CAR_URL ?? 'https://routing.openstreetmap.de/routed-car',
   walking: process.env.NEXT_PUBLIC_ROUTING_FOOT_URL ?? 'https://routing.openstreetmap.de/routed-foot',
-  // OSRM toplu taşıma desteklemez: araç geometrisi + tahmini süre kullanılır
   transit: process.env.NEXT_PUBLIC_ROUTING_CAR_URL ?? 'https://routing.openstreetmap.de/routed-car',
 }
 
@@ -112,8 +104,8 @@ const MODE_META: Record<TravelMode, { label: string; emoji: string }> = {
 }
 
 const ROUTE_THEME = {
-  main: '#1A73E8',
-  casing: '#0B3D91',
+  main: '#ff6b4a',
+  casing: '#7c2210',
   approx: '#64748b',
 }
 
@@ -127,19 +119,19 @@ const ROUTE_CSS = `
   display: inline-block;
   transform: translate(-50%, -50%);
   white-space: nowrap;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 9999px;
-  background: rgba(7, 11, 20, 0.92);
-  color: #e2e8f0;
-  border: 1px solid rgba(26, 115, 232, 0.65);
+  background: rgba(11, 15, 25, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 107, 74, 0.6);
   font: 700 11px/1.2 system-ui, sans-serif;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
-.route-leg-label.is-approx > div { border-color: rgba(148, 163, 184, 0.7); color: #cbd5e1; }
+.route-leg-label.is-approx > div { border-color: rgba(148, 163, 184, 0.6); color: #cbd5e1; }
 .route-arrow { background: transparent !important; border: none !important; pointer-events: none; }
 .route-tooltip {
-  background: #070b14; color: #f1f5f9; border: 1px solid #1e293b;
-  border-radius: 8px; font: 600 12px system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.4);
+  background: #0b0f19; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px; font: 600 12px system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.5);
 }
 .route-tooltip::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -175,7 +167,6 @@ function extractDistrict(address?: string): string {
   return 'Diğer'
 }
 
-// Haversine mesafe (km)
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371
   const dLat = ((lat2 - lat1) * Math.PI) / 180
@@ -210,7 +201,6 @@ function pathLengthKm(path: LatLng[]): number {
   return total
 }
 
-// Yol boyunca her `spacingKm` mesafede (ilk nokta spacing/2'de) konum + yön üretir.
 function pointsAlongPath(path: LatLng[], spacingKm: number) {
   const out: { pos: LatLng; bearing: number; at: number }[] = []
   if (path.length < 2 || spacingKm <= 0) return out
@@ -237,7 +227,6 @@ function pointsAlongPath(path: LatLng[], spacingKm: number) {
   return out
 }
 
-// Rota geometrisi üzerinde her durağa en yakın indeksi (ileri yönlü) bulur.
 function snapIndices(path: LatLng[], points: LatLng[]): number[] {
   const idx: number[] = []
   let from = 0
@@ -311,7 +300,6 @@ function buildFallbackRoute(points: LatLng[], mode: TravelMode): RouteResult {
 export default function RoutePlannerPage() {
   const supabase = useMemo(() => createClient(), [])
 
-  // Stateler
   const [categories, setCategories] = useState<CategoryItem[]>([])
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
   const [categoryRawPlaces, setCategoryRawPlaces] = useState<Place[]>([])
@@ -330,27 +318,24 @@ export default function RoutePlannerPage() {
   const [isRoutingLoading, setIsRoutingLoading] = useState(false)
   const [routeResult, setRouteResult] = useState<RouteResult | null>(null)
 
-  // Leaflet refleri
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapInstanceRef = useRef<any>(null)
   const userMarkerRef = useRef<any>(null)
   const leafletLibRef = useRef<any>(null)
   const routeRendererRef = useRef<any>(null)
-  const routeCacheRef = useRef<Map<string, RouteResult>>(new Map())
-  const sidebarOpenRef = useRef(isSidebarOpen)
+  const routeCacheRef = useRef(new Map<string, RouteResult>())
+  const sidebarOpenRef = useRef<boolean>(isSidebarOpen)
 
   useEffect(() => {
     sidebarOpenRef.current = isSidebarOpen
   }, [isSidebarOpen])
 
-  // Mobil ekran tespiti
   useEffect(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       setIsSidebarOpen(false)
     }
   }, [])
 
-  // Sidebar açılıp kapandığında harita boyutunu yenile
   useEffect(() => {
     if (!mapInstanceRef.current || !leafletLoaded) return
     const timer = setTimeout(() => {
@@ -359,7 +344,6 @@ export default function RoutePlannerPage() {
     return () => clearTimeout(timer)
   }, [isSidebarOpen, leafletLoaded])
 
-  // Kullanıcı Konumu
   const handleGetUserLocation = useCallback(() => {
     if (!navigator.geolocation) {
       alert('Tarayıcınız konum servisini desteklemiyor.')
@@ -386,7 +370,6 @@ export default function RoutePlannerPage() {
     )
   }, [])
 
-  // İlk açılışta sessiz konum kontrolü
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -399,12 +382,10 @@ export default function RoutePlannerPage() {
     }
   }, [])
 
-  // Konum yoksa "konumdan başla" kapanır
   useEffect(() => {
     if (!userLocation) setStartFromUser(false)
   }, [userLocation])
 
-  // Durak Ekle
   const handleAddStop = useCallback((place: Place) => {
     setSelectedStops((prev) => {
       if (prev.some((s) => s.place.id === place.id)) return prev
@@ -417,7 +398,6 @@ export default function RoutePlannerPage() {
     })
   }, [])
 
-  // Kategorileri Yükle
   useEffect(() => {
     let isCancelled = false
 
@@ -444,7 +424,7 @@ export default function RoutePlannerPage() {
       }
     }
 
-    fetchCategories()
+    void fetchCategories()
     return () => {
       isCancelled = true
     }
@@ -455,7 +435,6 @@ export default function RoutePlannerPage() {
     [categories, selectedCategoryId]
   )
 
-  // Seçili Kategoriye Göre Her İlçeden En Yüksek Yıldızlı Mekanları Çek
   useEffect(() => {
     let isCancelled = false
 
@@ -539,13 +518,12 @@ export default function RoutePlannerPage() {
       }
     }
 
-    fetchPlacesByCategory()
+    void fetchPlacesByCategory()
     return () => {
       isCancelled = true
     }
   }, [supabase, selectedCategoryId, selectedCategoryObj?.name, selectedCategoryObj?.icon])
 
-  // Mesafe ve arama filtresi uygulanmış kategori mekanları
   const categoryPlaces = useMemo(() => {
     if (!selectedCategoryId) return []
 
@@ -567,7 +545,6 @@ export default function RoutePlannerPage() {
     )
   }, [categoryRawPlaces, selectedCategoryId, searchQuery, userLocation])
 
-  // Rota noktaları: (opsiyonel) kullanıcı konumu + duraklar
   const routePoints = useMemo<LatLng[]>(() => {
     const pts: LatLng[] = []
     if (startFromUser && userLocation) pts.push([userLocation.lat, userLocation.lng])
@@ -575,13 +552,11 @@ export default function RoutePlannerPage() {
     return pts
   }, [selectedStops, startFromUser, userLocation])
 
-  // Sıra değişimi cluster'ı etkilemesin diye sıralanmış id anahtarı
   const selectedKey = useMemo(
     () => selectedStops.map((s) => s.place.id).sort().join(','),
     [selectedStops]
   )
 
-  // En yakın komşu algoritması ile durak sıralama
   const handleSortByProximity = useCallback(() => {
     if (selectedStops.length <= 1) return
 
@@ -654,9 +629,6 @@ export default function RoutePlannerPage() {
 
       L.control.zoom({ position: 'bottomright' }).addTo(map)
 
-      // Rota için ayrı katman (pane) + SVG renderer:
-      // canvas yerine SVG kullanıldığı için çizgi animasyonu (CSS) ve tooltip çalışır,
-      // pane sayesinde rota her zaman pinlerin altında, karoların üstünde kalır.
       map.createPane('routePane')
       map.getPane('routePane').style.zIndex = '450'
       routeRendererRef.current = L.svg({ pane: 'routePane', padding: 0.5 })
@@ -669,7 +641,7 @@ export default function RoutePlannerPage() {
       setLeafletLoaded(true)
     }
 
-    initMap()
+    void initMap()
 
     return () => {
       isMounted = false
@@ -702,7 +674,7 @@ export default function RoutePlannerPage() {
             position: absolute;
             width: 22px;
             height: 22px;
-            background: rgba(59, 130, 246, 0.35);
+            background: rgba(20, 168, 159, 0.35);
             border-radius: 50%;
           "></div>
           <div style="
@@ -711,10 +683,10 @@ export default function RoutePlannerPage() {
             height: 14px;
             top: 4px;
             left: 4px;
-            background: #2563eb;
+            background: #14a89f;
             border: 2px solid #ffffff;
             border-radius: 50%;
-            box-shadow: 0 0 10px rgba(37,99,235,0.7);
+            box-shadow: 0 0 12px rgba(20,168,159,0.75);
           "></div>
         </div>
       `,
@@ -728,8 +700,8 @@ export default function RoutePlannerPage() {
     }).addTo(map)
 
     marker.bindPopup(`
-      <div style="font-family: sans-serif; color: #0f172a; padding: 4px; text-align: center;">
-        <h4 style="margin:2px 0 0 0; font-size:13px; font-weight:800; color:#2563eb;">ŞU ANKİ KONUMUNUZ</h4>
+      <div style="font-family: sans-serif; color: #0b0f19; padding: 4px; text-align: center;">
+        <h4 style="margin:2px 0 0 0; font-size:13px; font-weight:800; color:#0f847d;">ŞU ANKİ KONUMUNUZ</h4>
       </div>
     `)
 
@@ -790,9 +762,9 @@ export default function RoutePlannerPage() {
             width: 28px;
             height: 28px;
             border-radius: 9999px;
-            background: #09090b;
-            border: 2.5px solid #ef4444;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 0 8px rgba(239, 68, 68, 0.35);
+            background: #0b0f19;
+            border: 2.5px solid #ff6b4a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 0 10px rgba(255, 107, 74, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -809,19 +781,19 @@ export default function RoutePlannerPage() {
 
       const distText =
         typeof place.distanceFromUser === 'number'
-          ? `<span style="color:#d97706; font-weight:600;"> • ${place.distanceFromUser.toFixed(1)} km</span>`
+          ? `<span style="color:#e64b2a; font-weight:600;"> • ${place.distanceFromUser.toFixed(1)} km</span>`
           : ''
 
       marker.bindPopup(`
-        <div style="font-family: sans-serif; color: #0f172a; padding: 4px; min-width: 175px;">
+        <div style="font-family: sans-serif; color: #0b0f19; padding: 4px; min-width: 175px;">
           <h4 style="margin:0 0 4px 0; font-size:14px; font-weight:700;">${escapeHtml(place.name)}</h4>
-          <p style="margin:0 0 8px 0; font-size:12px; color:#64748b;">${escapeHtml(place.address || '')}${distText} • ★ ${Number(place.average_rating).toFixed(1)}</p>
+          <p style="margin:0 0 8px 0; font-size:12px; color:#475569;">${escapeHtml(place.address || '')}${distText} • ★ ${Number(place.average_rating).toFixed(1)}</p>
           <button data-place-id="${escapeHtml(place.id)}" class="js-add-stop-btn" style="
-            background: #f59e0b;
-            color: #090d16;
+            background: #ff6b4a;
+            color: #ffffff;
             border: none;
             padding: 6px 10px;
-            border-radius: 8px;
+            border-radius: 9999px;
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
@@ -883,8 +855,8 @@ export default function RoutePlannerPage() {
         html: `
           <div style="
             position: relative;
-            background: ${active ? 'linear-gradient(135deg, #ffffff, #fde68a)' : 'linear-gradient(135deg, #fbbf24, #d97706)'};
-            color: #090d16;
+            background: ${active ? 'linear-gradient(135deg, #ffffff, #ffd9ce)' : 'linear-gradient(135deg, #ff8a70, #ff6b4a)'};
+            color: ${active ? '#0b0f19' : '#ffffff'};
             width: 32px;
             height: 32px;
             border-radius: 50% 50% 50% 0;
@@ -892,8 +864,8 @@ export default function RoutePlannerPage() {
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(245, 158, 11, ${active ? 0.8 : 0.45});
-            border: 2px solid ${active ? '#f59e0b' : '#ffffff'};
+            box-shadow: 0 4px 14px rgba(255, 107, 74, ${active ? 0.85 : 0.5});
+            border: 2px solid ${active ? '#ff6b4a' : '#ffffff'};
             cursor: pointer;
           ">
             <span style="transform: rotate(45deg); font-weight: 800; font-size: 13px;">${idx + 1}</span>
@@ -911,10 +883,10 @@ export default function RoutePlannerPage() {
       })
 
       marker.bindPopup(`
-        <div style="font-family: sans-serif; color: #0f172a; padding: 4px;">
-          <div style="font-size: 10px; font-weight: 800; color: #d97706; text-transform: uppercase;">DURAK #${idx + 1}</div>
+        <div style="font-family: sans-serif; color: #0b0f19; padding: 4px;">
+          <div style="font-size: 10px; font-weight: 800; color: #e64b2a; text-transform: uppercase;">DURAK #${idx + 1}</div>
           <h4 style="margin:2px 0 4px 0; font-size:14px; font-weight:700;">${escapeHtml(stop.place.name)}</h4>
-          <p style="margin:0 0 6px 0; font-size:12px; color:#64748b;">${escapeHtml(stop.place.address || '')}</p>
+          <p style="margin:0 0 6px 0; font-size:12px; color:#475569;">${escapeHtml(stop.place.address || '')}</p>
         </div>
       `)
 
@@ -933,7 +905,6 @@ export default function RoutePlannerPage() {
     }
   }, [selectedStops, activeStopIndex, leafletLoaded])
 
-  // Tek durak eklenince o noktaya odaklan
   useEffect(() => {
     const map = mapInstanceRef.current
     if (!map || !leafletLoaded || selectedStops.length !== 1) return
@@ -943,7 +914,7 @@ export default function RoutePlannerPage() {
   }, [selectedStops.length, leafletLoaded])
 
   /* ---------------------------------------------------------------- */
-  /* Rota verisi (OSRM) — debounce + iptal + önbellek + zaman aşımı    */
+  /* Rota verisi (OSRM)                                                */
   /* ---------------------------------------------------------------- */
 
   useEffect(() => {
@@ -981,7 +952,6 @@ export default function RoutePlannerPage() {
 
         const path: LatLng[] = route.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]])
 
-        // Durakların yol üzerindeki (snap edilmiş) konumları → bacak (leg) sınırları
         const snapped: LatLng[] =
           Array.isArray(data.waypoints) && data.waypoints.length === routePoints.length
             ? data.waypoints.map((w: any) => [w.location[1], w.location[0]] as LatLng)
@@ -1049,7 +1019,6 @@ export default function RoutePlannerPage() {
     const baseWeight = mode === 'driving' ? 6 : 5
     const mainColor = approximate ? ROUTE_THEME.approx : ROUTE_THEME.main
 
-    // 1) Dış gölge (casing) — yürüyüşte noktalı çizgiyle çakışmasın diye yok
     if (mode !== 'walking') {
       layers.push(
         L.polyline(path, {
@@ -1062,7 +1031,6 @@ export default function RoutePlannerPage() {
       )
     }
 
-    // 2) Ana çizgi
     layers.push(
       L.polyline(path, {
         ...common,
@@ -1075,7 +1043,6 @@ export default function RoutePlannerPage() {
       })
     )
 
-    // 3) Akan yön animasyonu (sadece gerçek araç rotasında)
     if (mode === 'driving' && !approximate) {
       layers.push(
         L.polyline(path, {
@@ -1090,7 +1057,6 @@ export default function RoutePlannerPage() {
       )
     }
 
-    // 4) Her bacak için: tooltip alanı, süre/mesafe etiketi, yön okları
     legs.forEach((leg, i) => {
       const seg = path.slice(leg.startIdx, leg.endIdx + 1)
       if (seg.length < 2) return
@@ -1109,7 +1075,6 @@ export default function RoutePlannerPage() {
       const segKm = pathLengthKm(seg)
       if (segKm <= 0) return
 
-      // Orta nokta etiketi
       if (legs.length <= 12) {
         const mid = pointsAlongPath(seg, segKm)[0]
         if (mid) {
@@ -1128,7 +1093,6 @@ export default function RoutePlannerPage() {
         }
       }
 
-      // Yön okları — mesafeye göre aralıklı, etiketle çakışmaz
       if (segKm >= 0.4) {
         const spacing = Math.min(Math.max(segKm / 5, 0.35), 2.5)
         const clearance = Math.max(0.15, segKm * 0.08)
@@ -1167,7 +1131,6 @@ export default function RoutePlannerPage() {
     }
   }, [routeResult, leafletLoaded])
 
-  // Yeni rota geldiğinde görünüm: panel/mobil sheet alanını hesaba katarak sığdır
   useEffect(() => {
     const L = leafletLibRef.current
     const map = mapInstanceRef.current
@@ -1254,7 +1217,6 @@ export default function RoutePlannerPage() {
     )
   }, [routePoints, travelMode])
 
-  // Sidebar'daki durak öncesi bacak bilgisi
   const getLegBeforeStop = useCallback(
     (idx: number): RouteLeg | null => {
       if (!routeResult) return null
@@ -1271,12 +1233,12 @@ export default function RoutePlannerPage() {
   /* ---------------------------------------------------------------- */
 
   return (
-    <div className="relative w-full h-[calc(100dvh-64px)] overflow-hidden bg-[#070b14] text-slate-100 flex flex-col md:flex-row">
+    <div className="relative w-full h-[calc(100dvh-64px)] overflow-hidden bg-[var(--color-ink-950)] text-gray-100 flex flex-col md:flex-row">
       <style>{ROUTE_CSS}</style>
 
       {/* SOL / ALT PANEL */}
       <div
-        className={`fixed md:relative inset-x-0 bottom-0 z-30 transition-all duration-300 flex flex-col bg-[#0c1220]/95 backdrop-blur-xl border-t md:border-t-0 md:border-r border-slate-800/90 shadow-2xl ${
+        className={`fixed md:relative inset-x-0 bottom-0 z-30 transition-all duration-300 flex flex-col bg-[var(--color-ink-950)]/95 backdrop-blur-xl border-t md:border-t-0 md:border-r border-white/10 shadow-2xl ${
           isSidebarOpen
             ? 'h-[80dvh] md:h-full w-full md:w-[420px] lg:w-[460px]'
             : 'h-14 md:h-full w-full md:w-0 md:overflow-hidden'
@@ -1284,23 +1246,27 @@ export default function RoutePlannerPage() {
       >
         {/* Panel Header & Mobil Tutamaç */}
         <div
-          className="p-3 md:p-4 border-b border-slate-800/80 bg-[#070b14]/80 cursor-pointer md:cursor-default"
+          className="p-3.5 md:p-4 border-b border-white/10 bg-[var(--color-ink-900)]/75 cursor-pointer md:cursor-default"
           onClick={() => {
             if (typeof window !== 'undefined' && window.innerWidth < 768) {
               setIsSidebarOpen((prev) => !prev)
             }
           }}
         >
-          <div className="w-12 h-1.5 bg-slate-700 rounded-full mx-auto mb-2 md:hidden" />
+          <div className="w-12 h-1.5 bg-white/15 rounded-full mx-auto mb-2.5 md:hidden" />
 
-          <div className="flex items-center justify-between mb-2 md:mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-amber-400/10 border border-amber-400/25 flex items-center justify-center text-amber-400">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300">
                 <Compass className="w-4 h-4" strokeWidth={2} />
               </div>
-              <h1 className="font-serif text-base md:text-lg text-white">Rota Planlayıcı</h1>
+              <div>
+                <h1 className="font-serif text-lg md:text-xl text-white leading-none">
+                  Rota Planlayıcı
+                </h1>
+              </div>
               {selectedStops.length > 0 && (
-                <span className="md:hidden px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-semibold">
+                <span className="md:hidden px-2 py-0.5 rounded-full bg-primary-500/20 text-primary-300 border border-primary-400/35 text-xs font-semibold">
                   {selectedStops.length} Durak
                 </span>
               )}
@@ -1310,14 +1276,15 @@ export default function RoutePlannerPage() {
               <Link
                 href="/kesfet"
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary-300 hover:text-primary-200 transition"
               >
                 <span>Mekanlar</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <button
                 type="button"
-                className="md:hidden text-slate-400 hover:text-white p-1"
+                aria-label={isSidebarOpen ? 'Paneli kapat' : 'Paneli aç'}
+                className="md:hidden text-gray-400 hover:text-white p-1"
                 onClick={(e) => {
                   e.stopPropagation()
                   setIsSidebarOpen((prev) => !prev)
@@ -1328,12 +1295,12 @@ export default function RoutePlannerPage() {
             </div>
           </div>
 
-          {/* Seyahat Modu Seçici */}
+          {/* Seyahat Modu & Konum Araçları */}
           <div
             className={`${isSidebarOpen ? 'block' : 'hidden md:block'}`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="grid grid-cols-3 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 mb-3">
+            <div className="grid grid-cols-3 gap-1 bg-[var(--color-ink-950)] p-1 rounded-full border border-white/10 mb-3">
               {(
                 [
                   { mode: 'driving', Icon: Car },
@@ -1345,10 +1312,10 @@ export default function RoutePlannerPage() {
                   key={mode}
                   type="button"
                   onClick={() => setTravelMode(mode)}
-                  className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  className={`flex items-center justify-center gap-1.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     travelMode === mode
-                      ? 'bg-amber-400 text-slate-950 shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-primary-500 text-white shadow-sm'
+                      : 'text-gray-400 hover:text-white'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" strokeWidth={2} />
@@ -1362,10 +1329,10 @@ export default function RoutePlannerPage() {
                 type="button"
                 onClick={handleGetUserLocation}
                 disabled={isLocating}
-                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition border cursor-pointer ${
+                className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition border cursor-pointer ${
                   userLocation
-                    ? 'bg-sky-500/15 text-sky-300 border-sky-400/30'
-                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-amber-400/40'
+                    ? 'bg-secondary-500/15 text-secondary-200 border-secondary-400/35'
+                    : 'bg-[var(--color-ink-950)] text-gray-300 border-white/10 hover:border-primary-400/40'
                 }`}
               >
                 <Navigation className="w-3.5 h-3.5" strokeWidth={2} />
@@ -1377,10 +1344,10 @@ export default function RoutePlannerPage() {
                   type="button"
                   onClick={() => setStartFromUser((v) => !v)}
                   title="Rotayı bulunduğum konumdan başlat"
-                  className={`py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition border cursor-pointer ${
+                  className={`py-1.5 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition border cursor-pointer ${
                     startFromUser
-                      ? 'bg-sky-500/25 text-sky-200 border-sky-400/50'
-                      : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-sky-400/40'
+                      ? 'bg-secondary-500/25 text-secondary-200 border-secondary-400/50'
+                      : 'bg-[var(--color-ink-950)] text-gray-300 border-white/10 hover:border-secondary-400/40'
                   }`}
                 >
                   <Flag className="w-3.5 h-3.5" strokeWidth={2} />
@@ -1392,7 +1359,7 @@ export default function RoutePlannerPage() {
                 <button
                   type="button"
                   onClick={handleSortByProximity}
-                  className="py-1.5 px-3 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/25 transition flex items-center gap-1.5 cursor-pointer"
+                  className="py-1.5 px-3 rounded-full text-xs font-semibold bg-gold-500/15 text-gold-300 border border-gold-400/35 hover:bg-gold-500/25 transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5" strokeWidth={2} />
                   <span>Akıllı Sırala</span>
@@ -1406,9 +1373,9 @@ export default function RoutePlannerPage() {
         {isSidebarOpen && (
           <>
             {/* Kategori Seçimi ve Kategori İçi Arama */}
-            <div className="p-3 md:p-4 border-b border-slate-800/80 space-y-2.5">
+            <div className="p-3.5 md:p-4 border-b border-white/10 space-y-2.5">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
                   Kategori Seçin
                 </label>
                 <select
@@ -1419,10 +1386,12 @@ export default function RoutePlannerPage() {
                     setSearchQuery('')
                   }}
                   disabled={loadingCategories}
-                  className={inputClass}
+                  className="input-field cursor-pointer"
                 >
                   <option value="">
-                    {loadingCategories ? 'Kategoriler yükleniyor...' : 'Kategori seçiniz (Harita boş başlar)'}
+                    {loadingCategories
+                      ? 'Kategoriler yükleniyor...'
+                      : 'Kategori seçiniz (Harita boş başlar)'}
                   </option>
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
@@ -1435,7 +1404,7 @@ export default function RoutePlannerPage() {
               {selectedCategoryId && (
                 <div className="relative">
                   <Search
-                    className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     strokeWidth={1.8}
                   />
                   <input
@@ -1443,13 +1412,14 @@ export default function RoutePlannerPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={`${selectedCategoryObj?.name || 'Kategori'} içinde ara...`}
-                    className={`${inputClass} pl-9 pr-8`}
+                    className="input-field !pl-10 !pr-9"
                   />
                   {searchQuery && (
                     <button
                       type="button"
+                      aria-label="Aramayı temizle"
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-0.5 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1458,27 +1428,27 @@ export default function RoutePlannerPage() {
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3 md:p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto p-3.5 md:p-4 space-y-4">
               {!selectedCategoryId ? (
-                <div className="text-center py-6 px-4 bg-slate-900/60 border border-slate-800/90 rounded-2xl">
-                  <div className="w-11 h-11 mx-auto mb-2.5 rounded-xl bg-amber-400/10 border border-amber-400/25 flex items-center justify-center text-amber-400">
+                <div className="glass-card text-center py-7 px-4">
+                  <div className="w-11 h-11 mx-auto mb-3 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300">
                     <FolderOpen className="w-5 h-5" strokeWidth={1.8} />
                   </div>
-                  <h3 className="text-sm font-semibold text-white">Önce Bir Kategori Seçin</h3>
-                  <p className="text-xs text-slate-400 mt-1 max-w-[260px] mx-auto leading-relaxed">
-                    Başlangıçta harita boş durur. Yukarıdan kategori seçtiğinizde o kategorideki mekanlar listelenir ve haritada görünür.
+                  <h3 className="font-serif text-lg text-white">Önce Bir Kategori Seçin</h3>
+                  <p className="text-xs text-gray-400 mt-1.5 max-w-[260px] mx-auto leading-relaxed">
+                    Başlangıçta harita sade kalır. Yukarıdan kategori seçtiğinizde o kategorideki mekanlar listelenir ve haritada görünür.
                   </p>
                 </div>
               ) : loadingPlaces ? (
-                <div className="text-center py-8 text-xs text-slate-400 flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
+                <div className="text-center py-8 text-xs text-gray-400 flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 text-primary-400 animate-spin" />
                   <span>{selectedCategoryObj?.name || 'Kategori'} mekanları yükleniyor...</span>
                 </div>
               ) : (
                 <div>
-                  <div className="flex items-center justify-between text-xs text-slate-400 font-semibold mb-2 px-1">
-                    <span className="inline-flex items-center gap-1.5 text-slate-200">
-                      <MapPin className="w-3.5 h-3.5 text-amber-400" strokeWidth={2} />
+                  <div className="flex items-center justify-between text-xs text-gray-400 font-semibold mb-2 px-1">
+                    <span className="inline-flex items-center gap-1.5 text-gray-200">
+                      <MapPin className="w-3.5 h-3.5 text-primary-400" strokeWidth={2} />
                       <span>
                         {selectedCategoryObj?.name} ({categoryPlaces.length})
                       </span>
@@ -1489,14 +1459,14 @@ export default function RoutePlannerPage() {
                         setSelectedCategoryId(null)
                         setSearchQuery('')
                       }}
-                      className="text-slate-400 hover:text-amber-300 transition cursor-pointer"
+                      className="text-gray-400 hover:text-primary-300 transition cursor-pointer"
                     >
                       Kategoriyi Kapat
                     </button>
                   </div>
 
                   {categoryPlaces.length === 0 ? (
-                    <div className="text-center py-6 px-3 text-xs text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800/80">
+                    <div className="glass-card text-center py-6 px-3 text-xs text-gray-400">
                       Bu kategoride kayıtlı mekan bulunamadı.
                     </div>
                   ) : (
@@ -1510,21 +1480,23 @@ export default function RoutePlannerPage() {
                               initial={{ opacity: 0, y: 4 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0 }}
-                              className="p-2.5 bg-slate-900/70 hover:bg-slate-900 border border-slate-800/90 hover:border-amber-400/40 rounded-xl transition flex items-center justify-between gap-2"
+                              className="p-2.5 bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-white/10 hover:border-primary-400/40 rounded-2xl transition flex items-center justify-between gap-2"
                             >
                               <div className="min-w-0">
                                 <p className="text-xs md:text-sm font-semibold text-white truncate">
                                   {place.name}
                                 </p>
-                                <p className="text-[11px] text-slate-400 truncate flex items-center gap-1 mt-0.5">
-                                  <Star className="w-3 h-3 text-amber-400 fill-amber-400 inline shrink-0" />
-                                  <span>{Number(place.average_rating).toFixed(1)}</span>
+                                <p className="text-[11px] text-gray-400 truncate flex items-center gap-1 mt-0.5">
+                                  <Star className="w-3 h-3 text-gold-400 fill-gold-400 inline shrink-0" />
+                                  <span className="text-gold-300 font-medium">
+                                    {Number(place.average_rating).toFixed(1)}
+                                  </span>
                                   {place.district && place.district !== 'Diğer' ? (
                                     <span>• {place.district}</span>
                                   ) : null}
                                   {place.address ? <span>• {place.address}</span> : null}
                                   {typeof place.distanceFromUser === 'number' && (
-                                    <span className="text-amber-400 font-semibold">
+                                    <span className="text-primary-300 font-semibold">
                                       • {place.distanceFromUser.toFixed(1)} km
                                     </span>
                                   )}
@@ -1534,10 +1506,10 @@ export default function RoutePlannerPage() {
                                 type="button"
                                 disabled={isAdded}
                                 onClick={() => handleAddStop(place)}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition shrink-0 ${
+                                className={`px-3 py-1 rounded-full text-xs font-semibold transition shrink-0 ${
                                   isAdded
-                                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 cursor-default'
-                                    : 'bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/30 cursor-pointer'
+                                    ? 'bg-secondary-500/15 text-secondary-300 border border-secondary-400/30 cursor-default'
+                                    : 'bg-primary-500/15 hover:bg-primary-500 text-primary-300 hover:text-white border border-primary-400/35 cursor-pointer'
                                 }`}
                               >
                                 {isAdded ? 'Eklendi' : '+ Ekle'}
@@ -1553,8 +1525,8 @@ export default function RoutePlannerPage() {
 
               {/* Seçili Rota Durakları */}
               {selectedStops.length > 0 && (
-                <div className="pt-3 border-t border-slate-800/80">
-                  <div className="flex items-center justify-between text-xs text-slate-400 font-semibold mb-2 px-1">
+                <div className="pt-3 border-t border-white/10">
+                  <div className="flex items-center justify-between text-xs text-gray-400 font-semibold mb-2 px-1">
                     <span>ROTADAKİ DURAKLAR ({selectedStops.length})</span>
                     <button
                       type="button"
@@ -1573,10 +1545,9 @@ export default function RoutePlannerPage() {
                       const leg = getLegBeforeStop(idx)
                       return (
                         <div key={stop.id}>
-                          {/* Önceki duraktan bu durağa mesafe / süre */}
                           {leg && routeResult && (
-                            <div className="flex items-center gap-2 pl-[11px] py-1 text-[11px] font-semibold text-sky-300/90">
-                              <span className="block w-px h-4 bg-sky-400/40" />
+                            <div className="flex items-center gap-2 pl-[11px] py-1 text-[11px] font-semibold text-secondary-300">
+                              <span className="block w-px h-4 bg-secondary-400/40" />
                               <span>
                                 {MODE_META[routeResult.mode].emoji} {formatDistance(leg.distanceKm)} ·{' '}
                                 {formatDuration(leg.durationMin)}
@@ -1587,14 +1558,14 @@ export default function RoutePlannerPage() {
 
                           <motion.div
                             layout
-                            className={`p-2.5 md:p-3 rounded-xl border transition-all ${
+                            className={`p-2.5 md:p-3 rounded-2xl border transition-all ${
                               activeStopIndex === idx
-                                ? 'bg-amber-400/10 border-amber-400/40 shadow-lg'
-                                : 'bg-slate-900/75 border-slate-800/90'
+                                ? 'bg-primary-500/15 border-primary-400/45 shadow-lg shadow-primary-500/10'
+                                : 'bg-[var(--color-ink-900)]/85 border-white/10'
                             }`}
                           >
                             <div className="flex items-center gap-2.5">
-                              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
+                              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                                 {idx + 1}
                               </div>
 
@@ -1607,7 +1578,7 @@ export default function RoutePlannerPage() {
                                 <h4 className="text-xs md:text-sm font-semibold text-white truncate">
                                   {stop.place.name}
                                 </h4>
-                                <p className="text-[11px] text-slate-400 truncate">
+                                <p className="text-[11px] text-gray-400 truncate">
                                   {stop.place.address}
                                 </p>
                               </div>
@@ -1615,24 +1586,27 @@ export default function RoutePlannerPage() {
                               <div className="flex items-center gap-0.5">
                                 <button
                                   type="button"
+                                  aria-label="Yukarı taşı"
                                   disabled={idx === 0}
                                   onClick={() => handleMoveStop(idx, 'up')}
-                                  className="p-1 text-slate-400 hover:text-amber-300 disabled:opacity-20 cursor-pointer"
+                                  className="p-1 text-gray-400 hover:text-primary-300 disabled:opacity-20 cursor-pointer"
                                 >
                                   <ChevronUp className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   type="button"
+                                  aria-label="Aşağı taşı"
                                   disabled={idx === selectedStops.length - 1}
                                   onClick={() => handleMoveStop(idx, 'down')}
-                                  className="p-1 text-slate-400 hover:text-amber-300 disabled:opacity-20 cursor-pointer"
+                                  className="p-1 text-gray-400 hover:text-primary-300 disabled:opacity-20 cursor-pointer"
                                 >
                                   <ChevronDown className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   type="button"
+                                  aria-label="Durağı çıkar"
                                   onClick={() => handleRemoveStop(idx)}
-                                  className="p-1 text-slate-400 hover:text-red-400 ml-1 cursor-pointer"
+                                  className="p-1 text-gray-400 hover:text-red-400 ml-1 cursor-pointer"
                                 >
                                   <X className="w-3.5 h-3.5" />
                                 </button>
@@ -1648,25 +1622,25 @@ export default function RoutePlannerPage() {
             </div>
 
             {hasRoute && (
-              <div className="p-3 md:p-4 border-t border-slate-800/80 bg-[#070b14]/90">
+              <div className="p-3.5 md:p-4 border-t border-white/10 bg-[var(--color-ink-900)]/90">
                 <div
-                  className={`flex items-center justify-between mb-2.5 bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 text-xs transition-opacity ${
+                  className={`flex items-center justify-between mb-3 bg-[var(--color-ink-950)] p-3 rounded-2xl border border-white/10 text-xs transition-opacity ${
                     isRoutingLoading ? 'opacity-60' : 'opacity-100'
                   }`}
                 >
                   <div>
-                    <span className="text-slate-400">
+                    <span className="text-gray-400">
                       Toplam Mesafe{routeResult?.approximate ? ' (kuş uçuşu)' : ''}
                     </span>
-                    <p className="font-bold text-white mt-0.5">
+                    <p className="font-bold text-white text-sm mt-0.5">
                       {routeResult ? formatDistance(routeResult.distanceKm) : '...'}
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-slate-400">
+                    <span className="text-gray-400">
                       Tahmini Süre ({selectedStops.length > 0 ? routePoints.length - 1 : 0} etap)
                     </span>
-                    <p className="font-bold text-amber-400 mt-0.5">
+                    <p className="font-bold text-primary-300 text-sm mt-0.5">
                       {routeResult ? formatDuration(routeResult.durationMin) : '...'}
                     </p>
                   </div>
@@ -1675,7 +1649,7 @@ export default function RoutePlannerPage() {
                 <button
                   type="button"
                   onClick={handleOpenInGoogleMaps}
-                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-semibold text-xs md:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/15 transition cursor-pointer"
+                  className="btn-primary w-full"
                 >
                   <Navigation className="w-4 h-4" strokeWidth={2.2} />
                   <span>Google Maps ile Başlat</span>
@@ -1690,8 +1664,9 @@ export default function RoutePlannerPage() {
       <button
         type="button"
         onClick={() => setIsSidebarOpen((prev) => !prev)}
-        className="hidden md:flex my-auto -ml-3 z-30 h-10 w-7 bg-[#0c1220] text-slate-300 hover:text-amber-300 rounded-r-lg border border-slate-800 items-center justify-center shadow-lg transition shrink-0 cursor-pointer"
+        className="hidden md:flex my-auto -ml-3 z-30 h-11 w-7 bg-[var(--color-ink-900)] text-gray-300 hover:text-primary-300 rounded-r-xl border border-white/15 items-center justify-center shadow-lg transition shrink-0 cursor-pointer"
         title={isSidebarOpen ? 'Paneli Gizle' : 'Paneli Göster'}
+        aria-label={isSidebarOpen ? 'Paneli Gizle' : 'Paneli Göster'}
       >
         {isSidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
       </button>
@@ -1701,10 +1676,10 @@ export default function RoutePlannerPage() {
         <div ref={mapContainerRef} className="w-full h-full" />
 
         <div className="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5 pointer-events-none">
-          <div className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-200 border border-slate-800/90 shadow-lg flex items-center gap-2 pointer-events-auto bg-[#0c1220]/90 backdrop-blur-md">
+          <div className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-gray-100 border border-white/15 shadow-lg flex items-center gap-2 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
             <span
               className={`w-2 h-2 rounded-full ${
-                selectedCategoryId ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+                selectedCategoryId ? 'bg-secondary-400 animate-pulse' : 'bg-gray-500'
               }`}
             />
             <span>
@@ -1715,22 +1690,22 @@ export default function RoutePlannerPage() {
           </div>
 
           {isRoutingLoading && (
-            <div className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-amber-300 border border-amber-400/25 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[#0c1220]/90 backdrop-blur-md">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+            <div className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-primary-300 border border-primary-400/35 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-primary-400" />
               <span>Rota Hesaplanıyor...</span>
             </div>
           )}
 
           {!isRoutingLoading && routeResult?.approximate && (
-            <div className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-200 border border-slate-600/60 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[#0c1220]/90 backdrop-blur-md">
-              <TriangleAlert className="w-3.5 h-3.5 text-amber-400" />
+            <div className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-gold-200 border border-gold-400/35 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
+              <TriangleAlert className="w-3.5 h-3.5 text-gold-300" />
               <span>Yol verisine ulaşılamadı, kuş uçuşu gösteriliyor</span>
             </div>
           )}
 
           {!isRoutingLoading && routeResult && !routeResult.approximate && routeResult.mode === 'transit' && (
-            <div className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-200 border border-slate-700/80 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[#0c1220]/90 backdrop-blur-md">
-              <TrainFront className="w-3.5 h-3.5 text-sky-400" />
+            <div className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-secondary-200 border border-secondary-400/35 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
+              <TrainFront className="w-3.5 h-3.5 text-secondary-300" />
               <span>Toplu taşıma süresi tahminidir</span>
             </div>
           )}

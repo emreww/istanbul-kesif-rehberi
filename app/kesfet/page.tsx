@@ -1,7 +1,6 @@
 ﻿import type { Metadata } from 'next'
+import type { CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import AnimatedBackground from '@/components/ui/AnimatedBackground'
-import AnimatedSection from '@/components/ui/AnimatedSection'
 import Link from 'next/link'
 import MapView from '@/components/map/MapView'
 import {
@@ -18,7 +17,6 @@ import {
   MessageSquare,
   ArrowRight,
   RotateCcw,
-  Inbox,
 } from 'lucide-react'
 
 export const metadata: Metadata = {
@@ -74,8 +72,116 @@ const ILCELER = [
   'Ümraniye', 'Üsküdar', 'Zeytinburnu',
 ]
 
-const inputClass =
-  'w-full rounded-xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/70 focus:ring-2 focus:ring-amber-400/15 transition-all'
+/* İstiklal Caddesi Nostaljik Tramvay Sayfa Ayırıcı (Sıfır JS · Saf SVG + CSS) */
+function IstiklalTramDivider() {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative my-8 h-[76px] w-full overflow-hidden select-none"
+    >
+      {/* Katener elektrik teli */}
+      <svg
+        viewBox="0 0 1200 76"
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full"
+      >
+        <path
+          d="M0 10 Q300 18 600 10 T1200 10"
+          fill="none"
+          stroke="var(--color-secondary-400)"
+          strokeOpacity="0.3"
+          strokeWidth="1.2"
+        />
+        <line x1="220" y1="0" x2="220" y2="14" stroke="var(--color-secondary-300)" strokeOpacity="0.35" strokeWidth="1" />
+        <line x1="600" y1="0" x2="600" y2="10" stroke="var(--color-secondary-300)" strokeOpacity="0.35" strokeWidth="1" />
+        <line x1="980" y1="0" x2="980" y2="14" stroke="var(--color-secondary-300)" strokeOpacity="0.35" strokeWidth="1" />
+      </svg>
+
+      {/* Raylar üzerinde süzülen nostaljik kırmızı tramvay */}
+      <div className="scene-tram absolute bottom-[9px]">
+        <svg viewBox="0 0 140 62" width="136" height="60" className="overflow-visible">
+          {/* Pantograf */}
+          <path d="M56 16 L66 5 L74 5 L84 16" fill="none" stroke="var(--color-gray-300)" strokeWidth="1.6" />
+          <line x1="61" y1="5" x2="79" y2="5" stroke="var(--color-gold-300)" strokeWidth="2.2" />
+
+          {/* Katener kıvılcımı */}
+          <circle cx="70" cy="5" r="4" fill="var(--color-secondary-300)" className="scene-tram-spark" />
+
+          {/* Tavan & Tabela */}
+          <rect x="24" y="16" width="92" height="5" rx="2.5" fill="var(--color-gray-100)" />
+          <rect x="52" y="12" width="36" height="5" rx="1.5" fill="var(--color-ink-900)" stroke="var(--color-gold-300)" strokeWidth="0.7" />
+          <text x="70" y="16" textAnchor="middle" fill="var(--color-gold-300)" fontSize="3.4" fontWeight="700">
+            TAKSİM - TÜNEL
+          </text>
+
+          {/* Gövde */}
+          <rect x="18" y="21" width="104" height="27" rx="4" fill="var(--color-primary-600)" />
+          <rect x="18" y="34" width="104" height="3.5" fill="var(--color-gold-300)" />
+
+          {/* Pencereler */}
+          {[28, 44, 60, 76, 92].map((wx) => (
+            <rect key={wx} x={wx} y="24" width="11" height="8.5" rx="1.5" fill="var(--color-gold-300)" opacity="0.92" />
+          ))}
+
+          {/* Ön & Arka Farlar */}
+          <circle cx="122" cy="40" r="2.8" fill="var(--color-gold-300)" />
+          <polygon points="124,40 162,32 162,48" fill="var(--color-gold-300)" opacity="0.16" />
+          <circle cx="18" cy="40" r="2" fill="var(--color-primary-300)" />
+
+          {/* Tekerlekler */}
+          <g fill="#0a1020" stroke="var(--color-gray-300)" strokeWidth="1.5">
+            <circle cx="38" cy="50" r="4.5" />
+            <circle cx="52" cy="50" r="4.5" />
+            <circle cx="88" cy="50" r="4.5" />
+            <circle cx="102" cy="50" r="4.5" />
+          </g>
+        </svg>
+      </div>
+
+      {/* Arnavut kaldırımı & çelik ray çizgisi */}
+      <div
+        className="absolute inset-x-0 bottom-[7px] h-[2px]"
+        style={{
+          background:
+            'linear-gradient(to right, transparent, var(--color-primary-400) 20%, var(--color-secondary-300) 50%, var(--color-primary-400) 80%, transparent)',
+          opacity: 0.55,
+        }}
+      />
+      <div
+        className="absolute inset-x-0 bottom-[3px] h-[1px]"
+        style={{
+          background:
+            'repeating-linear-gradient(to right, rgba(255,255,255,0.16) 0 12px, transparent 12px 22px)',
+        }}
+      />
+    </div>
+  )
+}
+
+/* Boş durum ince belli çay bardağı illüstrasyonu */
+function TurkishTeaEmptyIcon() {
+  return (
+    <svg viewBox="0 0 100 124" width="76" aria-hidden="true" className="mx-auto select-none">
+      <g fill="none" stroke="var(--color-primary-300)" strokeWidth="2" strokeLinecap="round">
+        <path d="M40 46 Q33 34 41 22 T40 3" className="scene-steam" style={{ '--delay': '0s' } as CSSProperties} />
+        <path d="M50 43 Q58 31 49 19 T51 1" className="scene-steam" style={{ '--delay': '0.9s' } as CSSProperties} />
+        <path d="M60 46 Q53 35 61 23 T59 5" className="scene-steam" style={{ '--delay': '1.8s' } as CSSProperties} />
+      </g>
+      <ellipse cx="50" cy="112" rx="34" ry="6" fill="var(--color-gray-200)" />
+      <ellipse cx="50" cy="111" rx="26" ry="3.8" fill="none" stroke="var(--color-secondary-400)" strokeWidth="1.2" />
+      <path d="M35 62 C39 74 39 82 33 107 Q50 111 67 107 C61 82 61 74 65 62 Z" fill="var(--color-primary-700)" />
+      <ellipse cx="50" cy="62" rx="15" ry="2.5" fill="var(--color-primary-500)" />
+      <path
+        d="M33 51 C39 72 39 81 32 108 Q50 113 68 108 C61 81 61 72 67 51 Z"
+        fill="rgba(248, 250, 252, 0.12)"
+        stroke="var(--color-gray-200)"
+        strokeOpacity="0.6"
+        strokeWidth="1.6"
+      />
+      <rect x="69" y="104" width="7" height="6" rx="1" fill="var(--color-gray-50)" transform="rotate(-12 72 107)" />
+    </svg>
+  )
+}
 
 function shuffleArray<T>(array: T[]): T[] {
   const arr = [...array]
@@ -127,7 +233,6 @@ export default async function KesfetPage({
       : [sp.ozellikler]
     : []
 
-  // 1. Kategorileri ve kullanıcıyı paralel çek
   const [{ data: categories }, { data: { user } }] = await Promise.all([
     supabase.from('categories').select('id, name, slug, icon').order('id'),
     supabase.auth.getUser(),
@@ -137,7 +242,6 @@ export default async function KesfetPage({
     ? categories?.find((c) => c.slug === kategori)?.id
     : undefined
 
-  // 2. Ana listeleme sorgusunu hazırla
   const from = (page - 1) * PAGE_SIZE
   const to = from + PAGE_SIZE - 1
 
@@ -199,7 +303,6 @@ export default async function KesfetPage({
     placesQuery = placesQuery.range(from, to)
   }
 
-  // 3. Öneriler sorgusu (Favorilere göre eşit bölünmüş + yüksek yıldızlı + rastgele)
   let recommendedPlaces: any[] = []
   let isPersonalizedRecommendations = false
   let places: any[] | null = null
@@ -327,52 +430,53 @@ export default async function KesfetPage({
   )
 
   return (
-    <div className="relative min-h-screen bg-[#070b14] text-slate-100 pb-20 selection:bg-amber-400 selection:text-slate-950">
-      {/* Gece mavisi & altın atmosferik ışık katmanları */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full bg-blue-600/15 blur-[130px]" />
-        <div className="absolute top-20 right-0 h-[440px] w-[440px] rounded-full bg-amber-500/10 blur-[130px]" />
+    <div className="relative min-h-screen bg-[var(--color-ink-950)] text-gray-100 pb-20">
+      {/* Boğaz Gecesi ambient ışık katmanı */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(60% 45% at 18% 8%, rgba(255, 107, 74, 0.12), transparent 65%), radial-gradient(50% 45% at 85% 18%, rgba(20, 168, 159, 0.1), transparent 65%)',
+          }}
+        />
       </div>
-
-      <AnimatedBackground />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
         {/* ÜST BAŞLIK */}
-        <AnimatedSection>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/10 border border-amber-400/25 px-3.5 py-1 text-xs font-medium text-amber-300 mb-3">
-                <Compass className="w-3.5 h-3.5 text-amber-400" strokeWidth={2} />
-                <span>39 İlçe · Mekan Rehberi</span>
-              </div>
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-white">
-                Mekanları Keşfet
-              </h1>
-              <p className="text-slate-400 text-sm sm:text-base mt-1.5">
-                İlçe, kategori, puan ve özelliklere göre filtrele; harita veya liste görünümünde incele.
-              </p>
-            </div>
-
-            {typeof count === 'number' && (
-              <div className="text-xs sm:text-sm text-slate-400">
-                <span className="font-semibold text-amber-400">
-                  {count.toLocaleString('tr-TR')}
-                </span>{' '}
-                mekan listeleniyor
-              </div>
-            )}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 animate-[var(--animate-page-enter)]">
+          <div>
+            <p className="kicker mb-2.5">39 İlçe · Mekan Rehberi</p>
+            <h1 className="display text-4xl sm:text-5xl lg:text-6xl text-white">
+              İstanbul&apos;u <span className="gradient-text-orange">keşfet</span>
+            </h1>
+            <p className="text-gray-300 text-sm sm:text-base mt-2 max-w-xl">
+              İlçe, kategori, puan ve özelliklere göre filtrele; harita veya liste görünümünde incele.
+            </p>
           </div>
-        </AnimatedSection>
+
+          {typeof count === 'number' && (
+            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-ink-900)] border border-white/10 px-4 py-2 text-xs sm:text-sm text-gray-300 self-start md:self-auto">
+              <span className="h-2 w-2 rounded-full bg-secondary-400" />
+              <span>
+                <strong className="font-semibold text-primary-400">
+                  {count.toLocaleString('tr-TR')}
+                </strong>{' '}
+                mekan listeleniyor
+              </span>
+            </div>
+          )}
+        </div>
 
         {/* ÖNERİLER BANDI */}
         {recommendedPlaces.length > 0 && (
           <div className="mb-10">
             <div className="flex items-center justify-between gap-4 mb-4">
-              <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
+              <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2.5">
                 {isPersonalizedRecommendations ? (
-                  <Sparkles className="w-5 h-5 text-amber-400" strokeWidth={1.9} />
+                  <Sparkles className="w-5 h-5 text-primary-400" strokeWidth={1.9} />
                 ) : (
-                  <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
+                  <Star className="w-5 h-5 text-gold-400 fill-gold-400" />
                 )}
                 <span>
                   {isPersonalizedRecommendations
@@ -391,32 +495,32 @@ export default async function KesfetPage({
                   <Link
                     key={place.id}
                     href={`/mekan/${place.id}`}
-                    className="group shrink-0 w-72 rounded-2xl bg-[#0c1220] border border-slate-800/90 hover:border-amber-400/50 p-4 transition-all duration-200 flex flex-col justify-between"
+                    className="glass-card group shrink-0 w-72 p-4 flex flex-col justify-between"
                   >
                     <div>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 rounded-full">
-                        <MapPin className="w-3 h-3 text-amber-400" strokeWidth={2} />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-secondary-200 bg-secondary-500/15 border border-secondary-400/25 px-2.5 py-1 rounded-full">
+                        <MapPin className="w-3 h-3 text-secondary-300" strokeWidth={2} />
                         <span>{category?.name || 'Mekan'}</span>
                       </span>
-                      <h3 className="font-serif text-lg text-white group-hover:text-amber-300 transition-colors mt-3 line-clamp-1">
+                      <h3 className="font-serif text-lg text-white group-hover:text-primary-300 transition-colors mt-3 line-clamp-1">
                         {place.name}
                       </h3>
-                      <p className="text-slate-400 text-xs mt-1 line-clamp-1">
+                      <p className="text-gray-400 text-xs mt-1 line-clamp-1">
                         {place.address || 'İstanbul'}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-800/80 text-xs">
+                    <div className="flex items-center justify-between pt-3.5 mt-3.5 hairline text-xs">
                       <div className="flex items-center gap-1.5">
-                        <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                        <span className="text-slate-100 font-semibold">
+                        <Star className="w-3.5 h-3.5 text-gold-400 fill-gold-400" />
+                        <span className="text-gray-100 font-semibold">
                           {Number(place.average_rating).toFixed(1)}
                         </span>
-                        <span className="text-slate-500">
+                        <span className="text-gray-500">
                           ({place.total_reviews || 0} yorum)
                         </span>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
+                      <ArrowRight className="w-3.5 h-3.5 text-primary-400 group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </Link>
                 )
@@ -426,174 +530,172 @@ export default async function KesfetPage({
         )}
 
         {/* FİLTRE PANELİ */}
-        <AnimatedSection delay={0.1}>
-          <form className="rounded-2xl bg-[#0c1220]/90 border border-slate-800/90 shadow-2xl shadow-black/40 p-5 sm:p-7 mb-8 space-y-6">
-            <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <SlidersHorizontal className="w-4 h-4 text-amber-400" strokeWidth={2} />
-                <span>Detaylı Filtreleme</span>
-              </div>
-              <Link
-                href="/kesfet"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-amber-300 transition-colors"
-              >
-                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.8} />
-                <span>Filtreleri Sıfırla</span>
-              </Link>
+        <form className="glass-panel p-5 sm:p-7 mb-4 space-y-6">
+          <div className="flex items-center justify-between gap-4 pb-4 hairline-b">
+            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <SlidersHorizontal className="w-4 h-4 text-primary-400" strokeWidth={2} />
+              <span>Detaylı Filtreleme</span>
             </div>
+            <Link
+              href="/kesfet"
+              className="link-underline inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-primary-300 transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>Filtreleri Sıfırla</span>
+            </Link>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-2">
-                  Arama
-                </label>
-                <div className="relative">
-                  <Search
-                    className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                    strokeWidth={1.8}
-                  />
-                  <input
-                    type="text"
-                    name="q"
-                    defaultValue={q || ''}
-                    placeholder="Mekan veya adres..."
-                    className={`${inputClass} pl-10`}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-2">
-                  Kategori
-                </label>
-                <select
-                  name="kategori"
-                  defaultValue={kategori || ''}
-                  className={inputClass}
-                >
-                  <option value="">Tüm Kategoriler</option>
-                  {categories?.map((cat) => (
-                    <option key={cat.id} value={cat.slug}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-2">
-                  İlçe
-                </label>
-                <select
-                  name="ilce"
-                  defaultValue={ilce || ''}
-                  className={inputClass}
-                >
-                  <option value="">Tüm İlçeler</option>
-                  {ILCELER.map((ilceAdi) => (
-                    <option key={ilceAdi} value={ilceAdi}>
-                      {ilceAdi}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-2">
-                  Fiyat Aralığı
-                </label>
-                <select
-                  name="fiyat"
-                  defaultValue={fiyat || ''}
-                  className={inputClass}
-                >
-                  <option value="">Tümü</option>
-                  <option value="1">₺ (Ekonomik)</option>
-                  <option value="2">₺₺ (Orta)</option>
-                  <option value="3">₺₺₺ (Üst Segment)</option>
-                  <option value="4">₺₺₺₺ (Lüks)</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-2">
-                  Minimum Puan
-                </label>
-                <select
-                  name="minPuan"
-                  defaultValue={minPuan || ''}
-                  className={inputClass}
-                >
-                  <option value="">Fark Etmez</option>
-                  <option value="4">4.0+ Yıldız</option>
-                  <option value="3">3.0+ Yıldız</option>
-                  <option value="2">2.0+ Yıldız</option>
-                  <option value="1">1.0+ Yıldız</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-2">
-                  Sıralama
-                </label>
-                <select
-                  name="siralama"
-                  defaultValue={siralama}
-                  className={inputClass}
-                >
-                  {SIRALAMA_SECENEKLERI.map((secenek) => (
-                    <option key={secenek.value} value={secenek.value}>
-                      {secenek.label}
-                    </option>
-                  ))}
-                </select>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2">
+                Arama
+              </label>
+              <div className="relative">
+                <Search
+                  className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.8}
+                />
+                <input
+                  type="text"
+                  name="q"
+                  defaultValue={q || ''}
+                  placeholder="Mekan veya adres..."
+                  className="input-field !pl-10"
+                />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-2.5">
-                Özellikler
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2">
+                Kategori
               </label>
-              <div className="flex flex-wrap gap-2.5">
-                {OZELLIKLER.map((ozellik) => (
-                  <label
-                    key={ozellik.value}
-                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900/75 border border-slate-800 hover:border-amber-400/40 px-3 py-2 text-xs font-medium text-slate-300 cursor-pointer transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      name="ozellikler"
-                      value={ozellik.value}
-                      defaultChecked={ozellikler.includes(ozellik.value)}
-                      className="rounded border-slate-700 bg-slate-950 text-amber-400 focus:ring-amber-400/30"
-                    />
-                    <span>{ozellik.label}</span>
-                  </label>
+              <select
+                name="kategori"
+                defaultValue={kategori || ''}
+                className="input-field"
+              >
+                <option value="">Tüm Kategoriler</option>
+                {categories?.map((cat) => (
+                  <option key={cat.id} value={cat.slug}>
+                    {cat.name}
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
 
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 py-3.5 px-6 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/15 hover:from-amber-300 hover:to-amber-400 transition-all duration-200 cursor-pointer"
-            >
-              <Search className="w-4 h-4" strokeWidth={2.2} />
-              <span>Filtreleri Uygula</span>
-            </button>
-          </form>
-        </AnimatedSection>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2">
+                İlçe
+              </label>
+              <select
+                name="ilce"
+                defaultValue={ilce || ''}
+                className="input-field"
+              >
+                <option value="">Tüm İlçeler</option>
+                {ILCELER.map((ilceAdi) => (
+                  <option key={ilceAdi} value={ilceAdi}>
+                    {ilceAdi}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2">
+                Fiyat Aralığı
+              </label>
+              <select
+                name="fiyat"
+                defaultValue={fiyat || ''}
+                className="input-field"
+              >
+                <option value="">Tümü</option>
+                <option value="1">₺ (Ekonomik)</option>
+                <option value="2">₺₺ (Orta)</option>
+                <option value="3">₺₺₺ (Üst Segment)</option>
+                <option value="4">₺₺₺₺ (Lüks)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2">
+                Minimum Puan
+              </label>
+              <select
+                name="minPuan"
+                defaultValue={minPuan || ''}
+                className="input-field"
+              >
+                <option value="">Fark Etmez</option>
+                <option value="4">4.0+ Yıldız</option>
+                <option value="3">3.0+ Yıldız</option>
+                <option value="2">2.0+ Yıldız</option>
+                <option value="1">1.0+ Yıldız</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2">
+                Sıralama
+              </label>
+              <select
+                name="siralama"
+                defaultValue={siralama}
+                className="input-field"
+              >
+                {SIRALAMA_SECENEKLERI.map((secenek) => (
+                  <option key={secenek.value} value={secenek.value}>
+                    {secenek.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2.5">
+              Özellikler
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {OZELLIKLER.map((ozellik) => (
+                <label
+                  key={ozellik.value}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink-900)] border border-white/10 hover:border-primary-400/40 px-3 py-2 text-xs font-medium text-gray-300 cursor-pointer transition-colors"
+                >
+                  <input
+                    type="checkbox"
+                    name="ozellikler"
+                    value={ozellik.value}
+                    defaultChecked={ozellikler.includes(ozellik.value)}
+                    className="accent-[var(--color-primary-500)]"
+                  />
+                  <span>{ozellik.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <button type="submit" className="btn-primary w-full">
+            <Search className="w-4 h-4" strokeWidth={2.2} />
+            <span>Filtreleri Uygula</span>
+          </button>
+        </form>
+
+        {/* İSTİKLAL CADDESİ NOSTALJİK TRAMVAY GEÇİŞİ */}
+        <IstiklalTramDivider />
 
         {/* GÖRÜNÜM SEÇİCİ (LİSTE / HARİTA) */}
         <div className="flex items-center justify-between gap-4 mb-6">
-          <div className="inline-flex rounded-xl bg-[#0c1220] border border-slate-800/90 p-1">
+          <div className="inline-flex rounded-full bg-[var(--color-ink-900)] border border-white/10 p-1">
             <Link
               href={`/kesfet?${buildQueryString(sp, { view: 'liste', sayfa: '1' })}`}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 ${
                 view !== 'harita'
-                  ? 'bg-amber-400 text-slate-950 font-semibold shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-primary-500 text-white font-semibold shadow-sm'
+                  : 'text-gray-300 hover:text-white'
               }`}
             >
               <List className="w-4 h-4" strokeWidth={2} />
@@ -601,10 +703,10 @@ export default async function KesfetPage({
             </Link>
             <Link
               href={`/kesfet?${buildQueryString(sp, { view: 'harita', sayfa: '1' })}`}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 ${
                 view === 'harita'
-                  ? 'bg-amber-400 text-slate-950 font-semibold shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-primary-500 text-white font-semibold shadow-sm'
+                  : 'text-gray-300 hover:text-white'
               }`}
             >
               <MapIcon className="w-4 h-4" strokeWidth={2} />
@@ -615,62 +717,59 @@ export default async function KesfetPage({
 
         {/* ANA İÇERİK */}
         {view === 'harita' ? (
-          <AnimatedSection>
-            <div className="rounded-2xl overflow-hidden border border-slate-800/90 bg-[#0c1220]">
-              <MapView places={mapPlaces} />
-            </div>
-          </AnimatedSection>
+          <div className="rounded-2xl overflow-hidden border border-white/10 bg-[var(--color-ink-900)] shadow-2xl">
+            <MapView places={mapPlaces} />
+          </div>
         ) : places && places.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {places.map((place: any, index: number) => {
+            <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {places.map((place: any) => {
                 const category = Array.isArray(place.categories)
                   ? place.categories[0]
                   : place.categories
 
                 return (
-                  <AnimatedSection key={place.id} delay={Math.min(index * 0.03, 0.3)}>
-                    <Link
-                      href={`/mekan/${place.id}`}
-                      className="group h-full flex flex-col justify-between rounded-2xl bg-[#0c1220] border border-slate-800/90 hover:border-amber-400/60 p-6 transition-all duration-200 shadow-xl shadow-black/30"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-3.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-slate-900 text-amber-300 border border-slate-800">
-                            <MapPin className="w-3.5 h-3.5 text-amber-400" strokeWidth={1.8} />
-                            <span>{category?.name || 'Kategori Yok'}</span>
+                  <Link
+                    key={place.id}
+                    href={`/mekan/${place.id}`}
+                    className="card group h-full flex flex-col justify-between p-6"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3.5">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-secondary-500/15 text-secondary-200 border border-secondary-400/25">
+                          <MapPin className="w-3.5 h-3.5 text-secondary-300" strokeWidth={1.8} />
+                          <span>{category?.name || 'Kategori Yok'}</span>
+                        </span>
+
+                        <div className="inline-flex items-center gap-1 rounded-full bg-gold-500/15 border border-gold-400/30 px-2.5 py-1">
+                          <Star className="w-3.5 h-3.5 text-gold-400 fill-gold-400" />
+                          <span className="text-xs font-semibold text-gold-300">
+                            {Number(place.average_rating).toFixed(1)}
                           </span>
-
-                          <div className="inline-flex items-center gap-1 rounded-full bg-amber-400/10 border border-amber-400/25 px-2.5 py-1">
-                            <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                            <span className="text-xs font-semibold text-amber-300">
-                              {Number(place.average_rating).toFixed(1)}
-                            </span>
-                          </div>
                         </div>
-
-                        <h2 className="font-serif text-xl text-white group-hover:text-amber-300 transition-colors line-clamp-1">
-                          {place.name}
-                        </h2>
-
-                        <p className="text-slate-400 text-sm mt-1.5 line-clamp-1">
-                          {place.address || 'İstanbul'}
-                        </p>
                       </div>
 
-                      <div className="flex items-center justify-between pt-4 mt-5 border-t border-slate-800/80 text-xs text-slate-400">
-                        <span className="inline-flex items-center gap-1.5">
-                          <MessageSquare className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.8} />
-                          <span>{place.total_reviews || 0} yorum</span>
-                        </span>
+                      <h2 className="font-serif text-xl text-white group-hover:text-primary-300 transition-colors line-clamp-1">
+                        {place.name}
+                      </h2>
 
-                        <span className="inline-flex items-center gap-1 text-amber-400 font-semibold group-hover:translate-x-1 transition-transform">
-                          <span>İncele</span>
-                          <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
-                        </span>
-                      </div>
-                    </Link>
-                  </AnimatedSection>
+                      <p className="text-gray-400 text-sm mt-1.5 line-clamp-1">
+                        {place.address || 'İstanbul'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 mt-5 hairline text-xs text-gray-400">
+                      <span className="inline-flex items-center gap-1.5">
+                        <MessageSquare className="w-3.5 h-3.5 text-gray-500" strokeWidth={1.8} />
+                        <span>{place.total_reviews || 0} yorum</span>
+                      </span>
+
+                      <span className="inline-flex items-center gap-1 text-primary-400 font-semibold group-hover:translate-x-1 transition-transform">
+                        <span>İncele</span>
+                        <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                      </span>
+                    </div>
+                  </Link>
                 )
               })}
             </div>
@@ -681,13 +780,13 @@ export default async function KesfetPage({
                 {page > 1 ? (
                   <Link
                     href={`/kesfet?${buildQueryString(sp, { sayfa: String(page - 1) })}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0c1220] border border-slate-800 text-xs sm:text-sm font-medium text-slate-200 hover:border-amber-400/50 hover:text-amber-300 transition"
+                    className="btn-secondary btn-sm"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Önceki</span>
                   </Link>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0c1220]/50 border border-slate-800/50 text-xs sm:text-sm text-slate-600 cursor-not-allowed">
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--color-ink-900)]/50 border border-white/5 text-xs text-gray-600 cursor-not-allowed">
                     <ChevronLeft className="w-4 h-4" />
                     <span>Önceki</span>
                   </span>
@@ -701,14 +800,14 @@ export default async function KesfetPage({
                       return (
                         <div key={pageNum} className="flex items-center gap-1.5">
                           {showEllipsis && (
-                            <span className="text-slate-500 px-1 text-xs">...</span>
+                            <span className="text-gray-500 px-1 text-xs">...</span>
                           )}
                           <Link
                             href={`/kesfet?${buildQueryString(sp, { sayfa: String(pageNum) })}`}
-                            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition ${
+                            className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition ${
                               page === pageNum
-                                ? 'bg-amber-400 text-slate-950 font-semibold shadow-lg shadow-amber-500/20'
-                                : 'bg-[#0c1220] border border-slate-800 text-slate-300 hover:border-amber-400/50 hover:text-amber-300'
+                                ? 'bg-primary-500 text-white font-semibold shadow-lg shadow-primary-500/20'
+                                : 'bg-[var(--color-ink-900)] border border-white/10 text-gray-300 hover:border-primary-400/50 hover:text-primary-300'
                             }`}
                           >
                             {pageNum}
@@ -721,13 +820,13 @@ export default async function KesfetPage({
                 {page < totalPages ? (
                   <Link
                     href={`/kesfet?${buildQueryString(sp, { sayfa: String(page + 1) })}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0c1220] border border-slate-800 text-xs sm:text-sm font-medium text-slate-200 hover:border-amber-400/50 hover:text-amber-300 transition"
+                    className="btn-secondary btn-sm"
                   >
                     <span>Sonraki</span>
                     <ChevronRight className="w-4 h-4" />
                   </Link>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0c1220]/50 border border-slate-800/50 text-xs sm:text-sm text-slate-600 cursor-not-allowed">
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--color-ink-900)]/50 border border-white/5 text-xs text-gray-600 cursor-not-allowed">
                     <span>Sonraki</span>
                     <ChevronRight className="w-4 h-4" />
                   </span>
@@ -736,26 +835,20 @@ export default async function KesfetPage({
             )}
           </>
         ) : (
-          <AnimatedSection>
-            <div className="rounded-2xl bg-[#0c1220] border border-slate-800/90 p-10 text-center flex flex-col items-center justify-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-400/10 border border-amber-400/25 flex items-center justify-center text-amber-400">
-                <Inbox className="w-6 h-6" strokeWidth={1.8} />
-              </div>
-              <h3 className="font-serif text-2xl text-white">
-                Aradığın kriterlere uygun mekan bulunamadı
-              </h3>
-              <p className="text-slate-400 text-sm max-w-md">
-                Filtreleri değiştirmeyi dene ya da çarkı çevirerek rastgele bir seçim yap.
-              </p>
-              <Link
-                href="/cark"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-semibold text-sm rounded-xl hover:from-amber-300 hover:to-amber-400 transition"
-              >
-                <Compass className="w-4 h-4" strokeWidth={2.2} />
-                <span>Çarkı Çevir</span>
-              </Link>
-            </div>
-          </AnimatedSection>
+          <div className="glass-card p-10 text-center flex flex-col items-center justify-center space-y-4">
+            <TurkishTeaEmptyIcon />
+            <p className="kicker justify-center">Mola Zamanı</p>
+            <h3 className="font-serif text-2xl text-white">
+              Aradığın kriterlere uygun mekan bulunamadı
+            </h3>
+            <p className="text-gray-400 text-sm max-w-md leading-relaxed">
+              Filtreleri değiştirmeyi dene ya da çarkı çevirerek İstanbul&apos;un sürpriz bir durağını keşfet.
+            </p>
+            <Link href="/cark" className="btn-primary">
+              <Compass className="w-4 h-4" strokeWidth={2.2} />
+              <span>Çarkı Çevir</span>
+            </Link>
+          </div>
         )}
       </div>
     </div>

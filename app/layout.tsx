@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body className={`${display.variable} ${body.variable} font-sans antialiased min-h-screen`}>
+      <body className={`${display.variable} ${body.variable} font-sans antialiased min-h-screen flex flex-col`}>
         <Navbar />
         <main className="flex-1">{children}</main>
         <BanCheck />

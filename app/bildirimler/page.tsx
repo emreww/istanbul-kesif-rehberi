@@ -13,8 +13,6 @@ import {
   Info,
   Sparkles,
 } from 'lucide-react'
-import AnimatedBackground from '@/components/ui/AnimatedBackground'
-import AnimatedSection from '@/components/ui/AnimatedSection'
 
 interface NotificationItem {
   id: string
@@ -44,66 +42,77 @@ function formatRelativeTime(isoDate: string) {
 
 function EmptyMailboxIllustration() {
   return (
-    <div className="relative mx-auto w-44 h-44 flex items-center justify-center">
-      {/* Arka plan yumuşak parıltı */}
-      <div className="absolute inset-4 rounded-full bg-amber-400/15 blur-2xl animate-pulse" />
+    <div className="relative mx-auto w-44 h-44 flex items-center justify-center select-none">
+      {/* Arka plan yumuşak Boğaz parıltısı */}
+      <div className="absolute inset-4 rounded-full bg-primary-500/15 blur-2xl animate-pulse" />
       <svg
         viewBox="0 0 200 200"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative w-40 h-40 drop-shadow-[0_12px_28px_rgba(251,191,36,0.16)]"
+        aria-hidden="true"
+        className="relative w-40 h-40 drop-shadow-[0_12px_28px_rgba(255,107,74,0.18)]"
       >
         {/* Zemin gölgesi */}
         <ellipse cx="100" cy="172" rx="52" ry="8" fill="rgba(255,255,255,0.06)" />
 
         {/* Direk */}
-        <rect x="93" y="116" width="14" height="54" rx="5" fill="#1e293b" stroke="rgba(255,255,255,0.12)" strokeWidth="2" />
+        <rect
+          x="93"
+          y="116"
+          width="14"
+          height="54"
+          rx="5"
+          fill="var(--color-ink-900)"
+          stroke="rgba(255,255,255,0.14)"
+          strokeWidth="2"
+        />
 
         {/* Posta kutusu gövdesi */}
         <path
           d="M52 72C52 54.3269 66.3269 40 84 40H126C143.673 40 158 54.3269 158 72V112C158 116.418 154.418 120 150 120H60C55.5817 120 52 116.418 52 112V72Z"
-          fill="#0f172a"
-          stroke="rgba(251,191,36,0.35)"
+          fill="var(--color-ink-950)"
+          stroke="var(--color-primary-400)"
+          strokeOpacity="0.4"
           strokeWidth="2.5"
         />
 
         {/* Ön kapak / kemer */}
         <path
           d="M52 72C52 54.3269 66.3269 40 84 40C101.673 40 116 54.3269 116 72V120H60C55.5817 120 52 116.418 52 112V72Z"
-          fill="#162033"
+          fill="var(--color-ink-900)"
           stroke="rgba(255,255,255,0.14)"
           strokeWidth="2"
         />
 
         {/* Mektup yarık ve zarf ucu */}
-        <rect x="68" y="68" width="32" height="5" rx="2.5" fill="#070b14" />
+        <rect x="68" y="68" width="32" height="5" rx="2.5" fill="var(--color-ink-950)" />
         <path
           d="M71 70L84 60L97 70"
-          stroke="#fbbf24"
+          stroke="var(--color-gold-300)"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
 
-        {/* Posta bayrağı (inik / sakin konumda) */}
+        {/* Posta bayrağı */}
         <g transform="translate(132, 66)">
-          <circle cx="0" cy="18" r="5" fill="#fbbf24" />
+          <circle cx="0" cy="18" r="5" fill="var(--color-primary-400)" />
           <path
             d="M0 18V2H18L14 7.5L18 13H0"
-            fill="rgba(251,191,36,0.22)"
-            stroke="#fbbf24"
+            fill="rgba(255, 107, 74, 0.25)"
+            stroke="var(--color-primary-400)"
             strokeWidth="2"
             strokeLinejoin="round"
           />
         </g>
 
         {/* Küçük parıltı yıldızları */}
-        <circle cx="38" cy="54" r="2.5" fill="#fbbf24" opacity="0.7" />
-        <circle cx="166" cy="46" r="2" fill="#38bdf8" opacity="0.7" />
+        <circle cx="38" cy="54" r="2.5" fill="var(--color-gold-300)" opacity="0.75" />
+        <circle cx="166" cy="46" r="2" fill="var(--color-secondary-300)" opacity="0.75" />
         <path
           d="M164 88L166 93L171 95L166 97L164 102L162 97L157 95L162 93L164 88Z"
-          fill="#fbbf24"
-          opacity="0.65"
+          fill="var(--color-gold-300)"
+          opacity="0.7"
         />
       </svg>
     </div>
@@ -178,7 +187,6 @@ export default function BildirimlerPage() {
     }
   }, [supabase, router, fetchNotifications])
 
-  // Sekmeye geri dönüldüğünde bildirimleri yenile
   useEffect(() => {
     if (!userId) return
 
@@ -201,7 +209,6 @@ export default function BildirimlerPage() {
     }
   }, [userId, fetchNotifications])
 
-  // Realtime INSERT / UPDATE / DELETE dinleme
   useEffect(() => {
     if (!userId) return
 
@@ -326,35 +333,34 @@ export default function BildirimlerPage() {
   const getTypeStyle = (type: string) => {
     if (type === 'success') {
       return {
-        icon: <CheckCircle2 className="w-5 h-5 text-emerald-400" />,
-        badgeBg: 'bg-emerald-500/15 border-emerald-500/30',
+        icon: <CheckCircle2 className="w-5 h-5 text-secondary-300" />,
+        badgeBg: 'bg-secondary-500/15 border-secondary-400/30',
         label: 'Başarılı',
       }
     }
     if (type === 'warning') {
       return {
-        icon: <AlertTriangle className="w-5 h-5 text-amber-400" />,
-        badgeBg: 'bg-amber-500/15 border-amber-500/30',
+        icon: <AlertTriangle className="w-5 h-5 text-gold-300" />,
+        badgeBg: 'bg-gold-500/15 border-gold-400/30',
         label: 'Uyarı',
       }
     }
     return {
-      icon: <Info className="w-5 h-5 text-sky-400" />,
-      badgeBg: 'bg-sky-500/15 border-sky-500/30',
+      icon: <Info className="w-5 h-5 text-primary-300" />,
+      badgeBg: 'bg-primary-500/15 border-primary-400/30',
       label: 'Bilgi',
     }
   }
 
   if (loadingUser) {
     return (
-      <div className="relative min-h-screen">
-        <AnimatedBackground />
-        <div className="relative z-10 max-w-3xl mx-auto px-4 py-12 space-y-4">
-          <div className="h-10 w-52 rounded-2xl bg-white/5 animate-pulse" />
+      <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 space-y-4">
+          <div className="h-11 w-56 rounded-2xl bg-[var(--color-ink-900)] border border-white/10 animate-pulse" />
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-20 rounded-2xl bg-white/[0.04] border border-white/10 animate-pulse"
+              className="h-24 rounded-2xl bg-[var(--color-ink-900)]/75 border border-white/10 animate-pulse"
             />
           ))}
         </div>
@@ -363,31 +369,37 @@ export default function BildirimlerPage() {
   }
 
   return (
-    <div className="relative min-h-screen">
-      <AnimatedBackground />
-      <div className="relative z-10 max-w-3xl mx-auto px-4 py-10 sm:py-12">
-        {/* Üst Başlık & Kontroller */}
-        <AnimatedSection>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shadow-lg shadow-amber-400/10">
-                <Bell className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                    Bildirimler
-                  </h1>
-                  {unreadCount > 0 && (
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40">
-                      {unreadCount} yeni
-                    </span>
-                  )}
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
+      {/* Boğaz Gecesi ambient ışık katmanı */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-10">
+        {/* ÜST BAŞLIK & KONTROLLER */}
+        <div className="animate-[var(--animate-page-enter)]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+            <div>
+              <p className="kicker mb-2.5">
+                Anlık Güncellemeler {unreadCount > 0 && `· ${unreadCount} Yeni`}
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300 shadow-[0_0_24px_rgba(255,107,74,0.18)] shrink-0">
+                  <Bell className="w-5 h-5" strokeWidth={2} />
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Hesabın ve etkileşimlerinle ilgili anlık güncellemeler
-                </p>
+                <h1 className="display text-4xl sm:text-5xl text-white">
+                  <span className="gradient-text-orange">Bildirimler</span>
+                </h1>
               </div>
+              <p className="text-gray-300 text-xs sm:text-sm mt-2">
+                Hesabın, önerilerin ve kaşif etkileşimlerinle ilgili son gelişmeler.
+              </p>
             </div>
 
             {notifications.length > 0 && (
@@ -397,9 +409,9 @@ export default function BildirimlerPage() {
                     type="button"
                     onClick={markAllAsRead}
                     disabled={busyAll}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 hover:bg-amber-400/25 transition cursor-pointer disabled:opacity-50"
+                    className="btn-secondary btn-sm disabled:opacity-50"
                   >
-                    <CheckCheck className="w-3.5 h-3.5" />
+                    <CheckCheck className="w-3.5 h-3.5 text-secondary-300" />
                     <span>Tümünü Okundu Yap</span>
                   </button>
                 )}
@@ -407,7 +419,7 @@ export default function BildirimlerPage() {
                   type="button"
                   onClick={clearAll}
                   disabled={busyAll}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.04] text-slate-300 border border-white/10 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/30 transition cursor-pointer disabled:opacity-50"
+                  className="btn-sm inline-flex items-center gap-1.5 rounded-full bg-red-950/60 border border-red-500/35 text-red-200 hover:bg-red-900/60 transition cursor-pointer disabled:opacity-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Temizle</span>
@@ -416,16 +428,16 @@ export default function BildirimlerPage() {
             )}
           </div>
 
-          {/* Filtre Sekmeleri */}
+          {/* FİLTRE SEKMELERİ */}
           {notifications.length > 0 && (
-            <div className="flex items-center gap-2 mb-6">
+            <div className="inline-flex rounded-full bg-[var(--color-ink-900)] border border-white/10 p-1 mb-6">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-sm'
-                    : 'bg-white/[0.04] text-slate-400 border-white/10 hover:text-white hover:bg-white/[0.08]'
+                    ? 'bg-primary-500 text-white font-semibold shadow-sm'
+                    : 'text-gray-300 hover:text-white'
                 }`}
               >
                 Tümü ({notifications.length})
@@ -433,19 +445,19 @@ export default function BildirimlerPage() {
               <button
                 type="button"
                 onClick={() => setFilter('unread')}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   filter === 'unread'
-                    ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-sm'
-                    : 'bg-white/[0.04] text-slate-400 border-white/10 hover:text-white hover:bg-white/[0.08]'
+                    ? 'bg-primary-500 text-white font-semibold shadow-sm'
+                    : 'text-gray-300 hover:text-white'
                 }`}
               >
                 Okunmamış ({unreadCount})
               </button>
             </div>
           )}
-        </AnimatedSection>
+        </div>
 
-        {/* Liste veya Posta Kutusu Boş Durumu */}
+        {/* LİSTE VEYA POSTA KUTUSU BOŞ DURUMU */}
         {visibleNotifications.length > 0 ? (
           <div className="space-y-3">
             <AnimatePresence initial={false}>
@@ -462,13 +474,13 @@ export default function BildirimlerPage() {
                     onClick={() => void markAsRead(notification)}
                     className={`group relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer flex items-start gap-3.5 backdrop-blur-md ${
                       notification.read
-                        ? 'bg-slate-900/55 border-white/10 hover:border-white/20'
-                        : 'bg-gradient-to-r from-amber-400/[0.11] via-slate-900/80 to-slate-900/70 border-amber-400/35 shadow-lg shadow-amber-400/5 hover:border-amber-400/55'
+                        ? 'bg-[var(--color-ink-900)]/70 border-white/10 hover:border-white/20'
+                        : 'bg-gradient-to-r from-primary-500/[0.13] via-[var(--color-ink-900)] to-[var(--color-ink-900)] border-primary-400/40 shadow-[0_10px_30px_rgba(255,107,74,0.1)] hover:border-primary-400/60'
                     }`}
                   >
                     {/* Okunmamış nokta göstergesi */}
                     {!notification.read && (
-                      <span className="absolute top-4 right-4 sm:hidden w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                      <span className="absolute top-4 right-4 sm:hidden w-2 h-2 rounded-full bg-primary-400 animate-pulse" />
                     )}
 
                     {/* Tür İkonu */}
@@ -481,11 +493,11 @@ export default function BildirimlerPage() {
                     {/* İçerik */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
                           {style.label}
                         </span>
                         {!notification.read && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                          <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-500/20 text-primary-300 border border-primary-400/35">
                             Yeni
                           </span>
                         )}
@@ -493,13 +505,13 @@ export default function BildirimlerPage() {
 
                       <p
                         className={`text-sm leading-relaxed break-words ${
-                          notification.read ? 'text-slate-300' : 'text-white font-medium'
+                          notification.read ? 'text-gray-300' : 'text-white font-medium'
                         }`}
                       >
                         {notification.message}
                       </p>
 
-                      <span className="inline-block text-[11px] text-slate-400 mt-2">
+                      <span className="inline-block text-[11px] text-gray-400 mt-2">
                         {formatRelativeTime(notification.created_at)}
                       </span>
                     </div>
@@ -511,7 +523,7 @@ export default function BildirimlerPage() {
                         e.stopPropagation()
                         void handleDelete(notification.id)
                       }}
-                      className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0 cursor-pointer"
+                      className="p-2 rounded-xl text-gray-400 hover:text-red-300 hover:bg-red-500/15 transition shrink-0 cursor-pointer"
                       title="Bildirimi sil"
                       aria-label="Bildirimi sil"
                     >
@@ -526,36 +538,36 @@ export default function BildirimlerPage() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl border border-white/10 bg-slate-950/60 backdrop-blur-xl px-6 py-14 text-center shadow-2xl"
+            className="glass-panel px-6 py-12 text-center"
           >
             <EmptyMailboxIllustration />
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/25 text-amber-300 text-xs font-semibold mt-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-300 text-xs font-semibold mt-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Posta Kutun Tertemiz</span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-bold text-white mt-3">
+            <h2 className="font-serif text-2xl sm:text-3xl text-white mt-3">
               {filter === 'unread' ? 'Okunmamış bildirimin yok' : 'Henüz yeni bir bildirimin yok'}
             </h2>
 
-            <p className="text-sm text-slate-400 max-w-md mx-auto mt-2 leading-relaxed">
+            <p className="text-sm text-gray-400 max-w-md mx-auto mt-2 leading-relaxed">
               {filter === 'unread'
                 ? 'Tüm bildirimlerini inceledin. Geçmiş bildirimlerini görmek için tümü sekmesine geçebilirsin.'
                 : 'Mekan önerilerin onaylandığında, yorumlarına beğeni geldiğinde veya biri seni takip ettiğinde burada görünecek.'}
             </p>
 
-            <div className="mt-7 flex items-center justify-center gap-3 flex-wrap">
-              {filter === 'unread' ? (
+            {filter === 'unread' && (
+              <div className="mt-7 flex items-center justify-center">
                 <button
                   type="button"
                   onClick={() => setFilter('all')}
-                  className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-[#FCC93F] text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer"
+                  className="btn-primary"
                 >
                   Tüm Bildirimleri Göster
                 </button>
-              ) : ""}
-            </div>
+              </div>
+            )}
           </motion.div>
         )}
       </div>

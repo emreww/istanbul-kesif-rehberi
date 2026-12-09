@@ -1,62 +1,61 @@
 /*
-  İSTANBUL KEŞİF REHBERİ — Tasarım sistemi (editoryal, koyu)
-  Hareket kuralları:
-  - Süreler: 150ms hızlı / 250ms temel / 450ms giriş / 480ms sayfa
-  - Easing: giriş + hover için ease-soft, renk geçişleri için ease-snap
-  - Sadece transform + opacity animasyonu; hover derinliği en fazla 2px
-  - Tek vurgu rengi (primary / terracotta); altın sadece puan yıldızlarında
-  - prefers-reduced-motion her zaman saygı görür
+  İSTANBUL KEŞİF REHBERİ — Tasarım sistemi ("Boğaz Gecesi")
+  Palet: ana sayfa Boğaz mavisi zemin (#0a2447 → #0e3560 → #0c2c52) + gün batımı mercanı + İznik turkuazı + altın
 */
 @import "tailwindcss";
 
 @theme static {
-  --color-primary-50: #fdf3ee;
-  --color-primary-100: #fae3d6;
-  --color-primary-200: #f5c4a9;
-  --color-primary-300: #f0a070;
-  --color-primary-400: #ec8a54;
-  --color-primary-500: #e8743b;
-  --color-primary-600: #cf5f28;
-  --color-primary-700: #a84a1f;
-  --color-primary-800: #7f381a;
-  --color-primary-900: #572715;
+  /* Gün batımı mercanı */
+  --color-primary-50: #fff1ee;
+  --color-primary-100: #ffdfd8;
+  --color-primary-200: #ffbfb0;
+  --color-primary-300: #ff9a85;
+  --color-primary-400: #ff7f63;
+  --color-primary-500: #ff6b4a;
+  --color-primary-600: #e8512f;
+  --color-primary-700: #bf3e22;
+  --color-primary-800: #8f2f1b;
+  --color-primary-900: #632218;
 
-  --color-secondary-50: #eef7f7;
-  --color-secondary-100: #d5eceb;
-  --color-secondary-200: #aedada;
-  --color-secondary-300: #7fc2c4;
-  --color-secondary-400: #4fa5a9;
-  --color-secondary-500: #2f878d;
-  --color-secondary-600: #266c72;
-  --color-secondary-700: #20565b;
-  --color-secondary-800: #1c4448;
-  --color-secondary-900: #173639;
+  /* İznik turkuazı */
+  --color-secondary-50: #e8fbf8;
+  --color-secondary-100: #c8f5ee;
+  --color-secondary-200: #97ebe0;
+  --color-secondary-300: #5fdccf;
+  --color-secondary-400: #2cc4b8;
+  --color-secondary-500: #14a89f;
+  --color-secondary-600: #0f8782;
+  --color-secondary-700: #106a69;
+  --color-secondary-800: #115356;
+  --color-secondary-900: #10413f;
 
-  --color-gold-300: #e8c872;
-  --color-gold-400: #d9b04a;
-  --color-gold-500: #c19a2e;
+  --color-gold-300: #ffd86b;
+  --color-gold-400: #ffc53d;
+  --color-gold-500: #f2a900;
 
-  --color-ink-950: #0e0c0a;
-  --color-ink-900: #151210;
-  --color-ink-800: #1d1a17;
-  --color-ink-700: #2a2622;
-  --color-ink-600: #3a3530;
+  /* Boğaz gecesi — Ana sayfa ile birebir uyumlu zemin tonları */
+  --color-ink-950: #0a2447;
+  --color-ink-900: #0e3560;
+  --color-ink-800: #134173;
+  --color-ink-700: #1b508a;
+  --color-ink-600: #2663a3;
 
-  --color-gray-50: #fafaf9;
-  --color-gray-100: #f5f5f4;
-  --color-gray-200: #e7e5e4;
-  --color-gray-300: #d6d3d1;
-  --color-gray-400: #a8a29e;
-  --color-gray-500: #78716c;
-  --color-gray-600: #57534e;
-  --color-gray-700: #44403c;
-  --color-gray-800: #292524;
-  --color-gray-900: #1c1917;
-  --color-gray-950: #0c0a09;
+  /* Soğuk (slate) gri skala */
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #9aa9c0;
+  --color-gray-500: #7d8ca6;
+  --color-gray-600: #55647f;
+  --color-gray-700: #3e4c66;
+  --color-gray-800: #27324a;
+  --color-gray-900: #134173;
+  --color-gray-950: #0a2447;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08);
-  --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.12), 0 6px 12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(232, 116, 59, 0.45);
-  --shadow-glow: 0 0 8px rgba(232, 116, 59, 0.15);
+  --shadow-card: 0 2px 6px rgba(6, 20, 44, 0.28), 0 4px 12px rgba(6, 20, 44, 0.22);
+  --shadow-card-hover: 0 8px 16px rgba(6, 20, 44, 0.34), 0 12px 28px rgba(6, 20, 44, 0.28), 0 0 0 1px rgba(255, 107, 74, 0.6);
+  --shadow-glow: 0 0 16px rgba(255, 107, 74, 0.32);
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
@@ -95,62 +94,62 @@
   }
 
   body {
-    background: var(--color-ink-950);
+    background: linear-gradient(to bottom, #0a2447, #0e3560, #0c2c52);
+    background-attachment: fixed;
     color: var(--color-gray-100);
     font-family: var(--font-body), system-ui, -apple-system, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  
+
   ::selection {
-    background: var(--color-primary-500);
-    color: var(--color-ink-950);
+    background: var(--color-primary-400);
+    color: #020617;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary-400);
+    outline: 2px solid var(--color-secondary-300);
     outline-offset: 2px;
   }
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: var(--color-ink-950); }
-  ::-webkit-scrollbar-thumb { background: var(--color-ink-600); border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: #0a2447; }
+  ::-webkit-scrollbar-thumb { background: #2663a3; border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--color-primary-500); }
 }
 
 @layer components {
-
-  select{cursor: pointer;}  
-
+  select { cursor: pointer; }
 
   .glass-panel,
   .glass-card {
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    background-color: rgba(21, 18, 16, 0.6);
-    border: 1px solid rgba(245, 245, 244, 0.1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
   }
-  .glass-panel { border-radius: 4px; }
+  .glass-panel { border-radius: 12px; }
   .glass-card {
-    border-radius: 6px;
+    border-radius: 16px;
     transition: transform 250ms var(--ease-soft), box-shadow 250ms var(--ease-soft), border-color 250ms var(--ease-soft), background-color 250ms var(--ease-soft);
   }
 
   .card {
-    background: var(--color-ink-900);
-    border: 1px solid rgba(245, 245, 244, 0.1);
-    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
     box-shadow: var(--shadow-card);
-    transition: transform 250ms var(--ease-soft), box-shadow 250ms var(--ease-soft), border-color 250ms var(--ease-soft);
+    transition: transform 250ms var(--ease-soft), box-shadow 250ms var(--ease-soft), border-color 250ms var(--ease-soft), background-color 250ms var(--ease-soft);
   }
   @media (hover: hover) {
     .card:hover,
     .glass-card:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-card-hover);
-      border-color: rgba(232, 116, 59, 0.45);
+      border-color: rgba(255, 127, 99, 0.65);
+      background-color: rgba(255, 255, 255, 0.11);
     }
-    .glass-card:hover { background-color: rgba(29, 26, 23, 0.75); }
   }
   .card:active,
   .glass-card:active {
@@ -158,8 +157,23 @@
     transition-duration: 100ms;
   }
 
-  .gradient-text-orange { color: var(--color-primary-400); }
-  .gradient-text-purple { color: var(--color-secondary-300); }
+  /* Başlık vurgusu: altın → mercan geçişi (ana sayfa ile aynı) */
+  .gradient-text-orange {
+    background-image: linear-gradient(90deg, var(--color-gold-300), var(--color-primary-300), var(--color-primary-400));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--color-primary-400);
+  }
+
+  /* Turkuaz vurgu */
+  .gradient-text-purple {
+    background-image: linear-gradient(90deg, var(--color-secondary-300), var(--color-secondary-400));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--color-secondary-300);
+  }
 
   .btn-primary,
   .btn-secondary,
@@ -169,26 +183,36 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    font-size: 0.875rem;
     font-weight: 600;
     padding: 0.75rem 1.5rem;
     min-height: 44px;
-    border-radius: 2px;
+    border-radius: 12px;
     cursor: pointer;
     transition: background-color 250ms var(--ease-soft), border-color 250ms var(--ease-soft), color 250ms var(--ease-soft), text-decoration-color 250ms var(--ease-soft), box-shadow 250ms var(--ease-soft), transform 250ms var(--ease-soft);
   }
-  .btn-primary { background: var(--color-gold-400); color: var(--color-ink-950); }
-  .btn-primary:hover { background: var(--color-primary-400); }
-  .btn-secondary {
-    background: transparent;
-    border: 1px solid rgba(245, 245, 244, 0.1);
-    color: var(--color-gray-100);
+  .btn-primary {
+    background: linear-gradient(90deg, var(--color-primary-400), var(--color-primary-500));
+    color: #020617;
+    box-shadow: 0 8px 22px rgba(255, 107, 74, 0.32);
   }
-  .btn-secondary:hover { border-color: var(--color-primary-400); }
-  .btn-danger { background: #b4342b; color: #fff; }
-  .btn-danger:hover { background: #c9443a; }
+  .btn-primary:hover {
+    background: linear-gradient(90deg, var(--color-primary-300), var(--color-primary-400));
+    box-shadow: 0 10px 26px rgba(255, 107, 74, 0.42);
+  }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+  .btn-secondary:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .btn-danger { background: #c93b32; color: #fff; }
+  .btn-danger:hover { background: #dc4b41; }
   .btn-outline {
     background: transparent;
     color: var(--color-gray-100);
@@ -215,20 +239,21 @@
 
   .input-field {
     width: 100%;
-    background: var(--color-ink-900);
+    background: rgba(10, 36, 71, 0.72);
     color: var(--color-gray-100);
-    border: 1px solid rgba(245, 245, 244, 0.1);
-    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
     padding: 0.75rem 1rem;
     font-size: 0.925rem;
     outline: none;
-    transition: border-color 250ms var(--ease-soft), box-shadow 250ms var(--ease-soft);
+    transition: border-color 250ms var(--ease-soft), box-shadow 250ms var(--ease-soft), background-color 250ms var(--ease-soft);
   }
   .input-field:focus {
     border-color: var(--color-primary-400);
-    box-shadow: 0 0 0 3px rgba(232, 116, 59, 0.2);
+    background: rgba(10, 36, 71, 0.9);
+    box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.24);
   }
-  .input-field::placeholder { color: var(--color-gray-500); }
+  .input-field::placeholder { color: var(--color-gray-400); }
 }
 
 @utility lift {
@@ -269,13 +294,13 @@
   text-transform: uppercase;
   letter-spacing: 0.2em;
   font-weight: 600;
-  color: var(--color-gray-400);
+  color: var(--color-gold-300);
   &::before {
     content: "";
     display: inline-block;
     width: 1.5rem;
     height: 1px;
-    background: var(--color-primary-500);
+    background: var(--color-primary-400);
     margin-right: 0.75rem;
     vertical-align: middle;
   }
@@ -290,25 +315,25 @@
 }
 
 @utility hairline {
-  border-top: 1px solid rgba(245, 245, 244, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 @utility hairline-b {
-  border-bottom: 1px solid rgba(245, 245, 244, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 @utility editorial-card {
-  border-top: 1px solid var(--color-gray-600);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
   padding-top: 1.25rem;
   transition: border-color 250ms var(--ease-soft);
-  &:hover { border-color: var(--color-primary-500); }
+  &:hover { border-color: var(--color-primary-400); }
 }
 
 @utility skeleton {
-  background: linear-gradient(90deg, var(--color-ink-800) 25%, var(--color-ink-700) 50%, var(--color-ink-800) 75%);
+  background: linear-gradient(90deg, #0e3560 25%, #1b508a 50%, #0e3560 75%);
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
-  border-radius: 3px;
+  border-radius: 8px;
 }
 
 @utility stagger {
@@ -355,7 +380,7 @@
   will-change: transform;
 }
 
-/* Birleştirilmiş Marker Cluster Stilleri (Terracotta & Editoryal Koyu) */
+/* Birleştirilmiş Marker Cluster Stilleri (Mercan & Boğaz Mavisi) */
 .custom-cluster-icon {
   background: transparent;
   border: none;
@@ -372,8 +397,8 @@
   font-weight: 700;
   font-size: 12px;
   letter-spacing: -0.01em;
-  border: 2px solid rgba(250, 250, 249, 0.85);
-  box-shadow: 0 4px 12px rgba(14, 12, 10, 0.45);
+  border: 2px solid rgba(248, 250, 252, 0.9);
+  box-shadow: 0 4px 12px rgba(6, 20, 44, 0.45);
   transition: transform 250ms var(--ease-soft);
   will-change: transform;
 }
@@ -399,12 +424,482 @@
   color: #ffffff;
   font-size: 13px;
   border: 2.5px solid var(--color-primary-200);
-  box-shadow: 0 6px 16px rgba(14, 12, 10, 0.55), var(--shadow-glow);
+  box-shadow: 0 6px 16px rgba(6, 20, 44, 0.55), var(--shadow-glow);
 }
 
 @keyframes ping {
   75%, 100% {
     transform: scale(2);
     opacity: 0;
+  }
+}
+
+/* ===== İSTANBUL SAHNESİ (components/home/IstanbulScene.tsx) ===== */
+.hero-sky {
+  background: linear-gradient(
+    to bottom,
+    #102a58 0%,
+    #2c458f 26%,
+    #7f58a0 50%,
+    #de6f8a 68%,
+    #ff9b63 84%,
+    #ffc77a 100%
+  );
+}
+
+@keyframes gull-fly {
+  from { transform: translate3d(-14vw, 0, 0); }
+  to { transform: translate3d(114vw, 0, 0); }
+}
+@keyframes gull-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes gull-flap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.45); }
+}
+@keyframes ferry-sail {
+  from { transform: translate3d(-160px, 0, 0); }
+  to { transform: translate3d(calc(100vw + 160px), 0, 0); }
+}
+@keyframes ferry-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(-0.8deg); }
+}
+@keyframes wave-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes sun-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.92; }
+  50% { transform: translateX(-50%) scale(1.07); opacity: 1; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+@keyframes glimmer {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.85; }
+}
+
+.scene-gull {
+  position: absolute;
+  left: 0;
+  animation: gull-fly var(--dur, 30s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+.scene-gull .bob { animation: gull-bob 2.6s ease-in-out infinite; }
+.scene-gull svg { display: block; }
+.scene-ferry {
+  position: absolute;
+  left: 0;
+  animation: ferry-sail 75s linear infinite;
+  animation-delay: -20s;
+  will-change: transform;
+}
+.scene-ferry > div { animation: ferry-bob 3.2s ease-in-out infinite; }
+.scene-wave {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  animation: wave-slide var(--dur, 14s) linear infinite;
+}
+.scene-sun { animation: sun-pulse 6s ease-in-out infinite; }
+.scene-star {
+  animation: twinkle var(--dur, 3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.scene-light { animation: twinkle 4s ease-in-out infinite; }
+.scene-glimmer { animation: glimmer 3s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-gull, .scene-ferry { animation: none !important; }
+  .scene-gull { transform: translate3d(30vw, 0, 0); }
+  .scene-ferry { transform: translate3d(40vw, 0, 0); }
+}
+
+.gw { animation-duration: 0.9s; animation-iteration-count: infinite; animation-timing-function: linear; }
+.gw-up { animation-name: gw-up; }
+.gw-mid { animation-name: gw-mid; opacity: 0; }
+.gw-down { animation-name: gw-down; opacity: 0; }
+@keyframes gw-up {
+  0%, 28% { opacity: 1; }
+  32%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes gw-mid {
+  0%, 28% { opacity: 0; }
+  32%, 48% { opacity: 1; }
+  52%, 78% { opacity: 0; }
+  82%, 96% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes gw-down {
+  0%, 48% { opacity: 0; }
+  52%, 78% { opacity: 1; }
+  82%, 100% { opacity: 0; }
+}
+
+.bob-slow { animation: gull-bob 3.4s ease-in-out infinite; }
+
+@keyframes ferry-smoke {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0.55; }
+  100% { transform: translate(-34px, -22px) scale(2.4); opacity: 0; }
+}
+.ferry-smoke {
+  animation: ferry-smoke 4.2s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes reflect-wobble {
+  from { transform: translateX(-3px); }
+  to { transform: translateX(3px); }
+}
+.scene-reflect { animation: reflect-wobble 5s ease-in-out infinite alternate; -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 92%); mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 92%); }
+@keyframes ripple-drift {
+  from { background-position: 0 0; }
+  to { background-position: 0 14px; }
+}
+.scene-ripple {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 4px, rgba(10, 36, 71, 0.5) 4px 6px, transparent 6px 11px, rgba(10, 36, 71, 0.35) 11px 12px);
+  animation: ripple-drift 3.2s linear infinite;
+  opacity: 0.55;
+}
+
+@keyframes glint {
+  0%, 100% { opacity: 0; transform: scaleX(0.4); }
+  50% { opacity: 0.95; transform: scaleX(1); }
+}
+.scene-glint {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #fff1c2;
+  animation: glint var(--dur, 3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes beacon {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.scene-beacon { animation: beacon 3.4s ease-in-out infinite; }
+
+@keyframes cloud-drift {
+  from { transform: translate3d(-34vw, 0, 0); }
+  to { transform: translate3d(124vw, 0, 0); }
+}
+.scene-cloud {
+  position: absolute;
+  left: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 78%, rgba(255, 168, 120, 0.6), rgba(226, 130, 170, 0.38) 45%, transparent 70%),
+    radial-gradient(ellipse at 35% 30%, rgba(255, 220, 235, 0.35), transparent 60%);
+  filter: blur(9px);
+  animation: cloud-drift var(--dur, 160s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+
+.scene-box { container-type: inline-size; }
+@keyframes ferry-sail-box {
+  from { transform: translate3d(-230px, 0, 0); }
+  to { transform: translate3d(calc(100cqw + 30px), 0, 0); }
+}
+.scene-ferry-box {
+  position: absolute;
+  left: 0;
+  animation: ferry-sail-box 9s linear infinite;
+}
+.scene-ferry-box > div { animation: ferry-bob 2.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-cloud { animation: none !important; transform: translate3d(30vw, 0, 0); }
+  .scene-ferry-box { animation: none !important; transform: translate3d(40cqw, 0, 0); }
+}
+
+@keyframes shootingStar {
+  0%, 78% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(22deg) scaleX(0.3);
+  }
+  82% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0;
+    transform: translate3d(260px, 105px, 0) rotate(22deg) scaleX(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(260px, 105px, 0) rotate(22deg) scaleX(0.3);
+  }
+}
+
+.scene-shooting-star {
+  animation: shootingStar 22s ease-out infinite;
+  animation-delay: var(--delay, 4s);
+}
+
+@keyframes bridgeGlow {
+  0%, 100% {
+    fill: #ffe2a0;
+    opacity: 0.75;
+  }
+  33% {
+    fill: #ff9ec4;
+    opacity: 0.9;
+  }
+  66% {
+    fill: #98e6ff;
+    opacity: 0.85;
+  }
+}
+
+.scene-bridge-glow circle {
+  animation: bridgeGlow 14s ease-in-out infinite;
+}
+
+@keyframes boatBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translate3d(-4px, -2.5px, 0) rotate(1.4deg);
+  }
+}
+
+.scene-boat-bob {
+  animation: boatBob 4.8s ease-in-out infinite;
+}
+
+@keyframes navBlink {
+  0%, 45%, 100% {
+    opacity: 0.95;
+  }
+  50%, 95% {
+    opacity: 0.2;
+  }
+}
+
+.scene-nav-light {
+  animation: navBlink 2.2s ease-in-out infinite;
+}
+
+@keyframes flockDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, -8px, 0);
+  }
+}
+
+.scene-flock-drift {
+  animation: flockDrift 16s ease-in-out infinite;
+}
+
+@keyframes flockWing {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.55);
+  }
+}
+
+.scene-flock-bird {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flockWing 0.9s ease-in-out infinite;
+}
+
+@keyframes lighthouseSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.scene-lighthouse-beam {
+  animation: lighthouseSpin 18s linear infinite;
+}
+
+@keyframes moonFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.scene-moon-float {
+  animation: moonFloat 8s ease-in-out infinite;
+}
+
+@keyframes rainFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(14deg);
+  }
+  15% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-45px, 210px, 0) rotate(14deg);
+  }
+}
+
+.scene-rain-drop {
+  animation: rainFall var(--dur, 0.9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes rainRipple {
+  0% {
+    opacity: 0.75;
+    transform: translateX(-50%) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.6);
+  }
+}
+
+.scene-rain-ripple {
+  animation: rainRipple 2.8s ease-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes teaSteam {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scaleY(0.85);
+  }
+  40% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scaleY(1.1);
+  }
+}
+
+.scene-steam {
+  animation: teaSteam 2.8s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes tramMove {
+  0% {
+    transform: translate3d(-200px, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 200px), 0, 0);
+  }
+}
+
+.scene-tram-move {
+  animation: tramMove 24s linear infinite;
+}
+
+@keyframes tramRock {
+  0%, 100% {
+    transform: rotate(-0.5deg) translateY(0);
+  }
+  50% {
+    transform: rotate(0.6deg) translateY(-1px);
+  }
+}
+
+.scene-tram-rock {
+  transform-origin: bottom center;
+  animation: tramRock 0.9s ease-in-out infinite;
+}
+
+@keyframes tramSpark {
+  0%, 88%, 92%, 96%, 100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  90%, 94% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+}
+
+.scene-tram-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tramSpark 5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-lighthouse-beam,
+  .scene-rain-drop,
+  .scene-tram-move,
+  .scene-shooting-star {
+    animation: none !important;
+  }
+}
+
+@keyframes compassSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes compassSpinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+.scene-compass-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: compassSpinCW 90s linear infinite;
+}
+.scene-compass-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: compassSpinCCW 65s linear infinite;
+}
+
+@keyframes emberFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(12px, -95px, 0) scale(1.1);
+  }
+}
+.scene-ember {
+  animation: emberFloat var(--dur, 5s) ease-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-tram-move {
+    animation: none !important;
+    transform: translate3d(38vw, 0, 0) !important;
+  }
+  .scene-compass-cw,
+  .scene-compass-ccw,
+  .scene-ember {
+    animation: none !important;
   }
 }

@@ -1,12 +1,96 @@
 'use client'
 
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import AnimatedBackground from '@/components/ui/AnimatedBackground'
-import AnimatedSection from '@/components/ui/AnimatedSection'
-import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import {
+  Bookmark,
+  Globe,
+  Lock,
+  Heart,
+  MapPin,
+  Star,
+  Trash2,
+  X,
+  Calendar,
+  Sparkles,
+  Compass,
+  ArrowRight,
+  ListPlus,
+} from 'lucide-react'
+
+/* Boş durum ince belli çay bardağı illüstrasyonu */
+function TurkishTeaEmptyIcon() {
+  return (
+    <svg viewBox="0 0 100 124" width="72" aria-hidden="true" className="mx-auto select-none">
+      <g fill="none" stroke="var(--color-primary-300)" strokeWidth="2" strokeLinecap="round">
+        <path d="M40 46 Q33 34 41 22 T40 3" className="scene-steam" style={{ '--delay': '0s' } as CSSProperties} />
+        <path d="M50 43 Q58 31 49 19 T51 1" className="scene-steam" style={{ '--delay': '0.9s' } as CSSProperties} />
+        <path d="M60 46 Q53 35 61 23 T59 5" className="scene-steam" style={{ '--delay': '1.8s' } as CSSProperties} />
+      </g>
+      <ellipse cx="50" cy="112" rx="34" ry="6" fill="var(--color-gray-200)" />
+      <ellipse cx="50" cy="111" rx="26" ry="3.8" fill="none" stroke="var(--color-secondary-400)" strokeWidth="1.2" />
+      <path d="M35 62 C39 74 39 82 33 107 Q50 111 67 107 C61 82 61 74 65 62 Z" fill="var(--color-primary-700)" />
+      <ellipse cx="50" cy="62" rx="15" ry="2.5" fill="var(--color-primary-500)" />
+      <path
+        d="M33 51 C39 72 39 81 32 108 Q50 113 68 108 C61 81 61 72 67 51 Z"
+        fill="rgba(248, 250, 252, 0.12)"
+        stroke="var(--color-gray-200)"
+        strokeOpacity="0.6"
+        strokeWidth="1.6"
+      />
+      <rect x="69" y="104" width="7" height="6" rx="1" fill="var(--color-gray-50)" transform="rotate(-12 72 107)" />
+    </svg>
+  )
+}
+
+/* Bölümler arası hafif İstiklal Tramvayı ayırıcısı */
+function IstiklalTramDivider() {
+  return (
+    <div aria-hidden="true" className="relative my-10 h-[68px] w-full overflow-hidden select-none">
+      <svg viewBox="0 0 1200 68" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        <path
+          d="M0 10 Q300 17 600 10 T1200 10"
+          fill="none"
+          stroke="var(--color-secondary-400)"
+          strokeOpacity="0.28"
+          strokeWidth="1.2"
+        />
+      </svg>
+
+      <div className="scene-tram absolute bottom-[8px]">
+        <svg viewBox="0 0 140 62" width="126" height="56" className="overflow-visible">
+          <path d="M56 16 L66 5 L74 5 L84 16" fill="none" stroke="var(--color-gray-300)" strokeWidth="1.6" />
+          <line x1="61" y1="5" x2="79" y2="5" stroke="var(--color-gold-300)" strokeWidth="2.2" />
+          <circle cx="70" cy="5" r="4" fill="var(--color-secondary-300)" className="scene-tram-spark" />
+          <rect x="24" y="16" width="92" height="5" rx="2.5" fill="var(--color-gray-100)" />
+          <rect x="18" y="21" width="104" height="27" rx="4" fill="var(--color-primary-600)" />
+          <rect x="18" y="34" width="104" height="3.5" fill="var(--color-gold-300)" />
+          {[28, 44, 60, 76, 92].map((wx) => (
+            <rect key={wx} x={wx} y="24" width="11" height="8.5" rx="1.5" fill="var(--color-gold-300)" opacity="0.92" />
+          ))}
+          <circle cx="122" cy="40" r="2.6" fill="var(--color-gold-300)" />
+          <g fill="#0a1020" stroke="var(--color-gray-300)" strokeWidth="1.5">
+            <circle cx="38" cy="50" r="4.5" />
+            <circle cx="52" cy="50" r="4.5" />
+            <circle cx="88" cy="50" r="4.5" />
+            <circle cx="102" cy="50" r="4.5" />
+          </g>
+        </svg>
+      </div>
+
+      <div
+        className="absolute inset-x-0 bottom-[6px] h-[2px]"
+        style={{
+          background:
+            'linear-gradient(to right, transparent, var(--color-primary-400) 20%, var(--color-secondary-300) 50%, var(--color-primary-400) 80%, transparent)',
+          opacity: 0.45,
+        }}
+      />
+    </div>
+  )
+}
 
 export default function ListelerimPage() {
   const [myLists, setMyLists] = useState<any[]>([])
@@ -20,7 +104,9 @@ export default function ListelerimPage() {
   const supabase = useMemo(() => createClient(), [])
 
   const fetchData = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) {
       router.push('/giris')
       return
@@ -230,120 +316,246 @@ export default function ListelerimPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <LoadingSpinner size="md" className="py-8" />
+      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] gap-4 bg-[var(--color-ink-950)]">
+        <div className="w-11 h-11 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
+        <p className="text-sm text-gray-400">Listelerin yükleniyor...</p>
       </div>
     )
   }
 
   return (
-    <div className="relative min-h-screen">
-      <AnimatedBackground />
-      <div className="relative z-10 max-w-5xl mx-auto px-4 py-12">
-        <AnimatedSection>
-          <h1 className="text-3xl font-bold text-gray-100 mb-8">📋 Listelerim</h1>
-        </AnimatedSection>
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
+      {/* Boğaz Gecesi ambient ışık katmanı */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(55% 45% at 15% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 22%, rgba(20, 168, 159, 0.09), transparent 65%)',
+          }}
+        />
+      </div>
 
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10">
+        {/* ÜST BAŞLIK */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9 animate-[var(--animate-page-enter)]">
+          <div>
+            <p className="kicker mb-2.5">Kişisel Rotalar & Koleksiyonlar</p>
+            <h1 className="display text-4xl sm:text-5xl text-white flex items-center gap-3">
+              <span>İstanbul</span>{' '}
+              <span className="gradient-text-orange">Listelerim</span>
+            </h1>
+            <p className="text-gray-300 text-sm sm:text-base mt-2 max-w-xl">
+              Kaydettiğin mekan koleksiyonlarını düzenle, toplulukla paylaş veya diğer kaşiflerin rotalarını incele.
+            </p>
+          </div>
+
+          <Link href="/kesfet" className="btn-primary self-start sm:self-auto">
+            <ListPlus className="w-4 h-4" strokeWidth={2} />
+            <span>Mekan Keşfet & Ekle</span>
+          </Link>
+        </div>
+
+        {/* KULLANICI LİSTELERİ */}
         {myLists.length > 0 ? (
-          <div className="space-y-6 mb-12">
-            {myLists.map((list) => (
-              <AnimatedSection key={list.id}>
-                <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-6">
-                  <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
+          <div className="space-y-6">
+            {myLists.map((list) => {
+              const itemCount = Array.isArray(list.user_list_items) ? list.user_list_items.length : 0
+
+              return (
+                <section key={list.id} className="glass-panel p-6 sm:p-7">
+                  <div className="flex items-start sm:items-center justify-between flex-wrap gap-4 pb-4 mb-5 hairline-b">
                     <div>
-                      <Link
-                        href={`/listeler/${list.id}`}
-                        className="text-xl font-bold text-gray-100 hover:text-primary-400 transition"
-                      >
-                        {list.name}
-                      </Link>
-                      <div className="text-xs text-gray-400 mt-1">
-                        {list.is_public ? '🌍 Herkese açık' : '🔒 Gizli'}
-                        {' • '}
-                        ❤️ {list.like_count || 0} beğeni
-                        {' • '}
-                        📍 {Array.isArray(list.user_list_items) ? list.user_list_items.length : 0} mekan
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <Link
+                          href={`/listeler/${list.id}`}
+                          className="font-serif text-2xl text-white hover:text-primary-300 transition-colors"
+                        >
+                          {list.name}
+                        </Link>
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border ${
+                            list.is_public
+                              ? 'bg-secondary-500/15 border-secondary-400/30 text-secondary-200'
+                              : 'bg-[var(--color-ink-900)] border-white/10 text-gray-400'
+                          }`}
+                        >
+                          {list.is_public ? (
+                            <>
+                              <Globe className="w-3 h-3 text-secondary-300" />
+                              <span>Herkese Açık</span>
+                            </>
+                          ) : (
+                            <>
+                              <Lock className="w-3 h-3" />
+                              <span>Gizli</span>
+                            </>
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-xs text-gray-400 mt-1.5">
+                        <span className="inline-flex items-center gap-1 text-primary-300 font-medium">
+                          <Heart className="w-3.5 h-3.5 fill-current" />
+                          <span>{list.like_count || 0} beğeni</span>
+                        </span>
+                        <span>•</span>
+                        <span className="inline-flex items-center gap-1 text-gray-300">
+                          <MapPin className="w-3.5 h-3.5 text-secondary-300" />
+                          <span>{itemCount} mekan</span>
+                        </span>
                       </div>
                     </div>
-                    <div className="flex gap-2">
+
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => togglePublic(list.id, list.is_public)}
-                        className={`text-sm px-4 py-2 rounded-full transition cursor-pointer ${
-                          list.is_public
-                            ? 'bg-gray-700 text-white hover:bg-gray-600'
-                            : 'bg-green-600 text-white hover:bg-green-700'
-                        }`}
+                        className="btn-secondary btn-sm"
                       >
-                        {list.is_public ? 'Gizli Yap' : 'Herkese Açık Yap'}
+                        {list.is_public ? (
+                          <>
+                            <Lock className="w-3.5 h-3.5" />
+                            <span>Gizli Yap</span>
+                          </>
+                        ) : (
+                          <>
+                            <Globe className="w-3.5 h-3.5 text-secondary-300" />
+                            <span>Herkese Açık Yap</span>
+                          </>
+                        )}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteList(list.id)}
-                        className="text-sm px-4 py-2 bg-red-600 text-white rounded-full hover:bg-red-700 transition cursor-pointer"
+                        aria-label={`${list.name} listesini sil`}
+                        className="btn-sm inline-flex items-center gap-1.5 rounded-full bg-red-950/60 border border-red-500/35 text-red-200 hover:bg-red-900/60 transition cursor-pointer"
                       >
-                        Listeyi Sil
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Listeyi Sil</span>
                       </button>
                     </div>
                   </div>
 
                   {list.user_list_items && list.user_list_items.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {list.user_list_items.map((item: any) => {
-                        const place = item.places
+                        const place = Array.isArray(item.places) ? item.places[0] : item.places
                         if (!place) return null
                         return (
-                          <div key={item.id} className="bg-white/5 border border-white/10 rounded-xl p-4">
-                            <Link
-                              href={`/mekan/${place.id}`}
-                              className="font-semibold text-gray-100 hover:text-primary-400 transition"
-                            >
-                              {place.name}
-                            </Link>
-                            <p className="text-sm text-gray-400">
-                              {place.district} • ⭐ {Number(place.average_rating).toFixed(1)}
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveItem(item.id, list.id)}
-                              className="mt-2 text-xs text-red-400 hover:text-red-300 cursor-pointer"
-                            >
-                              Listeden Çıkar
-                            </button>
+                          <div
+                            key={item.id}
+                            className="glass-card p-4 flex flex-col justify-between group"
+                          >
+                            <div>
+                              <div className="flex items-start justify-between gap-2">
+                                <Link
+                                  href={`/mekan/${place.id}`}
+                                  className="font-serif text-lg text-white group-hover:text-primary-300 transition-colors line-clamp-1"
+                                >
+                                  {place.name}
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveItem(item.id, list.id)}
+                                  aria-label={`${place.name} mekanını listeden çıkar`}
+                                  title="Listeden Çıkar"
+                                  className="text-gray-500 hover:text-primary-300 hover:bg-primary-500/15 p-1 rounded-lg transition shrink-0 cursor-pointer"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 text-xs text-gray-400 mt-1.5">
+                                <MapPin className="w-3 h-3 text-secondary-300 shrink-0" />
+                                <span>{place.district || 'İstanbul'}</span>
+                                <span>•</span>
+                                <span className="text-gold-300 font-semibold inline-flex items-center gap-0.5">
+                                  <Star className="w-3 h-3 fill-current" />
+                                  {Number(place.average_rating).toFixed(1)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="pt-3 mt-3 hairline flex justify-end">
+                              <Link
+                                href={`/mekan/${place.id}`}
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-primary-400 hover:text-primary-300"
+                              >
+                                <span>Mekana Git</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Link>
+                            </div>
                           </div>
                         )
                       })}
                     </div>
                   ) : (
-                    <p className="text-gray-400 text-sm">Bu liste boş.</p>
+                    <div className="py-6 text-center text-sm text-gray-400">
+                      Bu liste henüz boş. Mekan detay sayfalarından bu listeye durak ekleyebilirsin.
+                    </div>
                   )}
-                </div>
-              </AnimatedSection>
-            ))}
+                </section>
+              )
+            })}
           </div>
         ) : (
-          <div className="text-center py-16">
-            <div className="text-5xl mb-3">📋</div>
-            <p className="text-gray-400">Henüz listeniz yok.</p>
+          <div className="glass-card p-10 text-center max-w-lg mx-auto flex flex-col items-center space-y-3">
+            <TurkishTeaEmptyIcon />
+            <p className="kicker justify-center pt-1">Mola Zamanı</p>
+            <h2 className="font-serif text-2xl text-white">Henüz bir listen yok</h2>
+            <p className="text-sm text-gray-400 leading-relaxed">
+              Beğendiğin kahvecileri, sahil duraklarını ve akşam yemeği mekanlarını kendi rotanda toplamak için keşfetmeye başla.
+            </p>
+            <div className="pt-2">
+              <Link href="/kesfet" className="btn-primary">
+                <Compass className="w-4 h-4" />
+                <span>Mekanlara Göz At</span>
+              </Link>
+            </div>
           </div>
         )}
 
-        <AnimatedSection>
-          <h2 className="text-2xl font-bold text-gray-100 mb-6">✨ Önerilen Listeler</h2>
-        </AnimatedSection>
+        {/* BÖLÜM AYIRICI: İSTİKLAL TRAMVAYI */}
+        <IstiklalTramDivider />
 
-        {suggestedLists.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {suggestedLists.map((list) => {
-              const owner = Array.isArray(list.profiles) ? list.profiles[0] : list.profiles
-              const isLiked = likedListIds.includes(list.id)
-              return (
-                <AnimatedSection key={list.id}>
-                  <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition flex flex-col h-full">
-                    <Link href={`/listeler/${list.id}`} className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-100">{list.name}</h3>
-                      <div className="flex items-center gap-2 mt-3">
-                        <div className="w-8 h-8 rounded-full bg-primary-400 flex items-center justify-center text-white text-sm font-bold overflow-hidden">
+        {/* ÖNERİLEN TOPLULUK LİSTELERİ */}
+        <section>
+          <div className="mb-6">
+            <p className="kicker mb-2">Topluluk Rotaları</p>
+            <h2 className="font-serif text-2xl sm:text-3xl text-white flex items-center gap-2.5">
+              <Sparkles className="w-5 h-5 text-primary-400" strokeWidth={1.9} />
+              <span>Önerilen Listeler</span>
+            </h2>
+          </div>
+
+          {suggestedLists.length > 0 ? (
+            <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+              {suggestedLists.map((list) => {
+                const owner = Array.isArray(list.profiles) ? list.profiles[0] : list.profiles
+                const isLiked = likedListIds.includes(list.id)
+                const placeCount = Array.isArray(list.user_list_items) ? list.user_list_items.length : 0
+
+                return (
+                  <div key={list.id} className="card p-6 flex flex-col justify-between h-full">
+                    <Link href={`/listeler/${list.id}`} className="flex-1 group">
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-secondary-200 bg-secondary-500/15 border border-secondary-400/25 px-2.5 py-1 rounded-full">
+                          <Bookmark className="w-3 h-3 text-secondary-300" />
+                          <span>{placeCount} Durak</span>
+                        </span>
+                        <span className="text-xs text-gray-500 inline-flex items-center gap-1">
+                          <Calendar className="w-3 h-3" />
+                          {new Date(list.created_at).toLocaleDateString('tr-TR')}
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif text-xl text-white group-hover:text-primary-300 transition-colors line-clamp-1">
+                        {list.name}
+                      </h3>
+
+                      <div className="flex items-center gap-2.5 mt-4">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
                           {owner?.avatar_url ? (
                             <img
                               src={owner.avatar_url}
@@ -354,38 +566,50 @@ export default function ListelerimPage() {
                             (owner?.username?.[0] || 'K').toUpperCase()
                           )}
                         </div>
-                        <span className="text-sm text-gray-300">{owner?.username || 'Anonim'}</span>
+                        <span className="text-xs font-medium text-gray-300 truncate">
+                          {owner?.username || 'İstanbul Kaşifi'}
+                        </span>
                       </div>
-                      <p className="text-xs text-gray-400 mt-3">
-                        📅 {new Date(list.created_at).toLocaleDateString('tr-TR')}
-                      </p>
                     </Link>
-                    <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
-                      <span className="text-sm text-gray-400">❤️ {list.like_count || 0}</span>
+
+                    <div className="flex items-center justify-between mt-5 pt-4 hairline">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-300">
+                        <Heart
+                          className={`w-4 h-4 ${
+                            isLiked ? 'text-primary-400 fill-primary-400' : 'text-gray-500'
+                          }`}
+                        />
+                        <span>{list.like_count || 0}</span>
+                      </span>
+
                       <button
                         type="button"
                         disabled={likingId === list.id}
                         onClick={() => handleLikeList(list.id)}
-                        className={`px-4 py-2 rounded-full text-sm font-medium transition cursor-pointer disabled:opacity-60 ${
+                        className={`btn-sm inline-flex items-center gap-1.5 rounded-full transition cursor-pointer disabled:opacity-60 ${
                           isLiked
-                            ? 'bg-red-600 text-white hover:bg-red-700'
-                            : 'bg-gray-700 text-white hover:bg-gray-600'
+                            ? 'bg-primary-500/20 border border-primary-400/45 text-primary-200 hover:bg-primary-500/30'
+                            : 'btn-secondary'
                         }`}
                       >
-                        {isLiked ? 'Beğenildi' : 'Beğen'}
+                        <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
+                        <span>{isLiked ? 'Beğenildi' : 'Beğen'}</span>
                       </button>
                     </div>
                   </div>
-                </AnimatedSection>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <div className="text-5xl mb-3">🌍</div>
-            <p className="text-gray-400">Henüz keşfedilecek herkese açık liste yok.</p>
-          </div>
-        )}
+                )
+              })}
+            </div>
+          ) : (
+            <div className="glass-card p-10 text-center max-w-md mx-auto space-y-3">
+              <TurkishTeaEmptyIcon />
+              <h3 className="font-serif text-xl text-white">Henüz keşfedilecek liste yok</h3>
+              <p className="text-xs text-gray-400">
+                Topluluk üyeleri herkese açık listeler paylaştığında burada görünecek.
+              </p>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   )

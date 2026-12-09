@@ -1,10 +1,19 @@
 'use client'
+
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { motion, AnimatePresence } from 'framer-motion'
-import AnimatedBackground from '@/components/ui/AnimatedBackground'
 import { useNotificationStore } from '@/store/notifications'
+import {
+  ChevronLeft,
+  Send,
+  Check,
+  CheckCheck,
+  UserCheck,
+  ArrowUpRight,
+} from 'lucide-react'
 
 export default function SohbetPage() {
   const params = useParams()
@@ -319,86 +328,138 @@ export default function SohbetPage() {
 
   if (loadingPage) {
     return (
-      <div className="relative min-h-screen">
-        <AnimatedBackground />
-        <div className="relative z-10 flex items-center justify-center min-h-screen">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary-500"></div>
-        </div>
+      <div className="relative h-[calc(100dvh-64px)] bg-[var(--color-ink-950)] flex flex-col items-center justify-center gap-4">
+        <div className="w-11 h-11 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
+        <p className="text-sm text-gray-400">Sohbet yükleniyor...</p>
       </div>
     )
   }
 
   return (
-    <div className="relative h-[calc(100dvh-64px)] flex flex-col">
-      <AnimatedBackground />
-      <div className="relative z-10 flex flex-col h-full max-w-3xl mx-auto w-full px-4 py-3">
-        {/* Başlık */}
-        <div className="flex items-center gap-3 py-2 border-b border-white/10">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="p-2 rounded-full text-gray-300 hover:bg-white/10 transition"
-          >
-            ←
-          </button>
-          <div className="w-10 h-10 rounded-full bg-primary-400 flex items-center justify-center text-white font-bold overflow-hidden">
-            {receiver?.avatar_url ? (
-              <img src={receiver.avatar_url} alt="" className="w-full h-full object-cover" />
-            ) : (
-              receiver?.username?.[0]?.toUpperCase() || 'K'
-            )}
-          </div>
-          <div className="flex-1">
-            <h1 className="text-xl font-bold text-gray-100">
-              {receiver?.username || 'Sohbet'}
-            </h1>
-            {isTyping && canMessage && (
-              <div className="flex items-center gap-2 mt-0.5">
-                <div className="flex gap-1">
-                  <span className="typing-dot" />
-                  <span className="typing-dot" />
-                  <span className="typing-dot" />
-                </div>
-                <span className="text-xs text-primary-400">yazıyor</span>
+    <div className="relative h-[calc(100dvh-64px)] flex flex-col bg-[var(--color-ink-950)] text-gray-100">
+      {/* Boğaz Gecesi ambient ışık katmanı */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.1), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 flex flex-col h-full max-w-3xl mx-auto w-full px-4 sm:px-6 py-4">
+        {/* SOHBET ÜST ÇUBUĞU */}
+        <div className="glass-panel px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              href="/mesajlar"
+              aria-label="Mesajlara dön"
+              className="w-9 h-9 rounded-xl bg-[var(--color-ink-900)] border border-white/10 hover:border-primary-400/40 flex items-center justify-center text-gray-300 hover:text-white transition shrink-0"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </Link>
+
+            <Link
+              href={`/profil/${receiverId}`}
+              className="flex items-center gap-3 min-w-0 group"
+            >
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-500/30 to-secondary-500/30 border border-white/15 group-hover:border-primary-400/50 flex items-center justify-center font-serif text-lg text-white font-bold overflow-hidden shrink-0 transition-colors">
+                {receiver?.avatar_url ? (
+                  <img
+                    src={receiver.avatar_url}
+                    alt={receiver?.username || 'Kullanıcı'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  receiver?.username?.[0]?.toUpperCase() || 'K'
+                )}
               </div>
-            )}
+
+              <div className="min-w-0">
+                <h1 className="font-serif text-lg sm:text-xl text-white group-hover:text-primary-300 transition-colors truncate">
+                  {receiver?.username || 'Sohbet'}
+                </h1>
+
+                {isTyping && canMessage ? (
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <div className="flex gap-1">
+                      <span className="typing-dot" />
+                      <span className="typing-dot" />
+                      <span className="typing-dot" />
+                    </div>
+                    <span className="text-[11px] font-medium text-secondary-300">yazıyor</span>
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-gray-400 truncate">
+                    {canMessage ? 'Karşılıklı takipleşme aktif' : 'Direkt mesaj'}
+                  </p>
+                )}
+              </div>
+            </Link>
           </div>
+
+          <Link
+            href={`/profil/${receiverId}`}
+            className="btn-secondary btn-sm shrink-0 hidden sm:inline-flex"
+          >
+            <span>Profil</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-primary-400" />
+          </Link>
         </div>
 
-        {/* Mesajlar */}
-        <div className="flex-1 overflow-y-auto py-4 space-y-3">
-          <AnimatePresence>
+        {/* MESAJ AKIŞI */}
+        <div className="flex-1 overflow-y-auto py-5 px-1 space-y-3">
+          {messages.length === 0 && (
+            <div className="text-center py-12 px-4">
+              <p className="text-xs text-gray-400">
+                {receiver?.username || 'Bu kaşif'} ile sohbeti başlatmak için ilk mesajını yaz.
+              </p>
+            </div>
+          )}
+
+          <AnimatePresence initial={false}>
             {messages.map((msg) => {
               const isMine = msg.sender_id === currentUser?.id
               return (
                 <motion.div
                   key={msg.id}
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.96 }}
+                  transition={{ duration: 0.18 }}
                   className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[75%] px-4 py-2 rounded-2xl text-sm break-words ${
+                    className={`max-w-[78%] sm:max-w-[72%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-md ${
                       isMine
-                        ? 'bg-primary-500 text-white rounded-br-md'
-                        : 'bg-gray-800 text-gray-200 rounded-bl-md'
+                        ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white rounded-br-sm shadow-primary-500/15'
+                        : 'bg-[var(--color-ink-900)] border border-white/10 text-gray-100 rounded-bl-sm'
                     }`}
                   >
-                    {msg.content}
-                    <div className="text-[10px] opacity-70 mt-1 text-right flex items-center justify-end gap-1">
-                      {new Date(msg.created_at).toLocaleTimeString('tr-TR', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                    <p>{msg.content}</p>
+                    <div
+                      className={`text-[10px] mt-1 flex items-center justify-end gap-1 ${
+                        isMine ? 'text-white/80' : 'text-gray-400'
+                      }`}
+                    >
+                      <span>
+                        {new Date(msg.created_at).toLocaleTimeString('tr-TR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
                       {isMine && (
-                        <span className="text-[10px]">
-                          {msg.is_read ? '✓✓' : '✓'}
+                        <span className="inline-flex items-center gap-0.5">
+                          {msg.is_read ? (
+                            <>
+                              <CheckCheck className="w-3.5 h-3.5 text-secondary-200" />
+                              <span className="text-[10px]">Görüldü</span>
+                            </>
+                          ) : (
+                            <Check className="w-3 h-3" />
+                          )}
                         </span>
-                      )}
-                      {isMine && msg.is_read && (
-                        <span className="text-[10px] opacity-80">Görüldü</span>
                       )}
                     </div>
                   </div>
@@ -406,27 +467,33 @@ export default function SohbetPage() {
               )
             })}
           </AnimatePresence>
+
           {isTyping && canMessage && (
             <div className="flex justify-start">
-              <div className="bg-gray-800 text-gray-200 px-4 py-2 rounded-2xl rounded-bl-md flex items-center gap-1">
+              <div className="bg-[var(--color-ink-900)] border border-white/10 text-gray-200 px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1.5">
                 <span className="typing-dot" />
                 <span className="typing-dot" />
                 <span className="typing-dot" />
               </div>
             </div>
           )}
+
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Takip edilmiyorsa bilgilendirme */}
+        {/* KARŞILIKLI TAKİP UYARISI */}
         {!canMessage && (
-          <div className="mb-2 px-4 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 text-center">
-            Mesajlaşabilmek için bu kullanıcı ile karşılıklı takipleşmeniz gerekiyor.
+          <div className="mb-3 px-4 py-3 rounded-2xl bg-gold-500/10 border border-gold-400/35 text-xs text-gold-200 flex items-center justify-center gap-2 text-center shrink-0">
+            <UserCheck className="w-4 h-4 text-gold-300 shrink-0" />
+            <span>Mesajlaşabilmek için bu kullanıcı ile karşılıklı takipleşmeniz gerekiyor.</span>
           </div>
         )}
 
-        {/* Yazma alanı */}
-        <form onSubmit={handleSend} className="py-2 border-t border-white/10 flex items-center gap-2">
+        {/* MESAJ YAZMA ALANI */}
+        <form
+          onSubmit={handleSend}
+          className="glass-panel p-2.5 flex items-center gap-2 shrink-0"
+        >
           <input
             type="text"
             value={newMessage}
@@ -435,22 +502,16 @@ export default function SohbetPage() {
               setNewMessage(e.target.value)
               handleTyping()
             }}
-            placeholder={canMessage ? 'Mesaj yaz...' : 'Takipleşme gerekli...'}
-            className="input-field rounded-full px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            placeholder={canMessage ? 'Bir mekan öner veya mesaj yaz...' : 'Takipleşme gerekli...'}
+            className="input-field !rounded-full !py-2.5 !px-4 disabled:opacity-50 disabled:cursor-not-allowed"
           />
           <button
             type="submit"
+            aria-label="Mesaj gönder"
             disabled={!canMessage || sending || !newMessage.trim()}
-            className="p-2 rounded-full bg-primary-500 text-white hover:bg-primary-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-11 h-11 rounded-full bg-primary-500 hover:bg-primary-400 text-white flex items-center justify-center transition shrink-0 shadow-lg shadow-primary-500/25 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-              />
-            </svg>
+            <Send className="w-4 h-4" strokeWidth={2.2} />
           </button>
         </form>
       </div>
@@ -459,7 +520,7 @@ export default function SohbetPage() {
         .typing-dot {
           width: 6px;
           height: 6px;
-          background-color: #d1d5db;
+          background-color: var(--color-secondary-300);
           border-radius: 9999px;
           animation: typingBlink 1.2s infinite both;
         }
@@ -470,7 +531,9 @@ export default function SohbetPage() {
           animation-delay: 0.4s;
         }
         @keyframes typingBlink {
-          0%, 60%, 100% {
+          0%,
+          60%,
+          100% {
             opacity: 0.3;
             transform: scale(0.8);
           }

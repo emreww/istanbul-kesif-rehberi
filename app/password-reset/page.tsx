@@ -1,9 +1,20 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import AnimatedBackground from '@/components/ui/AnimatedBackground'
+import {
+  KeyRound,
+  Mail,
+  Hash,
+  Lock,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  ChevronLeft,
+  AlertCircle,
+} from 'lucide-react'
 
 export default function SifreGuncellePage() {
   const [mode, setMode] = useState<'link' | 'code'>('code')
@@ -11,6 +22,8 @@ export default function SifreGuncellePage() {
   const [kod, setKod] = useState('')
   const [sifre, setSifre] = useState('')
   const [sifreTekrar, setSifreTekrar] = useState('')
+  const [showSifre, setShowSifre] = useState(false)
+  const [showSifreTekrar, setShowSifreTekrar] = useState(false)
   const [hata, setHata] = useState('')
   const [basarili, setBasarili] = useState(false)
   const [yukleniyor, setYukleniyor] = useState(false)
@@ -31,7 +44,7 @@ export default function SifreGuncellePage() {
       }
     }
 
-    checkSession()
+    void checkSession()
 
     const {
       data: { subscription },
@@ -64,7 +77,6 @@ export default function SifreGuncellePage() {
     setYukleniyor(true)
 
     try {
-      // Linkten oturum açılmadıysa önce e-posta + 6 haneli recovery kodunu doğrula
       if (mode === 'code') {
         if (!email.trim() || kod.trim().length < 6) {
           setHata('Lütfen e-posta adresinizi ve maildeki 6 haneli kodu girin.')
@@ -105,33 +117,59 @@ export default function SifreGuncellePage() {
   }
 
   return (
-    <div className="relative min-h-screen">
-      <AnimatedBackground />
-      <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-12">
-        <div className="w-full max-w-md bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-8">
-          <div className="text-center mb-6">
-            <div className="text-4xl mb-3">🔒</div>
-            <h1 className="text-2xl font-bold text-gray-100">Yeni Şifre Belirle</h1>
-            <p className="text-gray-400 text-sm mt-2">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 flex items-center justify-center px-4 py-12">
+      {/* Boğaz Gecesi ambient ışık katmanı */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(55% 45% at 50% 10%, rgba(255, 107, 74, 0.13), transparent 65%), radial-gradient(45% 45% at 80% 80%, rgba(20, 168, 159, 0.09), transparent 65%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md animate-[var(--animate-page-enter)]">
+        {/* Üst Geri Dönüş */}
+        <div className="mb-5">
+          <Link
+            href="/giris"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-primary-300 transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Giriş Sayfasına Dön</span>
+          </Link>
+        </div>
+
+        <div className="glass-panel p-7 sm:p-9">
+          <div className="text-center mb-7">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300 mb-4 shadow-[0_0_24px_rgba(255,107,74,0.2)]">
+              <KeyRound className="w-6 h-6" strokeWidth={1.9} />
+            </div>
+            <p className="kicker mb-2 justify-center">Hesap Güvenliği</p>
+            <h1 className="display text-3xl sm:text-4xl text-white">
+              Yeni <span className="gradient-text-orange">Şifre Belirle</span>
+            </h1>
+            <p className="text-gray-300 text-xs sm:text-sm mt-2 leading-relaxed">
               {mode === 'link'
-                ? 'Bağlantı doğrulandı, hesabın için yeni bir şifre gir'
-                : 'Mailine gelen 6 haneli kod ile yeni şifreni belirle'}
+                ? 'Bağlantı doğrulandı, hesabın için yeni bir şifre belirle.'
+                : 'E-postana gelen 6 haneli doğrulama kodu ile yeni şifreni oluştur.'}
             </p>
           </div>
 
           {/* Yöntem Seçici */}
           {!basarili && (
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/5 border border-white/10 mb-6 text-xs font-semibold">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-[var(--color-ink-900)] border border-white/10 mb-6 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => {
                   setMode('code')
                   setHata('')
                 }}
-                className={`py-2 rounded-lg transition cursor-pointer ${
+                className={`py-2 rounded-full transition-all cursor-pointer ${
                   mode === 'code'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-gray-400 hover:text-gray-200'
+                    ? 'bg-primary-500 text-white shadow-sm'
+                    : 'text-gray-400 hover:text-white'
                 }`}
               >
                 6 Haneli Kod ile
@@ -142,10 +180,10 @@ export default function SifreGuncellePage() {
                   setMode('link')
                   setHata('')
                 }}
-                className={`py-2 rounded-lg transition cursor-pointer ${
+                className={`py-2 rounded-full transition-all cursor-pointer ${
                   mode === 'link'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-gray-400 hover:text-gray-200'
+                    ? 'bg-primary-500 text-white shadow-sm'
+                    : 'text-gray-400 hover:text-white'
                 }`}
               >
                 Bağlantı ile Geldim
@@ -154,85 +192,137 @@ export default function SifreGuncellePage() {
           )}
 
           {hata && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-300 px-4 py-3 rounded-xl text-sm mb-6">
-              {hata}
+            <div className="bg-red-950/60 border border-red-500/35 text-red-200 px-4 py-3 rounded-2xl text-xs sm:text-sm mb-6 flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <span>{hata}</span>
             </div>
           )}
 
           {basarili ? (
-            <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 p-4 rounded-xl text-sm text-center space-y-2">
-              <p className="font-bold">✓ Şifreniz başarıyla güncellendi!</p>
-              <p className="text-xs">Giriş sayfasına yönlendiriliyorsunuz...</p>
+            <div className="bg-secondary-500/15 border border-secondary-400/35 text-secondary-200 p-5 rounded-2xl text-center space-y-2">
+              <CheckCircle2 className="w-8 h-8 text-secondary-300 mx-auto" strokeWidth={2} />
+              <p className="font-serif text-lg text-white">Şifren başarıyla güncellendi</p>
+              <p className="text-xs text-secondary-200/80">
+                Giriş sayfasına yönlendiriliyorsun...
+              </p>
             </div>
           ) : (
-            <form onSubmit={handleUpdatePassword} className="space-y-5">
+            <form onSubmit={handleUpdatePassword} className="space-y-4">
               {mode === 'code' && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    <label
+                      htmlFor="reset-email"
+                      className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                    >
                       E-posta Adresi
                     </label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="input-field"
-                      placeholder="ornek@mail.com"
-                      required
-                    />
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="reset-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="input-field !pl-10"
+                        placeholder="ornek@mail.com"
+                        required
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    <label
+                      htmlFor="reset-code"
+                      className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                    >
                       Maildeki 6 Haneli Kod
                     </label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={8}
-                      value={kod}
-                      onChange={(e) => setKod(e.target.value.replace(/\D/g, ''))}
-                      className="input-field text-center font-mono text-lg tracking-[0.35em] font-bold"
-                      placeholder="508530"
-                      required
-                    />
+                    <div className="relative">
+                      <Hash className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="reset-code"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={8}
+                        value={kod}
+                        onChange={(e) => setKod(e.target.value.replace(/\D/g, ''))}
+                        className="input-field !pl-10 text-center font-mono text-lg tracking-[0.35em] font-bold"
+                        placeholder="508530"
+                        required
+                      />
+                    </div>
                   </div>
                 </>
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Yeni Şifre</label>
-                <input
-                  type="password"
-                  value={sifre}
-                  onChange={(e) => setSifre(e.target.value)}
-                  className="input-field"
-                  placeholder="••••••••"
-                  required
-                />
+                <label
+                  htmlFor="new-password"
+                  className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                >
+                  Yeni Şifre
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="new-password"
+                    type={showSifre ? 'text' : 'password'}
+                    value={sifre}
+                    onChange={(e) => setSifre(e.target.value)}
+                    className="input-field !pl-10 !pr-10"
+                    placeholder="En az 8 karakter"
+                    required
+                  />
+                  <button
+                    type="button"
+                    aria-label={showSifre ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                    onClick={() => setShowSifre((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
+                  >
+                    {showSifre ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
+                <label
+                  htmlFor="confirm-password"
+                  className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                >
                   Yeni Şifre Tekrar
                 </label>
-                <input
-                  type="password"
-                  value={sifreTekrar}
-                  onChange={(e) => setSifreTekrar(e.target.value)}
-                  className="input-field"
-                  placeholder="••••••••"
-                  required
-                />
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="confirm-password"
+                    type={showSifreTekrar ? 'text' : 'password'}
+                    value={sifreTekrar}
+                    onChange={(e) => setSifreTekrar(e.target.value)}
+                    className="input-field !pl-10 !pr-10"
+                    placeholder="Şifreni tekrar gir"
+                    required
+                  />
+                  <button
+                    type="button"
+                    aria-label={showSifreTekrar ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                    onClick={() => setShowSifreTekrar((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
+                  >
+                    {showSifreTekrar ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={yukleniyor}
-                className="btn-primary w-full py-3 disabled:opacity-50"
-              >
-                {yukleniyor ? 'Güncelleniyor...' : 'Şifreyi Güncelle'}
-              </button>
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={yukleniyor}
+                  className="btn-primary w-full disabled:opacity-50"
+                >
+                  {yukleniyor ? 'Güncelleniyor...' : 'Şifreyi Güncelle'}
+                </button>
+              </div>
             </form>
           )}
         </div>

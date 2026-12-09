@@ -1,11 +1,27 @@
 'use client'
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+
+import { useState, useEffect, useMemo, useRef, useCallback, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import AnimatedBackground from '@/components/ui/AnimatedBackground'
-import AnimatedSection from '@/components/ui/AnimatedSection'
 import Link from 'next/link'
+import {
+  Compass,
+  Sparkles,
+  Shuffle,
+  RotateCw,
+  Share2,
+  Star,
+  MapPin,
+  Trash2,
+  Lock,
+  Copy,
+  Check,
+  X,
+  ArrowRight,
+  Search,
+  ListChecks,
+} from 'lucide-react'
 
 interface WheelItem {
   id: string
@@ -16,41 +32,143 @@ interface WheelItem {
   category_icon?: string
 }
 
+/* Boğaz Gecesi uyumlu canlı çark dilim renkleri */
 const RENKLER = [
-  '#ea580c', // Koyu Turuncu
-  '#7c3aed', // Mor
-  '#db2777', // Pembe / Fuşya
-  '#0284c7', // Gök Mavisi
+  '#ff6b4a', // Mercan (Primary 500)
+  '#14a89f', // İznik Turkuazı (Secondary 500)
+  '#d97706', // Kehribar Altın
+  '#6366f1', // Gece İndigosu
+  '#e11d48', // Yakut Kırmızısı
+  '#0d9488', // Derin Teal
+  '#ea580c', // Gün Batımı Turuncusu
+  '#7c3aed', // Erguvan Moru
+  '#0284c7', // Boğaz Mavisi
   '#059669', // Zümrüt Yeşili
-  '#d97706', // Kehribar / Sarı
-  '#4f46e5', // İndigo
-  '#e11d48', // Kırmızı
-  '#0d9488', // Teal
-  '#9333ea', // Parlak Mor
-  '#f97316', // Turuncu
+  '#db2777', // Gül Kurusu
   '#2563eb', // Kraliyet Mavisi
 ]
 
 const excludedCategoryIds = [
-  // Önceki hariç tutulan ID'ler
   5, 9, 10, 11, 14, 16, 18, 19, 20, 22, 24, 26, 28, 29, 32, 33, 34, 36, 38,
   40, 41, 43, 45, 48, 51, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 66, 67, 68,
   69, 70, 72, 73, 74, 75, 77, 78, 79, 80, 82, 87, 88, 89, 91, 92, 94, 98, 99,
   100, 101, 102, 103, 104,
-  // Yeni listeden çıkarılan gezmeye/keşfe uygun olmayan ID'ler
   37, 49, 52, 53, 71, 86, 90, 105, 106, 107, 114, 115, 117, 118, 121, 122,
   123, 124, 125, 128, 129, 131, 132, 133, 135, 137,
 ]
 
 const SPIN_DURATION_MS = 5000
 
-// Web Audio API ile çark tık sesi ve zafer jingle'ı
+/* Arka Plan: Tarihi Denizci Pusulası & Yıldız Haritası Sahnesi (Sıfır JS · Saf SVG + CSS) */
+function FortuneCompassScene() {
+  const ticks = Array.from({ length: 72 }, (_, i) => i * 5)
+  const stars = [
+    [8, 14, 2, 3.4, 0.2],
+    [18, 28, 1.5, 4.1, 1.1],
+    [26, 10, 2, 3.1, 0.6],
+    [76, 12, 2.5, 3.7, 1.5],
+    [88, 24, 1.5, 4.2, 0.4],
+    [92, 46, 2, 3.5, 1.9],
+    [12, 68, 1.5, 3.8, 0.9],
+    [84, 74, 2, 3.2, 1.3],
+    [22, 84, 1.5, 4.0, 2.1],
+  ]
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden select-none">
+      {/* Derin gece mavisi + mercan & turkuaz ambient parlama */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(60% 50% at 38% 46%, rgba(255, 107, 74, 0.14), rgba(20, 168, 159, 0.1) 48%, transparent 78%), linear-gradient(to bottom, #070c18 0%, #0a1020 55%, #070c18 100%)',
+        }}
+      />
+
+      {/* Yıldızlar */}
+      {stars.map(([left, top, size, dur, delay], i) => (
+        <span
+          key={i}
+          className="scene-star absolute rounded-full bg-white"
+          style={
+            {
+              left: `${left}%`,
+              top: `${top}%`,
+              width: size,
+              height: size,
+              '--dur': `${dur}s`,
+              '--delay': `${delay}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
+
+      {/* Dönen Osmanlı / Denizci Pusulası */}
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 lg:left-[38%]">
+        <svg viewBox="0 0 800 800" className="h-[780px] w-[780px] sm:h-[940px] sm:w-[940px] opacity-30">
+          {/* Saat yönünde dönen dış derece halkası */}
+          <g className="scene-compass-cw">
+            <circle cx="400" cy="400" r="372" fill="none" stroke="var(--color-secondary-400)" strokeWidth="1" strokeDasharray="4 6" />
+            <circle cx="400" cy="400" r="350" fill="none" stroke="var(--color-gold-300)" strokeWidth="0.9" strokeOpacity="0.6" />
+            {ticks.map((deg) => {
+              const isMajor = deg % 30 === 0
+              const r1 = isMajor ? 336 : 343
+              const r2 = 350
+              const rad = (deg * Math.PI) / 180
+              return (
+                <line
+                  key={deg}
+                  x1={400 + r1 * Math.cos(rad)}
+                  y1={400 + r1 * Math.sin(rad)}
+                  x2={400 + r2 * Math.cos(rad)}
+                  y2={400 + r2 * Math.sin(rad)}
+                  stroke={isMajor ? 'var(--color-gold-300)' : 'var(--color-secondary-300)'}
+                  strokeWidth={isMajor ? '1.6' : '0.8'}
+                />
+              )
+            })}
+          </g>
+
+          {/* Saat yönünün tersine dönen iç Pusula Gülü */}
+          <g className="scene-compass-ccw">
+            <circle cx="400" cy="400" r="275" fill="none" stroke="var(--color-primary-400)" strokeWidth="0.9" strokeOpacity="0.55" />
+            <circle cx="400" cy="400" r="215" fill="none" stroke="var(--color-secondary-300)" strokeWidth="0.8" strokeDasharray="2 8" />
+
+            {/* 8 yönlü yıldız kolları */}
+            {[0, 45, 90, 135].map((angle) => (
+              <g key={angle} transform={`rotate(${angle} 400 400)`}>
+                <polygon
+                  points="400,130 412,388 400,400 388,388"
+                  fill={angle % 90 === 0 ? 'var(--color-gold-300)' : 'var(--color-secondary-400)'}
+                  fillOpacity={angle % 90 === 0 ? '0.45' : '0.28'}
+                />
+                <polygon
+                  points="400,670 412,412 400,400 388,412"
+                  fill={angle % 90 === 0 ? 'var(--color-primary-400)' : 'var(--color-secondary-400)'}
+                  fillOpacity="0.25"
+                />
+              </g>
+            ))}
+
+            {/* Yön harfleri */}
+            <text x="400" y="112" textAnchor="middle" fill="var(--color-gold-300)" fontSize="14" fontWeight="700" letterSpacing="2">K</text>
+            <text x="688" y="405" textAnchor="middle" fill="var(--color-secondary-300)" fontSize="13" fontWeight="700">D</text>
+            <text x="400" y="698" textAnchor="middle" fill="var(--color-secondary-300)" fontSize="13" fontWeight="700">G</text>
+            <text x="112" y="405" textAnchor="middle" fill="var(--color-secondary-300)" fontSize="13" fontWeight="700">B</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  )
+}
+
+/* Web Audio API ile çark tık sesi ve zafer melodisi */
 class WheelSoundFX {
   private ctx: AudioContext | null = null
 
   private initCtx() {
     if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (AudioCtx) {
         this.ctx = new AudioCtx()
       }
@@ -87,7 +205,7 @@ class WheelSoundFX {
     try {
       this.initCtx()
       if (!this.ctx) return
-      const notes = [523.25, 659.25, 783.99, 1046.5] // C5, E5, G5, C6
+      const notes = [523.25, 659.25, 783.99, 1046.5]
       notes.forEach((freq, idx) => {
         if (!this.ctx) return
         const osc = this.ctx.createOscillator()
@@ -113,7 +231,7 @@ class WheelSoundFX {
 const soundFX = new WheelSoundFX()
 
 function launchConfetti() {
-  const colors = ['#f97316', '#8b5cf6', '#ec4899', '#06b6d4', '#10b981', '#f59e0b', '#ffd700']
+  const colors = ['#ff6b4a', '#2cc4b8', '#ffc53d', '#ff9a85', '#5fdccf', '#fde68a']
   for (let i = 0; i < 60; i++) {
     const el = document.createElement('div')
     el.style.position = 'fixed'
@@ -136,7 +254,10 @@ function launchConfetti() {
     el.animate(
       [
         { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1 },
-        { transform: `translate(calc(-50% + ${dx * 35}px), calc(-50% + ${dy * 35 + 80}px)) scale(0.6) rotate(${rot}deg)`, opacity: 0 },
+        {
+          transform: `translate(calc(-50% + ${dx * 35}px), calc(-50% + ${dy * 35 + 80}px)) scale(0.6) rotate(${rot}deg)`,
+          opacity: 0,
+        },
       ],
       {
         duration: 1400 + Math.random() * 600,
@@ -148,7 +269,7 @@ function launchConfetti() {
 
 export default function CarkPage() {
   const [wheelItems, setWheelItems] = useState<WheelItem[]>([])
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<{ id: string } | null>(null)
   const [loadingUser, setLoadingUser] = useState(true)
   const [selectedItem, setSelectedItem] = useState<WheelItem | null>(null)
   const [isSpinning, setIsSpinning] = useState(false)
@@ -161,8 +282,8 @@ export default function CarkPage() {
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const lastSliceIndexRef = useRef<number>(-1)
-  const tickerTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const spinFinishTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const tickerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const spinFinishTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const radius = 175
   const center = 200
@@ -178,12 +299,12 @@ export default function CarkPage() {
   const handleShare = async () => {
     if (!selectedItem) return
     const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/mekan/${selectedItem.id}` : ''
-    const shareText = `🎡 İstanbul Keşif Çarkı bugün bize burayı seçti: ${selectedItem.name} (${selectedItem.address}) ⭐ ${Number(selectedItem.average_rating).toFixed(1)}!\nSen de çevir ve keşfet:`
+    const shareText = `İstanbul Keşif Çarkı bugün bize burayı seçti: ${selectedItem.name} (${selectedItem.address}) — ${Number(selectedItem.average_rating).toFixed(1)} puan! Sen de çevir ve keşfet:`
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `🎡 İstanbul Keşif Çarkı: ${selectedItem.name}`,
+          title: `İstanbul Keşif Çarkı: ${selectedItem.name}`,
           text: shareText,
           url: shareUrl,
         })
@@ -198,7 +319,7 @@ export default function CarkPage() {
   const copyToClipboard = () => {
     if (!selectedItem) return
     const shareUrl = `${window.location.origin}/mekan/${selectedItem.id}`
-    const text = `🎡 İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name} (${selectedItem.address}) ⭐ ${Number(selectedItem.average_rating).toFixed(1)}\n${shareUrl}`
+    const text = `İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name} (${selectedItem.address}) — ${Number(selectedItem.average_rating).toFixed(1)} puan\n${shareUrl}`
     navigator.clipboard.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2500)
@@ -206,7 +327,9 @@ export default function CarkPage() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       setUser(user)
       setLoadingUser(false)
 
@@ -221,8 +344,15 @@ export default function CarkPage() {
           .order('created_at', { ascending: true })
 
         const items: WheelItem[] = []
-        ;(data ?? []).forEach((slot: any) => {
-          const p = Array.isArray(slot.places) ? slot.places[0] : slot.places
+        ;(data ?? []).forEach((slot: Record<string, unknown>) => {
+          const rawPlace = Array.isArray(slot.places) ? slot.places[0] : slot.places
+          const p = rawPlace as {
+            id: string
+            name: string
+            address: string
+            average_rating: number
+            categories?: { name?: string; icon?: string } | { name?: string; icon?: string }[]
+          } | null
           if (p) {
             const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories
             items.push({
@@ -241,7 +371,6 @@ export default function CarkPage() {
     fetchData()
   }, [supabase])
 
-  // Çark döndürme ve 100% matematiksel ibre hizalama
   const spinWheel = useCallback(() => {
     if (wheelItems.length < 2) {
       alert('Çarkı çevirebilmek için lütfen en az 2 mekan ekleyin.')
@@ -257,29 +386,23 @@ export default function CarkPage() {
     setIsSpinning(true)
     setSelectedItem(null)
 
-    // 1. Kazanan mekan indeksini belirle
     const winnerIndex = Math.floor(Math.random() * wheelItems.length)
     const winningPlace = wheelItems[winnerIndex]
 
-    // 2. Dilim açısını ve kazanan dilimin merkez açısını hesapla
-    // SVG açı uzayında 0° = 3 o'clock, 90° = 6 o'clock, 180° = 9 o'clock, 270° = 12 o'clock (İbre)
     const currentSliceAngle = 360 / wheelItems.length
     const segmentCenterAngle = winnerIndex * currentSliceAngle + currentSliceAngle / 2
 
-    // 3. İbrenin (270°) tam olarak kazanan dilimin merkezine oturması için gereken hedef açı
     const targetMod = (270 - segmentCenterAngle + 3600) % 360
     const currentMod = ((rotation % 360) + 360) % 360
 
     let delta = targetMod - currentMod
     if (delta <= 0) delta += 360
 
-    // 5 ile 8 tam tur dönme ekle
     const extraSpins = (5 + Math.floor(Math.random() * 3)) * 360
     const finalRotation = rotation + extraSpins + delta
 
     setRotation(finalRotation)
 
-    // 4. Dönüş tamamlandığında sonucu göster
     spinFinishTimeoutRef.current = setTimeout(() => {
       setIsSpinning(false)
       setTickerAngle(0)
@@ -292,11 +415,10 @@ export default function CarkPage() {
   const removeItem = async (placeId: string) => {
     if (!user) return
     await supabase.from('wheel_slots').delete().eq('user_id', user.id).eq('place_id', placeId)
-    setWheelItems(prev => prev.filter(item => item.id !== placeId))
+    setWheelItems((prev) => prev.filter((item) => item.id !== placeId))
     router.refresh()
   }
 
-  // Tüm veritabanındaki onaylı ve hariç tutulmayan mekanlardan bağımsız 8 rastgele nokta çeker
   const createRandomWheel = async () => {
     if (!user) return
     setIsRandomLoading(true)
@@ -318,7 +440,7 @@ export default function CarkPage() {
       }
 
       const responses = await Promise.all(
-        Array.from(randomOffsets).map(offset =>
+        Array.from(randomOffsets).map((offset) =>
           supabase
             .from('places')
             .select(`
@@ -333,7 +455,7 @@ export default function CarkPage() {
       )
 
       const randomPlaces = responses
-        .map(res => res.data)
+        .map((res) => res.data)
         .filter((item): item is NonNullable<typeof item> => item !== null)
 
       if (randomPlaces.length >= 2) {
@@ -346,7 +468,7 @@ export default function CarkPage() {
         }))
         await supabase.from('wheel_slots').insert(slots)
 
-        const items: WheelItem[] = randomPlaces.map((p: any) => {
+        const items: WheelItem[] = randomPlaces.map((p) => {
           const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories
           return {
             id: p.id,
@@ -396,17 +518,16 @@ export default function CarkPage() {
           <path
             d={pathData}
             fill={RENKLER[index % RENKLER.length]}
-            stroke="#ffffff"
+            stroke="#0a1020"
             strokeWidth="2.5"
-            strokeOpacity="0.85"
+            strokeOpacity="0.65"
           />
-          {/* Dilim birleşim noktasındaki metalik pim */}
           <circle
             cx={pinX}
             cy={pinY}
             r="3.5"
-            fill="#ffffff"
-            stroke="#1e293b"
+            fill="var(--color-gold-300)"
+            stroke="#0a1020"
             strokeWidth="1.5"
           />
         </g>
@@ -436,7 +557,7 @@ export default function CarkPage() {
             fontWeight="800"
             fill="#ffffff"
             style={{
-              textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 2px rgba(0,0,0,0.9)',
+              textShadow: '0 2px 4px rgba(10,16,32,0.85), 0 0 2px rgba(10,16,32,0.9)',
               letterSpacing: '0.02em',
             }}
           >
@@ -449,211 +570,217 @@ export default function CarkPage() {
 
   if (loadingUser) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-        <div className="w-12 h-12 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
-        <p className="text-gray-400 font-medium">Çark hazırlanıyor...</p>
+      <div className="relative flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] gap-4 bg-[var(--color-ink-950)]">
+        <FortuneCompassScene />
+        <div className="relative z-10 w-12 h-12 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
+        <p className="relative z-10 text-gray-300 font-medium text-sm">Pusula kalibre ediliyor...</p>
       </div>
     )
   }
 
   return (
-    <div className="relative min-h-screen pb-16">
-      <AnimatedBackground />
-      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-10">
-        <AnimatedSection>
-          <div className="text-center mb-8">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary-500/15 border border-primary-500/30 text-primary-300 text-xs font-bold uppercase tracking-wider mb-2">
-              🎡 Kararsız Kalanlara Özel
-            </span>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
-              İstanbul Keşif Çarkı
-            </h1>
-            <p className="text-sm md:text-base text-gray-400 mt-2 max-w-lg mx-auto">
-              Nereye gideceğinizi seçemiyor musunuz? Çarkı çevirin, günün şanslı mekanını kader belirlesin!
-            </p>
-          </div>
-        </AnimatedSection>
+    <div className="relative min-h-[calc(100vh-4rem)] pb-20 bg-[var(--color-ink-950)] text-gray-100 overflow-x-hidden">
+      <FortuneCompassScene />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 pt-10">
+        {/* ÜST BAŞLIK ALANI */}
+        <div className="text-center mb-10 animate-[var(--animate-page-enter)]">
+          <p className="kicker mb-2.5 justify-center">Kararsız Kalanlara Özel</p>
+          <h1 className="display text-4xl sm:text-5xl md:text-6xl text-white">
+            İstanbul <span className="gradient-text-orange">Keşif Çarkı</span>
+          </h1>
+          <p className="text-sm sm:text-base text-gray-300 mt-3 max-w-xl mx-auto leading-relaxed">
+            Nereye gideceğine karar veremiyor musun? Pusulanı çevir, akşamki durağını İstanbul belirlesin.
+          </p>
+        </div>
 
         {user ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* SOL / MERKEZ KOLON: ÇARK VE DÖNDÜRME ALANI */}
             <div className="lg:col-span-7 flex flex-col items-center">
-              <AnimatedSection delay={0.1}>
-                <div className="relative flex items-center justify-center p-4">
-                  {/* Dış LED Işık Halkası & Bezel Efekti */}
-                  <div className="relative w-80 h-80 sm:w-96 sm:h-96 md:w-[420px] md:h-[420px] rounded-full p-3 bg-gradient-to-tr from-slate-900 via-amber-950/40 to-slate-900 border-4 border-amber-500/30 shadow-[0_0_50px_rgba(249,115,22,0.25)] flex items-center justify-center">
-                    {/* Çevreleyen LED Işık Noktaları */}
-                    <div className="absolute inset-1 rounded-full border border-dashed border-amber-400/40 pointer-events-none" />
+              <div className="relative flex items-center justify-center p-4">
+                {/* Dış Pusula Bezel Halkası */}
+                <div className="relative w-80 h-80 sm:w-96 sm:h-96 md:w-[420px] md:h-[420px] rounded-full p-3.5 bg-gradient-to-tr from-[var(--color-ink-950)] via-[var(--color-ink-800)] to-[var(--color-ink-950)] border-2 border-primary-400/40 shadow-[0_0_60px_rgba(255,107,74,0.22),inset_0_0_24px_rgba(44,196,184,0.12)] flex items-center justify-center">
+                  {/* Çevreleyen Turkuaz & Altın Kesikli Halka */}
+                  <div className="absolute inset-1.5 rounded-full border border-dashed border-secondary-400/45 pointer-events-none" />
 
-                    {/* Dönen SVG Çark */}
-                    <motion.div
-                      className="w-full h-full relative"
-                      animate={{ rotate: rotation }}
-                      transition={{
-                        duration: SPIN_DURATION_MS / 1000,
-                        ease: [0.12, 0.85, 0.18, 1],
-                      }}
-                      onUpdate={(latest) => {
-                        if (!isSpinning || wheelItems.length === 0) return
-                        const currentRot = Number(latest.rotate) || 0
-                        const pointerAngle = (270 - (currentRot % 360) + 360) % 360
-                        const currentSlice = Math.floor(pointerAngle / sliceAngle)
+                  {/* Dönen SVG Çark */}
+                  <motion.div
+                    className="w-full h-full relative"
+                    animate={{ rotate: rotation }}
+                    transition={{
+                      duration: SPIN_DURATION_MS / 1000,
+                      ease: [0.12, 0.85, 0.18, 1],
+                    }}
+                    onUpdate={(latest) => {
+                      if (!isSpinning || wheelItems.length === 0) return
+                      const currentRot = Number(latest.rotate) || 0
+                      const pointerAngle = (270 - (currentRot % 360) + 360) % 360
+                      const currentSlice = Math.floor(pointerAngle / sliceAngle)
 
-                        if (currentSlice !== lastSliceIndexRef.current) {
-                          lastSliceIndexRef.current = currentSlice
-                          soundFX.playTick(580 + (currentSlice % 3) * 40)
-                          setTickerAngle(-26)
-                          if (tickerTimeoutRef.current) clearTimeout(tickerTimeoutRef.current)
-                          tickerTimeoutRef.current = setTimeout(() => {
-                            setTickerAngle(0)
-                          }, 65)
-                        }
-                      }}
-                    >
-                      <svg viewBox="0 0 400 400" className="w-full h-full drop-shadow-2xl">
-                        <defs>
-                          <radialGradient id="centerHubGrad" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stopColor="#ffffff" />
-                            <stop offset="70%" stopColor="#e2e8f0" />
-                            <stop offset="100%" stopColor="#94a3b8" />
-                          </radialGradient>
-                          <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-                            <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.5" />
-                          </filter>
-                        </defs>
+                      if (currentSlice !== lastSliceIndexRef.current) {
+                        lastSliceIndexRef.current = currentSlice
+                        soundFX.playTick(580 + (currentSlice % 3) * 40)
+                        setTickerAngle(-26)
+                        if (tickerTimeoutRef.current) clearTimeout(tickerTimeoutRef.current)
+                        tickerTimeoutRef.current = setTimeout(() => {
+                          setTickerAngle(0)
+                        }, 65)
+                      }
+                    }}
+                  >
+                    <svg viewBox="0 0 400 400" className="w-full h-full drop-shadow-2xl">
+                      <defs>
+                        <radialGradient id="centerHubGrad" cx="50%" cy="50%" r="50%">
+                          <stop offset="0%" stopColor="#17233b" />
+                          <stop offset="70%" stopColor="#101a2e" />
+                          <stop offset="100%" stopColor="#0a1020" />
+                        </radialGradient>
+                        <filter id="hubShadow" x="-15%" y="-15%" width="130%" height="130%">
+                          <feDropShadow dx="0" dy="3" stdDeviation="4" floodOpacity="0.6" />
+                        </filter>
+                      </defs>
 
-                        {/* Dilimler, İsimler ve Pimlerin Çizimi */}
-                        {renderWheelSegments()}
-                        {renderLabels()}
+                      {renderWheelSegments()}
+                      {renderLabels()}
 
-                        {/* Dış Çember Çerçevesi */}
-                        <circle
-                          cx={center}
-                          cy={center}
-                          r={radius}
-                          fill="none"
-                          stroke="#ffffff"
-                          strokeWidth="5"
-                          strokeOpacity="0.9"
-                        />
+                      {/* Dış Çember Çerçevesi */}
+                      <circle
+                        cx={center}
+                        cy={center}
+                        r={radius}
+                        fill="none"
+                        stroke="var(--color-gold-300)"
+                        strokeWidth="4"
+                        strokeOpacity="0.75"
+                      />
 
-                        {/* Orta Göbek */}
-                        <circle
-                          cx={center}
-                          cy={center}
-                          r="34"
-                          fill="url(#centerHubGrad)"
-                          stroke="#ea580c"
-                          strokeWidth="4"
-                          filter="url(#shadow)"
-                        />
-                        <text
-                          x={center}
-                          y={center}
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fontSize="20"
-                        >
-                          🎡
-                        </text>
-                      </svg>
-                    </motion.div>
+                      {/* Orta Pusula Göbeği */}
+                      <circle
+                        cx={center}
+                        cy={center}
+                        r="34"
+                        fill="url(#centerHubGrad)"
+                        stroke="var(--color-primary-500)"
+                        strokeWidth="3.5"
+                        filter="url(#hubShadow)"
+                      />
+                      <circle
+                        cx={center}
+                        cy={center}
+                        r="26"
+                        fill="none"
+                        stroke="var(--color-secondary-400)"
+                        strokeWidth="1"
+                        strokeDasharray="2 3"
+                      />
+                      {/* İç Pusula Yıldızı */}
+                      <polygon
+                        points={`${center},${center - 16} ${center + 4},${center - 4} ${center + 16},${center} ${center + 4},${center + 4} ${center},${center + 16} ${center - 4},${center + 4} ${center - 16},${center} ${center - 4},${center - 4}`}
+                        fill="var(--color-gold-300)"
+                      />
+                      <circle cx={center} cy={center} r="4" fill="var(--color-primary-500)" />
+                    </svg>
+                  </motion.div>
 
-                    {/* TEPE İBRESİ (OK) - Tam 12 o'clock (270°) */}
-                    <motion.div
-                      animate={{ rotate: tickerAngle }}
-                      transition={{ type: 'spring', stiffness: 700, damping: 15 }}
-                      style={{ transformOrigin: '50% 6px' }}
-                      className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-30"
-                    >
-                      <div className="relative flex flex-col items-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.85)]">
-                        {/* İbre Gövdesi */}
-                        <div className="w-0 h-0 border-l-[14px] border-r-[14px] border-t-[30px] border-l-transparent border-r-transparent border-t-amber-400" />
-                        {/* İbre Üst Vurgusu */}
-                        <div className="absolute -top-3 w-5 h-5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 border-2 border-white shadow-md" />
-                      </div>
-                    </motion.div>
-                  </div>
+                  {/* TEPE İBRESİ (12 o'clock / 270°) */}
+                  <motion.div
+                    animate={{ rotate: tickerAngle }}
+                    transition={{ type: 'spring', stiffness: 700, damping: 15 }}
+                    style={{ transformOrigin: '50% 6px' }}
+                    className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-30"
+                  >
+                    <div className="relative flex flex-col items-center filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]">
+                      <div className="w-0 h-0 border-l-[14px] border-r-[14px] border-t-[30px] border-l-transparent border-r-transparent border-t-[var(--color-gold-300)]" />
+                      <div className="absolute -top-3 w-5 h-5 rounded-full bg-gradient-to-b from-primary-400 to-primary-600 border-2 border-white shadow-md" />
+                    </div>
+                  </motion.div>
                 </div>
-              </AnimatedSection>
+              </div>
 
               {/* Kontrol Butonları */}
-              <AnimatedSection delay={0.2}>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6 w-full max-w-md">
-                  <button
-                    onClick={spinWheel}
-                    disabled={isSpinning || wheelItems.length < 2}
-                    className="btn-primary text-base py-3.5 px-8 flex-1 shadow-lg shadow-orange-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSpinning ? (
-                      <span className="flex items-center gap-2">
-                        <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                        Çark Dönüyor...
-                      </span>
-                    ) : (
-                      '✨ Çarkı Çevir!'
-                    )}
-                  </button>
-                  <button
-                    onClick={createRandomWheel}
-                    disabled={isSpinning || isRandomLoading}
-                    className="btn-secondary text-sm py-3.5 px-6 disabled:opacity-50"
-                  >
-                    {isRandomLoading ? 'Oluşturuluyor...' : '🎲 Rastgele Doldur'}
-                  </button>
-                </div>
-              </AnimatedSection>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6 w-full max-w-md">
+                <button
+                  onClick={spinWheel}
+                  disabled={isSpinning || wheelItems.length < 2}
+                  className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSpinning ? (
+                    <>
+                      <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+                      <span>Pusula Dönüyor...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" strokeWidth={2.2} />
+                      <span>Çarkı Çevir</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={createRandomWheel}
+                  disabled={isSpinning || isRandomLoading}
+                  className="btn-secondary disabled:opacity-50"
+                >
+                  <Shuffle className="w-4 h-4 text-secondary-300" strokeWidth={2} />
+                  <span>{isRandomLoading ? 'Dolduruluyor...' : 'Rastgele Doldur'}</span>
+                </button>
+              </div>
 
-              {/* KAZANAN MEKAN KARTI (SONUÇ) */}
+              {/* KAZANAN MEKAN KARTI */}
               <AnimatePresence>
                 {selectedItem && (
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                    initial={{ opacity: 0, scale: 0.92, y: 18 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-                    className="mt-6 w-full max-w-md glass-panel p-6 rounded-3xl border-2 border-amber-500/50 shadow-[0_0_40px_rgba(249,115,22,0.3)] text-center relative overflow-hidden"
+                    exit={{ opacity: 0, scale: 0.92 }}
+                    transition={{ type: 'spring', damping: 22, stiffness: 300 }}
+                    className="mt-7 w-full max-w-md glass-panel p-6 sm:p-7 border border-primary-400/50 shadow-[0_0_50px_rgba(255,107,74,0.25)] text-center relative overflow-hidden"
                   >
-                    <div className="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/20 rounded-full blur-2xl pointer-events-none" />
+                    <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary-500/20 rounded-full blur-2xl pointer-events-none" />
+                    <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-secondary-500/15 rounded-full blur-2xl pointer-events-none" />
 
-                    <span className="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase mb-2">
-                      🎉 Tebrikler! Seçilen Mekan
-                    </span>
+                    <p className="kicker mb-2 justify-center">Günün Şanslı Durağı</p>
 
-                    <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                    <h2 className="font-serif text-2xl sm:text-3xl text-white">
                       {selectedItem.name}
                     </h2>
 
-                    <p className="text-gray-300 text-sm mt-1.5 flex items-center justify-center gap-2">
-                      <span>📍 {selectedItem.address}</span>
-                      <span>•</span>
-                      <span className="text-amber-400 font-bold">⭐ {Number(selectedItem.average_rating).toFixed(1)} Puan</span>
+                    <div className="text-gray-300 text-xs sm:text-sm mt-2 flex flex-wrap items-center justify-center gap-2">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-primary-400" />
+                        {selectedItem.address}
+                      </span>
+                      <span className="text-gray-600">•</span>
+                      <span className="inline-flex items-center gap-1 text-gold-300 font-semibold">
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                        {Number(selectedItem.average_rating).toFixed(1)}
+                      </span>
                       {selectedItem.category_name && (
                         <>
-                          <span>•</span>
-                          <span className="text-primary-300">{selectedItem.category_icon} {selectedItem.category_name}</span>
+                          <span className="text-gray-600">•</span>
+                          <span className="text-secondary-300 font-medium">
+                            {selectedItem.category_icon} {selectedItem.category_name}
+                          </span>
                         </>
                       )}
-                    </p>
+                    </div>
 
-                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-                      <Link
-                        href={`/mekan/${selectedItem.id}`}
-                        className="btn-primary text-xs py-2.5 px-4"
-                      >
-                        Mekanı İncele →
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                      <Link href={`/mekan/${selectedItem.id}`} className="btn-primary btn-sm">
+                        <span>Mekanı İncele</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                       <button
                         onClick={handleShare}
-                        className="px-4 py-2.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/25 transition hover:scale-105 flex items-center gap-1.5"
+                        className="btn-sm inline-flex items-center gap-1.5 rounded-full bg-secondary-500/20 border border-secondary-400/40 text-secondary-200 hover:bg-secondary-500/30 transition cursor-pointer"
                       >
-                        📱 Paylaş
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Paylaş</span>
                       </button>
-                      <button
-                        onClick={spinWheel}
-                        className="btn-secondary text-xs py-2.5 px-4"
-                      >
-                        🔄 Tekrar Çevir
+                      <button onClick={spinWheel} className="btn-secondary btn-sm">
+                        <RotateCw className="w-3.5 h-3.5" />
+                        <span>Tekrar Çevir</span>
                       </button>
                     </div>
                   </motion.div>
@@ -663,75 +790,72 @@ export default function CarkPage() {
               {/* PAYLAŞIM MODALI */}
               <AnimatePresence>
                 {isShareModalOpen && selectedItem && (
-                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--color-ink-950)]/80 backdrop-blur-md">
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.9 }}
+                      initial={{ opacity: 0, scale: 0.92 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      className="glass-panel p-6 rounded-3xl border border-white/20 max-w-sm w-full shadow-2xl space-y-4 text-center"
+                      exit={{ opacity: 0, scale: 0.92 }}
+                      className="glass-panel p-6 max-w-sm w-full shadow-2xl space-y-4 text-center"
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                        <h3 className="font-bold text-white text-base flex items-center gap-2">
-                          <span>🎉</span> Çark Sonucunu Paylaş
+                      <div className="flex items-center justify-between pb-3 hairline-b">
+                        <h3 className="font-serif text-lg text-white flex items-center gap-2">
+                          <Share2 className="w-4 h-4 text-primary-400" />
+                          <span>Çark Sonucunu Paylaş</span>
                         </h3>
                         <button
                           onClick={() => setIsShareModalOpen(false)}
-                          className="text-gray-400 hover:text-white text-sm p-1"
+                          aria-label="Kapat"
+                          className="text-gray-400 hover:text-white p-1 rounded-lg transition cursor-pointer"
                         >
-                          ✕
+                          <X className="w-4 h-4" />
                         </button>
                       </div>
 
-                      {/* Paylaşım Kartı Önizleme */}
-                      <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-purple-500/20 border border-amber-500/30 text-left relative overflow-hidden">
-                        <div className="text-[10px] font-extrabold uppercase text-amber-400 tracking-wider">
-                          🎡 İstanbul Keşif Çarkı
+                      <div className="p-4 rounded-xl bg-gradient-to-br from-primary-500/15 via-[var(--color-ink-900)] to-secondary-500/15 border border-primary-400/30 text-left">
+                        <p className="kicker mb-1">İstanbul Keşif Çarkı</p>
+                        <div className="font-serif text-xl text-white">{selectedItem.name}</div>
+                        <div className="text-xs text-gray-300 mt-1 flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-primary-400 shrink-0" />
+                          <span className="truncate">{selectedItem.address}</span>
+                          <span>•</span>
+                          <span className="text-gold-300 font-semibold shrink-0">
+                            {Number(selectedItem.average_rating).toFixed(1)} ★
+                          </span>
                         </div>
-                        <div className="font-black text-lg text-white mt-1">
-                          {selectedItem.name}
-                        </div>
-                        <div className="text-xs text-gray-300 mt-0.5">
-                          📍 {selectedItem.address} • ⭐ {Number(selectedItem.average_rating).toFixed(1)}
-                        </div>
-                        <div className="mt-3 text-[10px] text-gray-400 border-t border-white/10 pt-1.5 flex items-center justify-between">
-                          <span>istanbul-kesif-rehberi</span>
-                          <span className="text-amber-300">Günün Şanslı Mekanı ✨</span>
+                        <div className="mt-3 text-[11px] text-gray-400 hairline pt-2 flex items-center justify-between">
+                          <span>kesifistanbul.com.tr</span>
+                          <span className="text-secondary-300">Günün Şanslı Durağı</span>
                         </div>
                       </div>
 
-                      {/* Paylaşım Seçenekleri */}
-                      <div className="grid grid-cols-2 gap-2 pt-1">
+                      <div className="grid grid-cols-2 gap-2.5 pt-1">
                         <a
                           href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                            `🎡 İstanbul Keşif Çarkı bugün bize burayı seçti: *${selectedItem.name}* (${selectedItem.address}) ⭐ ${Number(selectedItem.average_rating).toFixed(1)}!\n\nSen de dene: ${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
+                            `İstanbul Keşif Çarkı bugün bize burayı seçti: *${selectedItem.name}* (${selectedItem.address}) — ${Number(selectedItem.average_rating).toFixed(1)} puan!\n\nSen de dene: ${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs hover:bg-emerald-600 hover:text-white transition flex items-center justify-center gap-1.5"
+                          className="btn-sm rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25 transition flex items-center justify-center gap-1.5"
                         >
-                          <span>💬</span> WhatsApp
+                          <span>WhatsApp</span>
                         </a>
                         <a
                           href={`https://t.me/share/url?url=${encodeURIComponent(
                             `${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
                           )}&text=${encodeURIComponent(
-                            `🎡 İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name} ⭐ ${Number(selectedItem.average_rating).toFixed(1)}`
+                            `İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name} — ${Number(selectedItem.average_rating).toFixed(1)} puan`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2.5 rounded-xl bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold text-xs hover:bg-sky-600 hover:text-white transition flex items-center justify-center gap-1.5"
+                          className="btn-sm rounded-xl bg-secondary-500/15 border border-secondary-400/35 text-secondary-200 hover:bg-secondary-500/25 transition flex items-center justify-center gap-1.5"
                         >
-                          <span>✈️</span> Telegram
+                          <span>Telegram</span>
                         </a>
                       </div>
 
-                      {/* Bağlantıyı Kopyala Butonu */}
-                      <button
-                        onClick={copyToClipboard}
-                        className="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs transition flex items-center justify-center gap-2"
-                      >
-                        <span>📋</span>
-                        {copied ? '✅ Bağlantı Kopyalandı!' : 'Metin & Bağlantıyı Kopyala'}
+                      <button onClick={copyToClipboard} className="btn-secondary w-full btn-sm">
+                        {copied ? <Check className="w-4 h-4 text-secondary-300" /> : <Copy className="w-4 h-4" />}
+                        <span>{copied ? 'Bağlantı Kopyalandı' : 'Metin ve Bağlantıyı Kopyala'}</span>
                       </button>
                     </motion.div>
                   </div>
@@ -741,78 +865,91 @@ export default function CarkPage() {
 
             {/* SAĞ KOLON: ÇARKTAKİ MEKANLAR LİSTESİ */}
             <div className="lg:col-span-5">
-              <AnimatedSection delay={0.3}>
-                <div className="glass-panel p-6 rounded-3xl border border-white/10 shadow-xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <div>
-                      <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                        <span>📋</span> Çarktaki Mekanlar
-                      </h3>
-                      <p className="text-xs text-gray-400">Çevirme listesindeki toplam mekan sayısı</p>
-                    </div>
-                    <span className="text-xs px-3 py-1 rounded-full bg-primary-500/20 text-primary-300 font-bold">
-                      {wheelItems.length} / 12
-                    </span>
+              <div className="glass-panel p-6 shadow-xl space-y-4">
+                <div className="flex items-center justify-between hairline-b pb-3.5">
+                  <div>
+                    <h3 className="font-serif text-xl text-white flex items-center gap-2">
+                      <ListChecks className="w-5 h-5 text-primary-400" strokeWidth={1.9} />
+                      <span>Çarktaki Mekanlar</span>
+                    </h3>
+                    <p className="text-xs text-gray-400 mt-0.5">Çevirme listesindeki duraklar</p>
                   </div>
+                  <span className="text-xs px-3 py-1 rounded-full bg-secondary-500/15 border border-secondary-400/30 text-secondary-200 font-semibold">
+                    {wheelItems.length} / 12
+                  </span>
+                </div>
 
-                  {wheelItems.length > 0 ? (
-                    <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-                      {wheelItems.map((item, index) => (
-                        <div
-                          key={item.id}
-                          className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5 hover:bg-white/[0.06] transition"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span
-                              className="w-4 h-4 rounded-full shrink-0 shadow-sm border border-white/30"
-                              style={{ backgroundColor: RENKLER[index % RENKLER.length] }}
-                            />
-                            <div className="min-w-0">
-                              <div className="font-semibold text-sm text-gray-100 truncate">{item.name}</div>
-                              <div className="text-xs text-gray-400">{item.address} • ⭐ {Number(item.average_rating).toFixed(1)}</div>
+                {wheelItems.length > 0 ? (
+                  <div className="space-y-2.5 max-h-[390px] overflow-y-auto pr-1">
+                    {wheelItems.map((item, index) => (
+                      <div
+                        key={item.id}
+                        className="glass-card flex items-center justify-between p-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/40 shadow-sm"
+                            style={{ backgroundColor: RENKLER[index % RENKLER.length] }}
+                          />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-sm text-gray-100 truncate">{item.name}</div>
+                            <div className="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
+                              <span className="truncate">{item.address}</span>
+                              <span>•</span>
+                              <span className="text-gold-300 font-medium shrink-0">
+                                {Number(item.average_rating).toFixed(1)} ★
+                              </span>
                             </div>
                           </div>
-                          <button
-                            onClick={() => removeItem(item.id)}
-                            className="text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 px-2.5 py-1 rounded-lg transition shrink-0 ml-2"
-                            title="Çarktan Kaldır"
-                          >
-                            Kaldır
-                          </button>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-10 px-4 space-y-3">
-                      <div className="text-4xl">🎡</div>
-                      <p className="text-sm text-gray-300 font-medium">Çarkınızda henüz mekan bulunmuyor.</p>
-                      <p className="text-xs text-gray-500">
-                        Mekan sayfalarından "Çarkıma Ekle" butonuna basabilir veya hemen yukarıdaki "Rastgele Doldur" butonuna tıklayabilirsiniz.
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                    <Link
-                      href="/kesfet"
-                      className="text-xs text-primary-400 hover:text-primary-300 font-semibold flex items-center gap-1"
-                    >
-                      🔍 Yeni Mekanlar Keşfet & Ekle
-                    </Link>
+                        <button
+                          onClick={() => removeItem(item.id)}
+                          aria-label={`${item.name} mekanını çarktan kaldır`}
+                          className="text-xs text-gray-400 hover:text-primary-300 hover:bg-primary-500/15 p-2 rounded-lg transition shrink-0 ml-2 cursor-pointer"
+                          title="Çarktan Kaldır"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
+                ) : (
+                  <div className="text-center py-10 px-4 space-y-3">
+                    <div className="w-12 h-12 mx-auto rounded-2xl bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400">
+                      <Compass className="w-6 h-6" strokeWidth={1.8} />
+                    </div>
+                    <p className="font-serif text-lg text-white">Çarkında henüz mekan yok</p>
+                    <p className="text-xs text-gray-400 leading-relaxed">
+                      Mekan sayfalarından "Çarkıma Ekle" butonuna basabilir veya hemen sol taraftaki "Rastgele Doldur" butonuyla 8 durak ekleyebilirsin.
+                    </p>
+                  </div>
+                )}
+
+                <div className="pt-3 hairline flex items-center justify-between">
+                  <Link
+                    href="/kesfet"
+                    className="link-underline text-xs text-primary-400 hover:text-primary-300 font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                    <span>Yeni Mekanlar Keşfet ve Ekle</span>
+                  </Link>
                 </div>
-              </AnimatedSection>
+              </div>
             </div>
           </div>
         ) : (
-          <div className="text-center py-16 glass-panel rounded-3xl max-w-md mx-auto p-8 border border-white/10">
-            <div className="text-5xl mb-4">🔐</div>
-            <h3 className="text-xl font-bold text-white mb-2">Giriş Yapmalısınız</h3>
-            <p className="text-sm text-gray-400 mb-6">
-              Çarkınıza mekan eklemek ve çarkı kişiselleştirmek için giriş yapmanız gerekmektedir.
+          <div className="text-center glass-panel max-w-md mx-auto p-8 sm:p-10">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400 mb-4">
+              <Lock className="w-5 h-5" strokeWidth={1.9} />
+            </div>
+            <p className="kicker mb-2 justify-center">Üyelere Özel</p>
+            <h3 className="font-serif text-2xl text-white mb-2">Giriş Yapmalısın</h3>
+            <p className="text-sm text-gray-400 mb-6 leading-relaxed">
+              Kendi keşif çarkını oluşturmak ve mekan eklemek için hesabına giriş yapman gerekiyor.
             </p>
             <Link href="/giris" className="btn-primary inline-flex">
-              Giriş Yap
+              <span>Giriş Yap</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         )}
