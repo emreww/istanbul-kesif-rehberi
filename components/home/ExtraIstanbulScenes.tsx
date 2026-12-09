@@ -202,47 +202,188 @@ export function TurkishTeaSteam({ width = 96, className = '' }: { width?: number
    4. NOSTALJİK İSTİKLAL TRAMVAYI (Keşfet / Rotalar Sayfası)
    ============================================================================ */
 export function TramwayNostalgia({ className = '' }: { className?: string }) {
+  const uid = useId().replace(/:/g, '')
+  const beamId = `tram-beam-${uid}`
+
   return (
-    <div aria-hidden="true" className={`pointer-events-none relative h-[120px] w-full overflow-hidden select-none ${className}`}>
-      {/* Katener elektrik teli ve raylar */}
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none relative h-[140px] w-full overflow-hidden select-none ${className}`}
+    >
+      {/* Katener elektrik teli */}
       <div className="absolute inset-x-0 top-[14px] h-[1.5px] bg-slate-400/40" />
+
+      {/* Raylar */}
       <div className="absolute inset-x-0 bottom-[10px] h-[3px] bg-slate-700/80" />
+      <div className="absolute inset-x-0 bottom-[4px] h-[1px] bg-slate-500/30" />
 
-      {/* Soldan sağa ilerleyen tramvay */}
+      {/* Arka plan neon tabelası — sahnenin üstünde hafifçe titreşir */}
+      <div className="scene-tram-bg-sign absolute top-3 right-8 text-sm font-bold">
+        İSTİKLAL
+      </div>
+
+      {/* Hareket eden tramvay */}
       <div className="scene-tram-move absolute bottom-[11px]">
-        <svg viewBox="0 0 180 95" width="165" className="scene-tram-rock">
-          {/* Pantograf (tavana değen tel mekanizması) */}
-          <polyline points="75,26 90,4 105,26" fill="none" stroke="#94a3b8" strokeWidth="2" />
-          <line x1="78" y1="4" x2="102" y2="4" stroke="#cbd5e1" strokeWidth="2.5" />
-          {/* Arada bir çakan mavi elektrik kıvılcımı */}
-          <circle cx="90" cy="4" r="5" fill="#7dd3fc" className="scene-tram-spark" />
-
-          {/* Tramvay gövdesi */}
-          <rect x="18" y="26" width="144" height="52" rx="10" fill="#c8372d" />
-          {/* Krem rengi orta kuşak */}
-          <rect x="18" y="48" width="144" height="12" fill="#f8f4e8" />
-          {/* Tavan */}
-          <rect x="24" y="21" width="132" height="6" rx="3" fill="#e2e8f0" />
-
-          {/* Pencereler (sıcak iç ışık) */}
-          {[32, 54, 76, 98, 120].map((x, i) => (
-            <rect key={i} x={x} y="32" width="16" height="14" rx="2.5" fill="#ffe08c" />
-          ))}
-
-          {/* Ön far ve ışık konisi */}
-          <circle cx="162" cy="64" r="3.5" fill="#fff7cc" />
-          <polygon points="165,62 210,50 210,78 165,66" fill="url(#tram-beam)" opacity="0.45" />
+        <svg
+          viewBox="0 0 200 95"
+          width="180"
+          className="scene-tram-rock overflow-visible"
+        >
           <defs>
-            <linearGradient id="tram-beam" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id={beamId} x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#fff3b0" stopOpacity="0.9" />
               <stop offset="100%" stopColor="#fff3b0" stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          {/* Tekerlekler */}
-          <circle cx="52" cy="80" r="7" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
-          <circle cx="128" cy="80" r="7" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
+          {/* Mavi elektrik koronası — pantografın etrafında iki halka */}
+          <circle
+            cx="90"
+            cy="4"
+            r="12"
+            fill="none"
+            stroke="#7dd3fc"
+            strokeWidth="1.2"
+            className="scene-tram-corona"
+            opacity="0.4"
+          />
+          <circle
+            cx="90"
+            cy="4"
+            r="20"
+            fill="none"
+            stroke="#38bdf8"
+            strokeWidth="0.8"
+            className="scene-tram-corona-ring"
+            opacity="0.3"
+          />
+
+          {/* Pantograf — hafifçe titrer */}
+          <g className="scene-tram-panto">
+            <polyline
+              points="75,26 90,4 105,26"
+              fill="none"
+              stroke="#94a3b8"
+              strokeWidth="2"
+            />
+            <line
+              x1="78"
+              y1="4"
+              x2="102"
+              y2="4"
+              stroke="#cbd5e1"
+              strokeWidth="2.5"
+            />
+          </g>
+
+          {/* Katener kıvılcımı — arada bir çakar */}
+          <circle
+            cx="90"
+            cy="4"
+            r="5"
+            fill="#7dd3fc"
+            className="scene-tram-spark"
+          />
+
+          {/* Gövde */}
+          <rect x="18" y="26" width="144" height="52" rx="10" fill="#c8372d" />
+          <rect x="18" y="74" width="144" height="4" fill="#000" opacity="0.25" />
+
+          {/* Krem kuşak */}
+          <rect x="18" y="48" width="144" height="12" fill="#f8f4e8" />
+
+          {/* Tavan */}
+          <rect x="24" y="21" width="132" height="6" rx="3" fill="#e2e8f0" />
+
+          {/* Neon tabela — tramvayın sol üstünde küçük plaka */}
+          <g className="scene-tram-sign">
+            <rect
+              x="28"
+              y="15"
+              width="38"
+              height="6"
+              rx="1"
+              fill="#0a2447"
+              stroke="#ffd86b"
+              strokeWidth="0.6"
+            />
+            <text
+              x="47"
+              y="19.3"
+              textAnchor="middle"
+              fontSize="3.4"
+              fontWeight="700"
+              fill="#ffd86b"
+              letterSpacing="0.8"
+            >
+              TAKSİM
+            </text>
+          </g>
+
+          {/* Pencereler — sıcak iç ışık + yolcu silüeti */}
+          {[32, 54, 76, 98, 120].map((x, i) => (
+            <g key={i}>
+              <rect
+                x={x}
+                y="32"
+                width="16"
+                height="14"
+                rx="2.5"
+                fill="#ffe08c"
+                className="scene-tram-window"
+                style={{ animationDelay: `${i * 0.15}s` }}
+              />
+              <ellipse
+                cx={x + 8}
+                cy="41"
+                rx="3"
+                ry="3.5"
+                fill="#8a5a2b"
+                opacity="0.55"
+                className="scene-tram-passenger"
+                style={{ animationDelay: `${i * 0.35}s` }}
+              />
+            </g>
+          ))}
+
+          {/* Ön far + ışık konisi */}
+          <circle
+            cx="162"
+            cy="64"
+            r="3.5"
+            fill="#fff7cc"
+            className="scene-tram-headlight"
+          />
+          <polygon
+            points="165,62 210,50 210,78 165,66"
+            fill={`url(#${beamId})`}
+            className="scene-tram-beam"
+          />
+
+          {/* Arka kırmızı stop lambası */}
+          <circle
+            cx="18"
+            cy="64"
+            r="2.5"
+            fill="#ff5544"
+            className="scene-tram-rear-light"
+          />
+
+          {/* Tekerlekler — kendi merkezlerinde döner */}
+          <g className="scene-tram-wheel">
+            <circle cx="52" cy="80" r="7" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
+            <line x1="52" y1="73" x2="52" y2="87" stroke="#94a3b8" strokeWidth="1" />
+            <line x1="45" y1="80" x2="59" y2="80" stroke="#94a3b8" strokeWidth="1" />
+          </g>
+          <g className="scene-tram-wheel">
+            <circle cx="128" cy="80" r="7" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
+            <line x1="128" y1="73" x2="128" y2="87" stroke="#94a3b8" strokeWidth="1" />
+            <line x1="121" y1="80" x2="135" y2="80" stroke="#94a3b8" strokeWidth="1" />
+          </g>
         </svg>
+
+        {/* Ray üstü gölge — nabız atar */}
+        <div className="scene-tram-shadow" />
       </div>
     </div>
   )

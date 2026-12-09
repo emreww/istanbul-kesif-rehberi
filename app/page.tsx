@@ -25,7 +25,7 @@ import AnimatedSection from '@/components/ui/AnimatedSection'
 import SearchBar from '@/components/search/SearchBar'
 import IstanbulWeather from '@/components/weather/IstanbulWeather'
 import FeaturedPlacesGrid from '@/components/home/FeaturedPlacesGrid'
-import IstanbulScene from '@/components/home/IstanbulScene'
+import { IstanbulScene } from '@/components/home/IstanbulScene'
 import IstanbulStrip from '@/components/ui/IstanbulStrip'
 
 export const metadata: Metadata = {
@@ -112,90 +112,90 @@ export default async function HomePage() {
         <section className="hero-sky relative isolate overflow-hidden pb-60 md:pb-72">
           <IstanbulScene />
           <div className="relative z-10 max-w-7xl mx-auto px-4 pt-12 md:pt-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 text-left space-y-7">
-              <AnimatedSection>
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/30 backdrop-blur-sm px-4 py-1.5 text-xs font-medium tracking-wide text-white mb-5">
-                  <Sparkles className="w-3.5 h-3.5 text-gold-300" strokeWidth={2} />
-                  <span>İstanbul'un Dijital Keşif Rehberi</span>
-                </div>
-
-                <h1 className="text-5xl sm:text-5xl lg:text-7xl font-serif font-normal text-white leading-[1.22] tracking-tight">
-                  Bugün nereye{' '}
-                  <span className="inline-block pr-3 bg-gradient-to-r from-gold-300 via-primary-300 to-primary-400 bg-clip-text text-transparent italic drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)]">
-                    gidelim?
-                  </span>
-                </h1>
-
-                <p className="font-sans text-white/90 text-lg md:text-xl max-w-xl leading-relaxed mt-5 drop-shadow-[0_1px_8px_rgba(0,0,0,0.3)]">
-                  Boğaz'ın gizli seyir teraslarından tarihi yarımadanın saklı duraklarına kadar on binlerce mekanı keşfet ve kendi rotanı çiz.
-                </p>
-              </AnimatedSection>
-
-              <AnimatedSection delay={0.15} variant="zoom">
-                <SearchBar />
-              </AnimatedSection>
-
-              <AnimatedSection delay={0.25} variant="zoom">
-                <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                  <Link
-                    href="/kesfet"
-                    className="inline-flex items-center gap-2.5 min-h-12 rounded-xl bg-gradient-to-r from-primary-400 to-primary-500 text-slate-950 font-semibold text-sm px-7 py-3.5 shadow-lg shadow-primary-500/30 hover:from-primary-300 hover:to-primary-400 hover:-translate-y-0.5 transition-all duration-200"
-                  >
-                    <Compass className="w-4 h-4" strokeWidth={2.2} />
-                    <span>Mekanları Keşfet</span>
-                  </Link>
-
-                  <Link
-                    href="/rota"
-                    className="inline-flex items-center gap-2.5 min-h-12 rounded-xl bg-white/10 border border-white/30 backdrop-blur-sm text-white font-medium text-sm px-6 py-3.5 hover:bg-white/20 hover:-translate-y-0.5 transition-all duration-200"
-                  >
-                    <Route className="w-4 h-4 text-white" strokeWidth={1.8} />
-                    <span>Rota Oluştur</span>
-                  </Link>
-
-                  <Link
-                    href="/yakinimda"
-                    className="inline-flex items-center gap-2 min-h-12 rounded-xl px-4 py-3.5 text-sm font-medium text-white/90 hover:text-white transition-colors"
-                  >
-                    <Navigation className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
-                    <span>Yakınımdakiler</span>
-                  </Link>
-                </div>
-              </AnimatedSection>
-
-              <AnimatedSection delay={0.35} variant="up">
-                <div className="pt-1">
-                  <IstanbulWeather />
-                </div>
-              </AnimatedSection>
-            </div>
-
-            {/* SAĞ TARAF: GECE MAVİSİ & ALTIN PUSULA ÇARKI */}
-            <div className="hidden lg:flex lg:col-span-5 justify-center">
-              <div className="relative w-80 h-80 md:w-96 md:h-96">
-                <div className="absolute inset-0 rounded-full border border-dashed border-white/40 animate-[spin_30s_linear_infinite] motion-reduce:animate-none" />
-                <div className="absolute inset-6 rounded-full border border-dashed border-gold-300/50 shadow-[0_0_60px_rgba(255,214,130,0.25)] animate-[spin_20s_linear_infinite_reverse] motion-reduce:animate-none" />
-                <div className="absolute inset-12 rounded-full bg-gradient-to-b from-[#1a3a72]/85 to-[#0c1f45]/90 border border-white/20 backdrop-blur-md" />
-
-                <Link
-                  href="/cark"
-                  className="absolute inset-0 flex flex-col items-center justify-center group cursor-pointer"
-                >
-                  <div className="w-[140px] h-[140px] rounded-full bg-gold-300/10 border border-gold-300/50 flex items-center justify-center group-hover:scale-110 group-hover:bg-gold-300/20 group-hover:border-gold-300 transition-all duration-300">
-                    <Compass
-                      className="w-40 h-40 text-gold-300 group-hover:rotate-270 transition-transform duration-800"
-                      strokeWidth={1.4}
-                    />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-7 text-left space-y-7">
+                <AnimatedSection>
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/30 backdrop-blur-sm px-4 py-1.5 text-xs font-medium tracking-wide text-white mb-5">
+                    <Sparkles className="w-3.5 h-3.5 text-gold-300" strokeWidth={2} />
+                    <span>İstanbul'un Dijital Keşif Rehberi</span>
                   </div>
-                  <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#0c1f45]/80 px-5 py-2 text-xs font-semibold tracking-wider text-white group-hover:border-gold-300 group-hover:text-gold-300 transition-all">
-                    <span>Kararsızsan Çarkı Çevir</span>
-                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
-                  </span>
-                </Link>
+
+                  <h1 className="text-5xl sm:text-5xl lg:text-7xl font-serif font-normal text-white leading-[1.22] tracking-tight">
+                    Bugün nereye{' '}
+                    <span className="inline-block pr-3 bg-gradient-to-r from-gold-300 via-primary-300 to-primary-400 bg-clip-text text-transparent italic drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)]">
+                      gidelim?
+                    </span>
+                  </h1>
+
+                  <p className="font-sans text-white/90 text-lg md:text-xl max-w-xl leading-relaxed mt-5 drop-shadow-[0_1px_8px_rgba(0,0,0,0.3)]">
+                    Boğaz'ın gizli seyir teraslarından tarihi yarımadanın saklı duraklarına kadar on binlerce mekanı keşfet ve kendi rotanı çiz.
+                  </p>
+                </AnimatedSection>
+
+                <AnimatedSection delay={0.15} variant="zoom">
+                  <SearchBar />
+                </AnimatedSection>
+
+                <AnimatedSection delay={0.25} variant="zoom">
+                  <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                    <Link
+                      href="/kesfet"
+                      className="inline-flex items-center gap-2.5 min-h-12 rounded-xl bg-gradient-to-r from-primary-400 to-primary-500 text-slate-950 font-semibold text-sm px-7 py-3.5 shadow-lg shadow-primary-500/30 hover:from-primary-300 hover:to-primary-400 hover:-translate-y-0.5 transition-all duration-200"
+                    >
+                      <Compass className="w-4 h-4" strokeWidth={2.2} />
+                      <span>Mekanları Keşfet</span>
+                    </Link>
+
+                    <Link
+                      href="/rota"
+                      className="inline-flex items-center gap-2.5 min-h-12 rounded-xl bg-white/10 border border-white/30 backdrop-blur-sm text-white font-medium text-sm px-6 py-3.5 hover:bg-white/20 hover:-translate-y-0.5 transition-all duration-200"
+                    >
+                      <Route className="w-4 h-4 text-white" strokeWidth={1.8} />
+                      <span>Rota Oluştur</span>
+                    </Link>
+
+                    <Link
+                      href="/yakinimda"
+                      className="inline-flex items-center gap-2 min-h-12 rounded-xl px-4 py-3.5 text-sm font-medium text-white/90 hover:text-white transition-colors"
+                    >
+                      <Navigation className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                      <span>Yakınımdakiler</span>
+                    </Link>
+                  </div>
+                </AnimatedSection>
+
+                <AnimatedSection delay={0.35} variant="up">
+                  <div className="pt-1">
+                    <IstanbulWeather />
+                  </div>
+                </AnimatedSection>
+              </div>
+
+              {/* SAĞ TARAF: GECE MAVİSİ & ALTIN PUSULA ÇARKI */}
+              <div className="hidden lg:flex lg:col-span-5 justify-center">
+                <div className="relative w-80 h-80 md:w-96 md:h-96">
+                  <div className="absolute inset-0 rounded-full border border-dashed border-white/40 animate-[spin_30s_linear_infinite] motion-reduce:animate-none" />
+                  <div className="absolute inset-6 rounded-full border border-dashed border-gold-300/50 shadow-[0_0_60px_rgba(255,214,130,0.25)] animate-[spin_20s_linear_infinite_reverse] motion-reduce:animate-none" />
+                  <div className="absolute inset-12 rounded-full bg-gradient-to-b from-[#1a3a72]/85 to-[#0c1f45]/90 border border-white/20 backdrop-blur-md" />
+
+                  <Link
+                    href="/cark"
+                    className="absolute inset-0 flex flex-col items-center justify-center group cursor-pointer"
+                  >
+                    <div className="w-[140px] h-[140px] rounded-full bg-gold-300/10 border border-gold-300/50 flex items-center justify-center group-hover:scale-110 group-hover:bg-gold-300/20 group-hover:border-gold-300 transition-all duration-300">
+                      <Compass
+                        className="w-40 h-40 text-gold-300 group-hover:rotate-270 transition-transform duration-800"
+                        strokeWidth={1.4}
+                      />
+                    </div>
+                    <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#0c1f45]/80 px-5 py-2 text-xs font-semibold tracking-wider text-white group-hover:border-gold-300 group-hover:text-gold-300 transition-all">
+                      <span>Kararsızsan Çarkı Çevir</span>
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                    </span>
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
           </div>
         </section>
 

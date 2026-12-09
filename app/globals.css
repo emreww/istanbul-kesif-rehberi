@@ -93,14 +93,24 @@
     html { scroll-behavior: smooth; }
   }
 
-  /* Android & Mobil Ekran Taşma, Dokunma ve Lastik Sıçrama Koruması */
-  html,
-  body {
-    max-width: 100vw;
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
-    -webkit-tap-highlight-color: transparent;
+  /* =========================================================
+     KAYDIRMA DÜZELTMESİ
+     - overflow-x: clip → scroll container oluşturmaz
+     - max-width: 100% → masaüstü scrollbar taşması engellenir
+     - overscroll-behavior-y: none body'den kaldırıldı
+     ========================================================= */
+  html {
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    overscroll-behavior-y: auto;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -852,48 +862,242 @@
   animation-delay: var(--delay, 0s);
 }
 
+/* =========================================================
+   NOSTALJİK TRAMVAY — ZENGİN ANİMASYON SETİ
+   Her iki class adını da destekler:
+   • .scene-tram       (IstiklalTramDivider)
+   • .scene-tram-move  (TramwayNostalgia)
+
+   İçerdiği efektler:
+   ✓ Sağa doğru süzülme (tramMove)
+   ✓ Gövde sallanması (tramRock)
+   ✓ Pantograf titremesi (tramPanto)
+   ✓ Katener kıvılcımı (tramSpark)
+   ✓ Pencere ışık titremesi (tramWindowGlow)
+   ✓ Yolcu silüeti salınımı (tramPassenger)
+   ✓ Ön far nabzı (tramHeadlight)
+   ✓ Işık konisi parlaması (tramBeam)
+   ✓ Arka stop lambası (tramRearLight)
+   ✓ Tekerlek dönmesi (tramWheelSpin)
+   ✓ Ray gölgesi nabzı (tramShadow)
+   ✓ Neon tabela titremesi (tramSignGlow)       ← YENİ
+   ✓ Mavi elektrik koronası (tramCorona)        ← YENİ
+   ========================================================= */
 @keyframes tramMove {
-  0% {
-    transform: translate3d(-200px, 0, 0);
-  }
-  100% {
-    transform: translate3d(calc(100vw + 200px), 0, 0);
-  }
+  0%   { transform: translate3d(-220px, 0, 0); }
+  100% { transform: translate3d(calc(100vw + 220px), 0, 0); }
 }
 
+.scene-tram,
 .scene-tram-move {
-  animation: tramMove 24s linear infinite;
+  position: absolute;
+  left: 0;
+  animation: tramMove 20s linear infinite;
+  animation-delay: -2s;
+  will-change: transform;
 }
 
+/* Gövde sallanması — daha gerçekçi */
 @keyframes tramRock {
-  0%, 100% {
-    transform: rotate(-0.5deg) translateY(0);
-  }
-  50% {
-    transform: rotate(0.6deg) translateY(-1px);
-  }
+  0%, 100% { transform: rotate(-0.7deg) translateY(0); }
+  25%      { transform: rotate(0.4deg)  translateY(-1px); }
+  50%      { transform: rotate(0.8deg)  translateY(0); }
+  75%      { transform: rotate(-0.3deg) translateY(-0.5px); }
 }
-
 .scene-tram-rock {
   transform-origin: bottom center;
-  animation: tramRock 0.9s ease-in-out infinite;
+  animation: tramRock 1.1s ease-in-out infinite;
 }
 
+/* Pantograf hafif titremesi */
+@keyframes tramPanto {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.8px); }
+}
+.scene-tram-panto {
+  animation: tramPanto 0.9s ease-in-out infinite;
+}
+
+/* Katener kıvılcımı — daha sık çakar */
 @keyframes tramSpark {
-  0%, 88%, 92%, 96%, 100% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  90%, 94% {
-    opacity: 1;
-    transform: scale(1.4);
-  }
+  0%, 78%, 82%, 86%, 90%, 94%, 100% { opacity: 0; transform: scale(0.4); }
+  80%, 84%, 88%, 92%                { opacity: 1; transform: scale(1.9); }
 }
-
 .scene-tram-spark {
   transform-box: fill-box;
   transform-origin: center;
-  animation: tramSpark 5s linear infinite;
+  animation: tramSpark 2.8s linear infinite;
+}
+
+/* Pencere ışık titremesi (sıcak sarı → daha sıcak) */
+@keyframes tramWindowGlow {
+  0%, 100% { fill: #ffe08c; }
+  30%, 70% { fill: #fcd670; }
+  50%      { fill: #fff3b8; }
+}
+.scene-tram-window {
+  animation: tramWindowGlow 3s ease-in-out infinite;
+}
+
+/* Yolcu silüeti — hafif salınım */
+@keyframes tramPassenger {
+  0%, 100% { transform: translateX(0)   scaleY(1); }
+  50%      { transform: translateX(1px) scaleY(0.97); }
+}
+.scene-tram-passenger {
+  transform-box: fill-box;
+  animation: tramPassenger 2.2s ease-in-out infinite;
+}
+
+/* Ön far parlaması + glow */
+@keyframes tramHeadlight {
+  0%, 100% { opacity: 1;   filter: drop-shadow(0 0 4px #fff3b0); }
+  50%      { opacity: 0.8; filter: drop-shadow(0 0 9px #fff3b0); }
+}
+.scene-tram-headlight {
+  animation: tramHeadlight 2s ease-in-out infinite;
+}
+
+/* Işık konisi */
+@keyframes tramBeam {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 0.7; }
+}
+.scene-tram-beam {
+  animation: tramBeam 2.5s ease-in-out infinite;
+}
+
+/* Arka stop lambası — yavaş yanıp söner */
+@keyframes tramRearLight {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+.scene-tram-rear-light {
+  animation: tramRearLight 1.8s ease-in-out infinite;
+}
+
+/* Tekerlek dönmesi */
+@keyframes tramWheelSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.scene-tram-wheel {
+  transform-box: view-box;
+  animation: tramWheelSpin 0.5s linear infinite;
+}
+
+/* Ray üstü gölge */
+@keyframes tramShadow {
+  0%, 100% { transform: scaleX(1);    opacity: 0.55; }
+  50%      { transform: scaleX(0.92); opacity: 0.75; }
+}
+.scene-tram-shadow {
+  position: absolute;
+  bottom: -3px;
+  left: 15px;
+  right: 15px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
+  animation: tramShadow 1.1s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------
+   YENİ · Neon tabela titremesi
+   JSX'te <text class="scene-tram-sign"> veya
+   <div class="scene-tram-sign"> elementine uygula.
+   Hafif titreyen sıcak altın sarısı neon parıltı verir.
+   --------------------------------------------------------- */
+@keyframes tramSignGlow {
+  0%, 100% {
+    opacity: 0.75;
+    filter: drop-shadow(0 0 3px #ffd86b);
+  }
+  35%, 65% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px #ffd86b);
+  }
+  50% {
+    opacity: 0.85;
+    filter: drop-shadow(0 0 5px #ffb347);
+  }
+}
+.scene-tram-sign {
+  animation: tramSignGlow 4s ease-in-out infinite;
+  color: #ffd86b;
+}
+
+/* ---------------------------------------------------------
+   YENİ · Mavi elektrik koronası
+   Pantografın etrafında mavi parıltı halkaları — elektrik
+   arklarını taklit eder. İki katmanlı: iç + dış halka.
+   JSX'te pantografın üzerine iki <circle class="scene-tram-corona">
+   ve <circle class="scene-tram-corona-ring"> ekleyin.
+   --------------------------------------------------------- */
+@keyframes tramCorona {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50%      { opacity: 0.9; transform: scale(1.15); }
+}
+.scene-tram-corona {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tramCorona 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px #7dd3fc);
+}
+
+@keyframes tramCoronaRing {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%      { opacity: 0.8;  transform: scale(1.4); }
+}
+.scene-tram-corona-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tramCoronaRing 2.1s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px #38bdf8);
+}
+
+/* ---------------------------------------------------------
+   YENİ · Arka planda hafif İstiklal tabelası (opsiyonel)
+   .scene-tram-bg-sign class'ı ile sahnenin arka planına
+   neon "İSTİKLAL" yazısı yerleştirebilirsin.
+   --------------------------------------------------------- */
+@keyframes tramBgSignFlicker {
+  0%, 100% { opacity: 0.06; }
+  45%, 55% { opacity: 0.14; }
+  48%, 52% { opacity: 0.22; }
+}
+.scene-tram-bg-sign {
+  animation: tramBgSignFlicker 6s ease-in-out infinite;
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: 0.4em;
+  color: #ffd86b;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Hareketi azalt tercihine saygı: tramvay sahnede sabit görünür */
+@media (prefers-reduced-motion: reduce) {
+  .scene-tram,
+  .scene-tram-move {
+    animation: none !important;
+    transform: translate3d(45%, 0, 0) !important;
+  }
+  .scene-tram-rock,
+  .scene-tram-panto,
+  .scene-tram-spark,
+  .scene-tram-window,
+  .scene-tram-passenger,
+  .scene-tram-headlight,
+  .scene-tram-beam,
+  .scene-tram-rear-light,
+  .scene-tram-wheel,
+  .scene-tram-shadow,
+  .scene-tram-sign,
+  .scene-tram-corona,
+  .scene-tram-corona-ring,
+  .scene-tram-bg-sign {
+    animation: none !important;
+  }
 }
 
 @keyframes compassSpinCW {
@@ -936,14 +1140,10 @@
 @media (prefers-reduced-motion: reduce) {
   .scene-lighthouse-beam,
   .scene-rain-drop,
-  .scene-tram-move,
   .scene-shooting-star,
   .scene-compass-cw,
   .scene-compass-ccw,
   .scene-ember {
     animation: none !important;
-  }
-  .scene-tram-move {
-    transform: translate3d(38vw, 0, 0) !important;
   }
 }
