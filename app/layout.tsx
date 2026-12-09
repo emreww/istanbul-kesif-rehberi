@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Libre_Bodoni, Public_Sans } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
@@ -20,6 +20,20 @@ const body = Public_Sans({
 export const metadata: Metadata = {
   title: 'İstanbul Keşif Rehberi',
   description: "İstanbul'daki mekanları keşfet, puanla, yorumla",
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'İstanbul Keşif',
+  },
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
+  themeColor: '#0a2447',
 }
 
 const umamiScriptUrl = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL
@@ -32,9 +46,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body className={`${display.variable} ${body.variable} font-sans antialiased min-h-screen flex flex-col`}>
+      <body
+        className={`${display.variable} ${body.variable} font-sans antialiased min-h-dvh flex flex-col overflow-x-hidden pb-[env(safe-area-inset-bottom)]`}
+      >
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 w-full">{children}</main>
         <BanCheck />
         <RealtimeNotifications />
         {process.env.NODE_ENV === 'production' && umamiScriptUrl && umamiWebsiteId && (
