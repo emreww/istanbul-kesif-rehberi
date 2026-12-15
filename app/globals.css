@@ -509,7 +509,8 @@
 }
 @keyframes gull-bob {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
+  38% { transform: translateY(-16px); }
+  70% { transform: translateY(-6px); }
 }
 @keyframes gull-flap {
   0%, 100% { transform: scaleY(1); }
@@ -523,13 +524,30 @@
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-3px) rotate(-0.8deg); }
 }
+/* Gerçekçi vapur: yükselme ve yalpalama FARKLI periyotlarda (4.7s / 7.3s) → hareket hiç birebir tekrar etmez */
+@keyframes ferry-heave {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2.5px; }
+}
+@keyframes ferry-roll {
+  0%, 100% { rotate: -0.5deg; }
+  50% { rotate: 0.7deg; }
+}
+@keyframes wake-pulse {
+  0%, 100% { opacity: 0.8; transform: scaleX(1); }
+  50% { opacity: 0.5; transform: scaleX(0.82); }
+}
+@keyframes wave-swell {
+  from { translate: 0 1px; }
+  to { translate: 0 -3px; }
+}
 @keyframes wave-slide {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
 @keyframes sun-pulse {
   0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.92; }
-  50% { transform: translateX(-50%) scale(1.07); opacity: 1; }
+  50% { transform: translateX(-50%) scale(1.045); opacity: 1; }
 }
 @keyframes twinkle {
   0%, 100% { opacity: 0.15; }
@@ -547,7 +565,7 @@
   animation-delay: var(--delay, 0s);
   will-change: transform;
 }
-.scene-gull .bob { animation: gull-bob 2.6s ease-in-out infinite; }
+.scene-gull .bob { animation: gull-bob 6.3s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 .scene-gull svg { display: block; }
 .scene-ferry {
   position: absolute;
@@ -556,19 +574,60 @@
   animation-delay: -20s;
   will-change: transform;
 }
-.scene-ferry > div { animation: ferry-bob 3.2s ease-in-out infinite; }
+.scene-ferry > div {
+  transform-origin: 50% 85%;
+  animation:
+    ferry-heave 4.7s cubic-bezier(0.37, 0, 0.63, 1) infinite,
+    ferry-roll 7.3s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+/* Vapurun arkasındaki köpüklü iz */
+.ferry-wake {
+  position: absolute;
+  left: -120px;
+  top: 44px;
+  width: 184px;
+  height: 10px;
+  background: radial-gradient(ellipse at 100% 50%, rgba(255,255,255,0.6), rgba(255,255,255,0.2) 38%, transparent 72%);
+  filter: blur(1.2px);
+  transform-origin: 100% 50%;
+  animation: wake-pulse 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
 .scene-wave {
   position: absolute;
   left: 0;
   width: 200%;
-  animation: wave-slide var(--dur, 14s) linear infinite;
+  animation:
+    wave-slide var(--dur, 14s) linear infinite,
+    wave-swell calc(var(--dur, 14s) / 3) ease-in-out infinite alternate;
 }
-.scene-sun { animation: sun-pulse 6s ease-in-out infinite; }
+.scene-wave-back { animation-direction: reverse, normal; }
+.scene-sun { animation: sun-pulse 9s ease-in-out infinite; }
+/* Yıldızlar: düzensiz, atmosfer titremesi (scintillation) */
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  14% { opacity: 1; transform: scale(1.4); }
+  26% { opacity: 0.45; transform: scale(0.9); }
+  47% { opacity: 0.95; transform: scale(1.2); }
+  63% { opacity: 0.25; transform: scale(0.8); }
+  81% { opacity: 0.8; transform: scale(1.1); }
+}
 .scene-star {
-  animation: twinkle var(--dur, 3s) ease-in-out infinite;
+  animation: star-twinkle var(--dur, 3s) linear infinite;
   animation-delay: var(--delay, 0s);
 }
-.scene-light { animation: twinkle 4s ease-in-out infinite; }
+/* Pencere ışıkları: çoğu sabit yanar, ara sıra kısa kırpışır; her biri farklı periyotta */
+@keyframes window-flicker {
+  0%, 84%, 100% { opacity: 1; }
+  86% { opacity: 0.2; }
+  88% { opacity: 1; }
+  91% { opacity: 0.45; }
+  93% { opacity: 1; }
+}
+.scene-light { animation: window-flicker 13s linear infinite; }
+.scene-light:nth-child(3n) { animation-duration: 19s; }
+.scene-light:nth-child(5n) { animation-duration: 29s; }
+.scene-light:nth-child(7n) { animation: none; opacity: 0.95; }
 .scene-glimmer { animation: glimmer 3s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -577,26 +636,55 @@
   .scene-ferry { transform: translate3d(40vw, 0, 0); }
 }
 
-.gw { animation-duration: 0.9s; animation-iteration-count: infinite; animation-timing-function: linear; }
+/* Martı: 4 kanat çırpışı + uzun süzülme (8.4s döngü). Her martının --wing-dur / delay'i farklı olmalı. */
+.gw {
+  animation-duration: var(--wing-dur, 8.4s);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
 .gw-up { animation-name: gw-up; }
 .gw-mid { animation-name: gw-mid; opacity: 0; }
 .gw-down { animation-name: gw-down; opacity: 0; }
 @keyframes gw-up {
-  0%, 28% { opacity: 1; }
-  32%, 96% { opacity: 0; }
+  0%, 2.5% { opacity: 1; }
+  3.5%, 10.2% { opacity: 0; }
+  11.25%, 13.75% { opacity: 1; }
+  14.75%, 21.5% { opacity: 0; }
+  22.5%, 25% { opacity: 1; }
+  26%, 32.8% { opacity: 0; }
+  33.75%, 36.25% { opacity: 1; }
+  37.25%, 98.5% { opacity: 0; }
   100% { opacity: 1; }
 }
-@keyframes gw-mid {
-  0%, 28% { opacity: 0; }
-  32%, 48% { opacity: 1; }
-  52%, 78% { opacity: 0; }
-  82%, 96% { opacity: 1; }
-  100% { opacity: 0; }
-}
 @keyframes gw-down {
-  0%, 48% { opacity: 0; }
-  52%, 78% { opacity: 1; }
-  82%, 100% { opacity: 0; }
+  0%, 4.6% { opacity: 0; }
+  5.6%, 7.9% { opacity: 1; }
+  8.9%, 15.85% { opacity: 0; }
+  16.85%, 19.15% { opacity: 1; }
+  20.15%, 27.1% { opacity: 0; }
+  28.1%, 30.4% { opacity: 1; }
+  31.4%, 38.35% { opacity: 0; }
+  39.35%, 41.65% { opacity: 1; }
+  42.65%, 100% { opacity: 0; }
+}
+@keyframes gw-mid {
+  0%, 2.5% { opacity: 0; }
+  3.5%, 4.6% { opacity: 1; }
+  5.6%, 7.9% { opacity: 0; }
+  8.9%, 10.2% { opacity: 1; }
+  11.25%, 13.75% { opacity: 0; }
+  14.75%, 15.85% { opacity: 1; }
+  16.85%, 19.15% { opacity: 0; }
+  20.15%, 21.5% { opacity: 1; }
+  22.5%, 25% { opacity: 0; }
+  26%, 27.1% { opacity: 1; }
+  28.1%, 30.4% { opacity: 0; }
+  31.4%, 32.8% { opacity: 1; }
+  33.75%, 36.25% { opacity: 0; }
+  37.25%, 38.35% { opacity: 1; }
+  39.35%, 41.65% { opacity: 0; }
+  42.65%, 98.5% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .bob-slow { animation: gull-bob 3.4s ease-in-out infinite; }
@@ -611,22 +699,33 @@
   transform-origin: center;
 }
 
+/* Yansıma: yatay sürüklenme + hafif nefes alma, iki ayrı periyot */
 @keyframes reflect-wobble {
-  from { transform: translateX(-3px); }
-  to { transform: translateX(3px); }
+  from { translate: -4px 0; }
+  to { translate: 4px 0; }
+}
+@keyframes reflect-breathe {
+  from { scale: 1 1; }
+  to { scale: 1 1.035; }
 }
 .scene-reflect {
-  animation: reflect-wobble 5s ease-in-out infinite alternate;
+  transform-origin: top center;
+  animation:
+    reflect-wobble 6.7s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate,
+    reflect-breathe 4.1s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
   -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 92%);
   mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 92%);
 }
+/* Su çizgileri: iki katman, farklı aralık ve yön. Kayma miktarı = tam desen periyodu (12px / 20px) → döngü başında zıplama yok */
 @keyframes ripple-drift {
-  from { background-position: 0 0; }
-  to { background-position: 0 14px; }
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 12px, 0 -20px; }
 }
 .scene-ripple {
-  background-image: repeating-linear-gradient(to bottom, transparent 0 4px, rgba(10, 36, 71, 0.5) 4px 6px, transparent 6px 11px, rgba(10, 36, 71, 0.35) 11px 12px);
-  animation: ripple-drift 3.2s linear infinite;
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 4px, rgba(10, 36, 71, 0.5) 4px 6px, transparent 6px 11px, rgba(10, 36, 71, 0.35) 11px 12px),
+    repeating-linear-gradient(to bottom, transparent 0 9px, rgba(255, 214, 160, 0.07) 9px 10px, transparent 10px 20px);
+  animation: ripple-drift 4.8s linear infinite;
   opacity: 0.55;
 }
 
@@ -643,11 +742,14 @@
   animation-delay: var(--delay, 0s);
 }
 
+/* Fener: hızlı yükselen, yavaş sönen parlama */
 @keyframes beacon {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 0.3; }
+  10% { opacity: 1; }
+  26% { opacity: 0.85; }
+  62% { opacity: 0.3; }
 }
-.scene-beacon { animation: beacon 3.4s ease-in-out infinite; }
+.scene-beacon { animation: beacon 5.2s ease-in-out infinite; }
 
 @keyframes cloud-drift {
   from { transform: translate3d(-34vw, 0, 0); }
@@ -676,7 +778,12 @@
   left: 0;
   animation: ferry-sail-box 9s linear infinite;
 }
-.scene-ferry-box > div { animation: ferry-bob 2.6s ease-in-out infinite; }
+.scene-ferry-box > div {
+  transform-origin: 50% 85%;
+  animation:
+    ferry-heave 3.7s cubic-bezier(0.37, 0, 0.63, 1) infinite,
+    ferry-roll 5.9s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .scene-cloud { animation: none !important; transform: translate3d(30vw, 0, 0); }
@@ -724,18 +831,34 @@
 .scene-bridge-glow circle {
   animation: bridgeGlow 14s ease-in-out infinite;
 }
+/* Renk dalgası köprü boyunca ilerler (hepsi aynı anda değişmez) */
+.scene-bridge-glow circle:nth-child(6n+2) { animation-delay: -2.2s; }
+.scene-bridge-glow circle:nth-child(6n+3) { animation-delay: -4.4s; }
+.scene-bridge-glow circle:nth-child(6n+4) { animation-delay: -6.6s; }
+.scene-bridge-glow circle:nth-child(6n+5) { animation-delay: -8.8s; }
+.scene-bridge-glow circle:nth-child(6n) { animation-delay: -11s; }
 
-@keyframes boatBob {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-1.2deg);
-  }
-  50% {
-    transform: translate3d(-4px, -2.5px, 0) rotate(1.4deg);
-  }
+/* Hero görünür değilken (veya sekme arka plandayken) tüm sahne animasyonları durur */
+[data-paused="true"] *,
+[data-paused="true"] *::before,
+[data-paused="true"] *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes boatHeave {
+  0%, 100% { translate: 0 0; }
+  50% { translate: -3px -2.5px; }
+}
+@keyframes boatRoll {
+  0%, 100% { rotate: -1.4deg; }
+  50% { rotate: 1.6deg; }
 }
 
 .scene-boat-bob {
-  animation: boatBob 4.8s ease-in-out infinite;
+  transform-origin: 50% 90%;
+  animation:
+    boatHeave 4.3s cubic-bezier(0.37, 0, 0.63, 1) infinite,
+    boatRoll 6.1s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 
 @keyframes navBlink {
@@ -764,20 +887,23 @@
   animation: flockDrift 16s ease-in-out infinite;
 }
 
+/* Uzak kuşlar: birkaç çırpış, sonra süzülme; her kuşun süresi farklı */
 @keyframes flockWing {
-  0%, 100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(0.55);
-  }
+  0%, 36%, 100% { transform: scaleY(1); }
+  6% { transform: scaleY(0.5); }
+  12% { transform: scaleY(1); }
+  18% { transform: scaleY(0.5); }
+  24% { transform: scaleY(1); }
+  30% { transform: scaleY(0.5); }
 }
 
 .scene-flock-bird {
   transform-box: fill-box;
   transform-origin: center;
-  animation: flockWing 0.9s ease-in-out infinite;
+  animation: flockWing 4.6s ease-in-out infinite;
 }
+.scene-flock-bird:nth-child(2n) { animation-duration: 5.3s; }
+.scene-flock-bird:nth-child(3n) { animation-duration: 3.9s; }
 
 @keyframes lighthouseSpin {
   from {
@@ -842,25 +968,32 @@
   animation: rainRipple 2.8s ease-out infinite;
   animation-delay: var(--delay, 0s);
 }
+/* İç içe ikinci halka: gerçek damla halkaları çift çevrelidir */
+.scene-rain-ripple::after {
+  content: "";
+  position: absolute;
+  inset: 2px 9px;
+  border-radius: 9999px;
+  border: 1px solid rgba(186, 230, 253, 0.38);
+}
 
+/* Buhar: yukarı kalkarken yanlara sürüklenir, genişler, silinir; 3 şerit farklı hızda */
 @keyframes teaSteam {
-  0% {
-    opacity: 0;
-    transform: translateY(8px) scaleY(0.85);
-  }
-  40% {
-    opacity: 0.65;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-14px) scaleY(1.1);
-  }
+  0% { opacity: 0; transform: translate(0, 10px) scale(0.9, 0.8); }
+  22% { opacity: 0.6; }
+  55% { opacity: 0.42; transform: translate(3px, -4px) scale(1, 1); }
+  100% { opacity: 0; transform: translate(-4px, -20px) scale(1.15, 1.25); }
 }
 
 .scene-steam {
-  animation: teaSteam 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  filter: blur(0.5px);
+  animation: teaSteam 3.8s ease-in-out infinite;
   animation-delay: var(--delay, 0s);
 }
+.scene-steam:nth-child(2) { animation-duration: 4.6s; }
+.scene-steam:nth-child(3) { animation-duration: 5.4s; }
 
 /* =========================================================
    NOSTALJİK TRAMVAY — ZENGİN ANİMASYON SETİ
@@ -1144,6 +1277,82 @@
   .scene-compass-cw,
   .scene-compass-ccw,
   .scene-ember {
+    animation: none !important;
+  }
+}
+/* =========================================================
+   WEBGL HERO (components/home/IstanbulGL.tsx)
+   Shader başarıyla çalışınca üst elemana data-gl="on" eklenir:
+   canvas görünür, eski SVG/CSS gökyüzü + su gizlenir.
+   WebGL yoksa ya da "hareketi azalt" açıksa bu kurallar hiç devreye girmez.
+   ========================================================= */
+.gl-canvas { opacity: 0; }
+[data-gl="on"] .gl-canvas { opacity: 1; }
+[data-gl="on"] .gl-hide { display: none !important; }
+[data-gl="on"] .gl-water { background: transparent !important; }
+
+/* =========================================================
+   GRUP 1 SAHNELERİ: KEŞFET · ROTA · YAKINIMDA
+   ========================================================= */
+
+/* --- KEŞFET: Beyoğlu Paralaks Vitrin & Fener --- */
+@keyframes kesfetVitrineGlow {
+  0%, 100% { opacity: 0.45; }
+  42% { opacity: 0.9; }
+  68% { opacity: 0.35; }
+}
+.kesfet-vitrine-glow {
+  animation: kesfetVitrineGlow var(--dur, 6.1s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes kesfetLampHalo {
+  0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.95); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+.kesfet-lamp-halo {
+  animation: kesfetLampHalo var(--dur, 7.9s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes kesfetSignSwing {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.4deg); }
+}
+.kesfet-sign-swing {
+  animation: kesfetSignSwing 4.7s ease-in-out infinite;
+}
+
+/* --- ROTA: Metro-Marmaray Hat Sinyal Nabzı --- */
+@keyframes rotaPulseDash {
+  from { stroke-dashoffset: 180; }
+  to { stroke-dashoffset: -180; }
+}
+.rota-pulse {
+  animation: rotaPulseDash var(--dur, 7.3s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+.rota-pulse-reverse {
+  animation: rotaPulseDash var(--dur, 9.7s) linear infinite reverse;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes rotaNodeRing {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 0.85; transform: scale(1.35); }
+}
+.rota-node-ring {
+  animation: rotaNodeRing var(--dur, 4.3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kesfet-vitrine-glow,
+  .kesfet-lamp-halo,
+  .kesfet-sign-swing,
+  .rota-pulse,
+  .rota-pulse-reverse,
+  .rota-node-ring {
     animation: none !important;
   }
 }

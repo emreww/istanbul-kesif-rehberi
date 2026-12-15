@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
+import { RouteNetworkScene } from '@/components/scenes/RouteNetworkScene'
 import {
   Compass,
   Car,
@@ -1244,9 +1245,11 @@ export default function RoutePlannerPage() {
             : 'h-14 md:h-full w-full md:w-0 md:overflow-hidden'
         }`}
       >
+        <RouteNetworkScene />
+
         {/* Panel Header & Mobil Tutamaç */}
         <div
-          className="p-3.5 md:p-4 border-b border-white/10 bg-[var(--color-ink-900)]/75 cursor-pointer md:cursor-default"
+          className="relative z-10 p-3.5 md:p-4 border-b border-white/10 bg-[var(--color-ink-900)]/75 cursor-pointer md:cursor-default"
           onClick={() => {
             if (typeof window !== 'undefined' && window.innerWidth < 768) {
               setIsSidebarOpen((prev) => !prev)
@@ -1373,7 +1376,7 @@ export default function RoutePlannerPage() {
         {isSidebarOpen && (
           <>
             {/* Kategori Seçimi ve Kategori İçi Arama */}
-            <div className="p-3.5 md:p-4 border-b border-white/10 space-y-2.5">
+            <div className="relative z-10 p-3.5 md:p-4 border-b border-white/10 space-y-2.5">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
                   Kategori Seçin
@@ -1428,7 +1431,7 @@ export default function RoutePlannerPage() {
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 md:p-4 space-y-4">
+            <div className="relative z-10 flex-1 overflow-y-auto p-3.5 md:p-4 space-y-4">
               {!selectedCategoryId ? (
                 <div className="glass-card text-center py-7 px-4">
                   <div className="w-11 h-11 mx-auto mb-3 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300">
@@ -1622,7 +1625,7 @@ export default function RoutePlannerPage() {
             </div>
 
             {hasRoute && (
-              <div className="p-3.5 md:p-4 border-t border-white/10 bg-[var(--color-ink-900)]/90">
+              <div className="relative z-10 p-3.5 md:p-4 border-t border-white/10 bg-[var(--color-ink-900)]/90">
                 <div
                   className={`flex items-center justify-between mb-3 bg-[var(--color-ink-950)] p-3 rounded-2xl border border-white/10 text-xs transition-opacity ${
                     isRoutingLoading ? 'opacity-60' : 'opacity-100'

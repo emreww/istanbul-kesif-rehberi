@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { YakinimdaSonarScene } from '@/components/scenes/YakinimdaSonarScene'
 import {
   MapPin,
   Search,
@@ -280,16 +281,8 @@ export default function YakinimdaPage() {
 
   return (
     <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.12), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.1), transparent 65%)',
-          }}
-        />
-      </div>
+      {/* İstanbul Deniz Radar / Sonar Canvas 2D sahnesi */}
+      <YakinimdaSonarScene radiusKm={maxRadius} />
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-10 animate-[var(--animate-page-enter)]">
         {/* ÜST BAŞLIK & KONUM YENİLE */}

@@ -1,8 +1,14 @@
-﻿import type { Metadata } from 'next'
+import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import MapView from '@/components/map/MapView'
+import { ScenePauser } from '@/components/home/ScenePauser'
+import KesfetIntro from '@/components/home/KesfetIntro'
+import {
+  KesfetBeyogluBackdrop,
+  KesfetBeyogluEmptySign,
+} from '@/components/scenes/KesfetBeyogluScene'
 import {
   Compass,
   Search,
@@ -79,6 +85,7 @@ function IstiklalTramDivider() {
       aria-hidden="true"
       className="relative my-8 h-[76px] overflow-hidden select-none w-screen left-1/2 -translate-x-1/2"
     >
+      <ScenePauser />
       {/* Katener elektrik teli */}
       <svg
         viewBox="0 0 1200 76"
@@ -236,31 +243,6 @@ function IstiklalTramDivider() {
         }}
       />
     </div>
-  )
-}
-
-/* Boş durum ince belli çay bardağı illüstrasyonu */
-function TurkishTeaEmptyIcon() {
-  return (
-    <svg viewBox="0 0 100 124" width="76" aria-hidden="true" className="mx-auto select-none">
-      <g fill="none" stroke="var(--color-primary-300)" strokeWidth="2" strokeLinecap="round">
-        <path d="M40 46 Q33 34 41 22 T40 3" className="scene-steam" style={{ '--delay': '0s' } as CSSProperties} />
-        <path d="M50 43 Q58 31 49 19 T51 1" className="scene-steam" style={{ '--delay': '0.9s' } as CSSProperties} />
-        <path d="M60 46 Q53 35 61 23 T59 5" className="scene-steam" style={{ '--delay': '1.8s' } as CSSProperties} />
-      </g>
-      <ellipse cx="50" cy="112" rx="34" ry="6" fill="var(--color-gray-200)" />
-      <ellipse cx="50" cy="111" rx="26" ry="3.8" fill="none" stroke="var(--color-secondary-400)" strokeWidth="1.2" />
-      <path d="M35 62 C39 74 39 82 33 107 Q50 111 67 107 C61 82 61 74 65 62 Z" fill="var(--color-primary-700)" />
-      <ellipse cx="50" cy="62" rx="15" ry="2.5" fill="var(--color-primary-500)" />
-      <path
-        d="M33 51 C39 72 39 81 32 108 Q50 113 68 108 C61 81 61 72 67 51 Z"
-        fill="rgba(248, 250, 252, 0.12)"
-        stroke="var(--color-gray-200)"
-        strokeOpacity="0.6"
-        strokeWidth="1.6"
-      />
-      <rect x="69" y="104" width="7" height="6" rx="1" fill="var(--color-gray-50)" transform="rotate(-12 72 107)" />
-    </svg>
   )
 }
 
@@ -512,16 +494,11 @@ export default async function KesfetPage({
 
   return (
     <div className="relative min-h-screen bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(60% 45% at 18% 8%, rgba(255, 107, 74, 0.12), transparent 65%), radial-gradient(50% 45% at 85% 18%, rgba(20, 168, 159, 0.1), transparent 65%)',
-          }}
-        />
-      </div>
+      {/* Dünya intro animasyonu (filtre/sayfalama açılışlarında atlanır) */}
+      <KesfetIntro skip={Object.keys(sp).length > 0} />
+
+      {/* Beyoğlu & İstiklal çok katmanlı paralaks sahnesi */}
+      <KesfetBeyogluBackdrop />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
         {/* ÜST BAŞLIK */}
@@ -917,7 +894,7 @@ export default async function KesfetPage({
           </>
         ) : (
           <div className="glass-card p-10 text-center flex flex-col items-center justify-center space-y-4">
-            <TurkishTeaEmptyIcon />
+            <KesfetBeyogluEmptySign />
             <p className="kicker justify-center">Mola Zamanı</p>
             <h3 className="font-serif text-2xl text-white">
               Aradığın kriterlere uygun mekan bulunamadı

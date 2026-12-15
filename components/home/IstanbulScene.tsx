@@ -13,6 +13,8 @@ import {
   FishingBoat,
   WAVE_PATH,
 } from './IstanbulArt'
+import { ScenePauser } from './ScenePauser'
+import { IstanbulGL } from './IstanbulGL'
 
 const STARS: [number, number, number, number][] = [
   [8, 12, 2.8, 0],
@@ -35,21 +37,26 @@ export function IstanbulScene() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden select-none"
     >
+      <ScenePauser />
+      {/* WebGL gökyüzü + su (başarılı olursa eski .gl-hide katmanları gizlenir) */}
+      <IstanbulGL />
       {/* Parıldayan yıldızlar ve kayan yıldızlar */}
-      {STARS.map(([left, top, dur, delay], i) => (
-        <span
-          key={i}
-          className="scene-star absolute h-[2px] w-[2px] rounded-full bg-[#fff5d6]"
-          style={
-            {
-              left: `${left}%`,
-              top: `${top}%`,
-              '--dur': `${dur}s`,
-              '--delay': `${delay}s`,
-            } as CSSProperties
-          }
-        />
-      ))}
+      <div className="gl-hide contents">
+        {STARS.map(([left, top, dur, delay], i) => (
+          <span
+            key={i}
+            className="scene-star absolute h-[2px] w-[2px] rounded-full bg-[#fff5d6]"
+            style={
+              {
+                left: `${left}%`,
+                top: `${top}%`,
+                '--dur': `${dur}s`,
+                '--delay': `${delay}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
       <ShootingStar top="11%" left="22%" delay={3} />
       <ShootingStar top="17%" left="64%" delay={11} />
 
@@ -60,7 +67,7 @@ export function IstanbulScene() {
 
       {/* Gün batımı güneşi */}
       <div
-        className="scene-sun absolute bottom-[235px] left-[62%] h-44 w-44 rounded-full md:bottom-[265px] md:h-52 md:w-52"
+        className="gl-hide scene-sun absolute bottom-[235px] left-[62%] h-44 w-44 rounded-full md:bottom-[265px] md:h-52 md:w-52"
         style={{
           background:
             'radial-gradient(circle, rgba(255,244,200,0.95) 0%, rgba(255,190,115,0.55) 45%, rgba(255,130,90,0) 72%)',
@@ -68,7 +75,9 @@ export function IstanbulScene() {
       />
 
       {/* Süzülen bulutlar */}
-      <Clouds />
+      <div className="gl-hide contents">
+        <Clouds />
+      </div>
 
       {/* Gökyüzünde süzülen martılar */}
       <div
@@ -76,7 +85,7 @@ export function IstanbulScene() {
         style={{ '--dur': '34s', '--delay': '-6s' } as CSSProperties}
       >
         <div className="bob">
-          <Gull width={42} delay={0} />
+          <Gull width={42} delay={-1.7} />
         </div>
       </div>
 
@@ -85,7 +94,7 @@ export function IstanbulScene() {
         style={{ '--dur': '40s', '--delay': '-19s' } as CSSProperties}
       >
         <div className="bob">
-          <Gull width={32} delay={0.35} />
+          <Gull width={32} delay={-4.9} />
         </div>
       </div>
 
@@ -94,7 +103,7 @@ export function IstanbulScene() {
         style={{ '--dur': '46s', '--delay': '-28s' } as CSSProperties}
       >
         <div className="bob">
-          <Gull width={26} delay={0.65} />
+          <Gull width={26} delay={-6.3} />
         </div>
       </div>
 
@@ -106,17 +115,19 @@ export function IstanbulScene() {
 
       {/* Boğaz Suyu ve Yansıma */}
       <div
-        className="absolute inset-x-0 bottom-0 h-[86px]"
+        className="gl-water absolute inset-x-0 bottom-0 h-[86px]"
         style={{
           background: 'linear-gradient(to bottom, #163466 0%, #0a2447 100%)',
         }}
       >
-        <div className="scene-reflect absolute inset-x-0 top-0 h-[76px] w-full">
+        <div className="gl-hide scene-reflect absolute inset-x-0 top-0 h-[76px] w-full">
           <Skyline uid={uid} reflect className="h-full w-full" />
         </div>
 
-        <div className="scene-ripple absolute inset-0" />
-        <Glints centerLeft="62%" count={20} height={68} />
+        <div className="gl-hide scene-ripple absolute inset-0" />
+        <div className="gl-hide contents">
+          <Glints centerLeft="62%" count={20} height={68} />
+        </div>
 
         <div className="scene-boat-bob absolute top-[24px] right-[26%] opacity-85">
           <FishingBoat width={58} />
@@ -124,15 +135,32 @@ export function IstanbulScene() {
 
         {/* Şehir Hatları Vapuru + peşindeki martı */}
         <div className="scene-ferry top-[4px]">
+          <span className="ferry-wake" aria-hidden="true" />
           <div className="relative">
             <Ferry width={190} />
             <div className="bob-slow absolute -top-4 -left-7">
-              <Gull width={24} delay={0.2} />
+              <Gull width={24} delay={-3.1} />
             </div>
           </div>
         </div>
 
-        {/* Alt dalga geçişi */}
+        {/* Alt dalga geçişi: 3 katman, farklı hız/yön/opaklik → dalga deseni tekrar etmez */}
+        <svg
+          viewBox="0 0 1440 60"
+          preserveAspectRatio="none"
+          className="gl-hide scene-wave scene-wave-back absolute inset-x-0 -bottom-1 h-11"
+          style={{ '--dur': '29s' } as CSSProperties}
+        >
+          <path d={WAVE_PATH} fill="#163466" fillOpacity="0.5" />
+        </svg>
+        <svg
+          viewBox="0 0 1440 60"
+          preserveAspectRatio="none"
+          className="gl-hide scene-wave absolute inset-x-0 -bottom-1 h-10"
+          style={{ '--dur': '21s' } as CSSProperties}
+        >
+          <path d={WAVE_PATH} fill="#0f2d5c" fillOpacity="0.75" />
+        </svg>
         <svg
           viewBox="0 0 1440 60"
           preserveAspectRatio="none"
