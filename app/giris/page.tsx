@@ -1,5 +1,7 @@
 'use client'
 
+import { ScenePauser } from '@/components/home/ScenePauser'
+import { guidePlaceCount } from '@/lib/places'
 import { useState, useEffect, useId, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -28,6 +30,7 @@ function GirisIstanbulShowcase() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+      <ScenePauser />
       {/* Gökyüzü gradyanı: Boğaz gecesinden gün batımı mercanına */}
       <div
         className="absolute inset-0"
@@ -75,17 +78,6 @@ function GirisIstanbulShowcase() {
         <circle cx="46" cy="48" r="24" fill="var(--color-gold-300)" mask={`url(#giris-moon-${uid})`} />
       </svg>
 
-      {/* Süzülen martılar */}
-      <div className="scene-gull" style={{ top: '24%', '--dur': '34s', '--delay': '-8s' } as CSSProperties}>
-        <div className="bob">
-          <Gull width={42} />
-        </div>
-      </div>
-      <div className="scene-gull opacity-75" style={{ top: '34%', '--dur': '44s', '--delay': '-24s' } as CSSProperties}>
-        <div className="bob-slow">
-          <Gull width={28} delay={0.3} />
-        </div>
-      </div>
 
       {/* Batan güneş halesi */}
       <div
@@ -227,9 +219,7 @@ export default function GirisPage() {
 
     let aktif = true
     const fetchMekanSayisi = async () => {
-      const { count, error } = await supabase
-        .from('places')
-        .select('id', { count: 'exact', head: true })
+      const { count, error } = await guidePlaceCount(supabase)
 
       if (!aktif) return
       if (!error && count !== null) {
@@ -307,27 +297,23 @@ export default function GirisPage() {
     <div className="relative min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] w-full bg-[var(--color-ink-950)] text-gray-100 overflow-x-hidden lg:overflow-hidden">
       <section className="relative z-10 w-full h-full grid grid-cols-1 lg:grid-cols-12">
         {/* SOL YARI: CANLI İSTANBUL SAHNESİ & TEŞVİK */}
-        <div className="relative lg:col-span-7 min-h-[440px] lg:min-h-full flex flex-col justify-between overflow-hidden bg-[var(--color-ink-900)] border-b lg:border-b-0 lg:border-r border-white/10">
+        <div className="relative order-2 lg:order-1 lg:col-span-7 min-h-[440px] lg:min-h-full flex flex-col justify-between overflow-hidden bg-[var(--color-ink-900)] border-b lg:border-b-0 lg:border-r border-white/10">
           <GirisIstanbulShowcase />
 
           <div className="relative z-10 p-6 sm:p-10 flex items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-ink-950)]/80 border border-primary-500/35 px-4 py-1.5 text-xs font-medium text-primary-200 backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-primary-400" strokeWidth={2} />
+            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-ink-950)]/80 border border-secondary-400/35 px-4 py-1.5 text-xs font-medium text-secondary-300 backdrop-blur-md">
+              <Sparkles className="w-3.5 h-3.5 text-secondary-300" strokeWidth={2} />
               <span>
-                {mekanCount !== null ? `${mekanCount.toLocaleString('tr-TR')} Mekan` : 'İstanbul Mekanları'} · 39 İlçe
+                {mekanCount !== null ? `${mekanCount.toLocaleString('tr-TR')} Mekan` : 'İstanbul Keşif Rehberi'} · 39 İlçe
               </span>
             </div>
-            <span className="hidden sm:inline-block text-xs font-medium text-secondary-200 bg-[var(--color-ink-950)]/75 border border-secondary-400/25 rounded-full px-3.5 py-1.5 backdrop-blur-md">
-              Boğaz Gecesi
-            </span>
           </div>
 
           <div className="relative z-10 p-6 sm:p-10 space-y-5">
             <div className="max-w-2xl">
-              <p className="kicker mb-3">İstanbul Keşif Rehberi</p>
               <h2 className="display text-4xl sm:text-5xl xl:text-6xl text-white leading-[1.08]">
                 İstanbul&apos;u haritada değil,{' '}
-                <span className="gradient-text-orange italic pr-1">kendi rotanda</span>{' '}
+                kendi rotanda{' '}
                 yaşa.
               </h2>
               <p className="text-gray-200/90 text-sm sm:text-base leading-relaxed mt-3 max-w-xl">
@@ -337,7 +323,7 @@ export default function GirisPage() {
 
             <div className="stagger grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
               <div className="glass-card p-4">
-                <div className="w-8 h-8 rounded-lg bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400 mb-2.5">
+                <div className="w-8 h-8 rounded-lg bg-secondary-500/15 border border-secondary-400/30 flex items-center justify-center text-secondary-300 mb-2.5">
                   <Bookmark className="w-4 h-4" strokeWidth={1.9} />
                 </div>
                 <h3 className="text-sm font-semibold text-white">Kişisel Listeler</h3>
@@ -357,7 +343,7 @@ export default function GirisPage() {
               </div>
 
               <div className="glass-card p-4">
-                <div className="w-8 h-8 rounded-lg bg-gold-500/15 border border-gold-400/30 flex items-center justify-center text-gold-400 mb-2.5">
+                <div className="w-8 h-8 rounded-lg bg-secondary-500/15 border border-white/15 flex items-center justify-center text-secondary-300 mb-2.5">
                   <Award className="w-4 h-4" strokeWidth={1.9} />
                 </div>
                 <h3 className="text-sm font-semibold text-white">Rozet & Yorum</h3>
@@ -370,8 +356,8 @@ export default function GirisPage() {
         </div>
 
         {/* SAĞ YARI: GİRİŞ / ŞİFRE SIFIRLAMA FORMU */}
-        <div className="lg:col-span-5 bg-[var(--color-ink-950)]/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-10">
-          <div className="text-xs text-gray-500 flex items-center justify-between hairline-b pb-3">
+        <div className="order-1 lg:order-2 lg:col-span-5 bg-[var(--color-ink-950)]/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-10">
+          <div className="text-xs text-gray-400 flex items-center justify-between hairline-b pb-3">
             <span className="font-medium text-gray-400">kesifistanbul.com.tr</span>
             <span className="text-secondary-300 font-semibold">Üye Girişi</span>
           </div>
@@ -380,7 +366,7 @@ export default function GirisPage() {
             {sifreSifirlamaModu ? (
               <div>
                 <div className="mb-6">
-                  <div className="w-11 h-11 rounded-xl bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400 mb-4">
+                  <div className="w-11 h-11 rounded-xl bg-secondary-500/15 border border-secondary-400/30 flex items-center justify-center text-secondary-300 mb-4">
                     <KeyRound className="w-5 h-5" strokeWidth={1.8} />
                   </div>
                   <h1 className="font-serif text-3xl sm:text-4xl text-white">Şifreni mi Unuttun?</h1>
@@ -411,7 +397,7 @@ export default function GirisPage() {
                         setSifreSifirlamaModu(false)
                         setSifirlamaMailGonderildi(false)
                       }}
-                      className="pt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary-400 hover:text-primary-300 transition-colors cursor-pointer"
+                      className="pt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-300 hover:text-white transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
                       <span>Giriş Ekranına Dön</span>
@@ -424,7 +410,7 @@ export default function GirisPage() {
                         E-posta Adresi
                       </label>
                       <div className="relative">
-                        <Mail className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
+                        <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
                         <input
                           type="email"
                           value={email}
@@ -448,7 +434,7 @@ export default function GirisPage() {
                     <button
                       type="button"
                       onClick={() => setSifreSifirlamaModu(false)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-gray-400 hover:text-primary-300 transition-colors pt-1 cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-gray-400 hover:text-white transition-colors pt-1 cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
                       <span>Giriş Ekranına Dön</span>
@@ -459,7 +445,7 @@ export default function GirisPage() {
             ) : (
               <div>
                 <div className="mb-6">
-                  <div className="w-11 h-11 rounded-xl bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400 mb-4">
+                  <div className="w-11 h-11 rounded-xl bg-secondary-500/15 border border-secondary-400/30 flex items-center justify-center text-secondary-300 mb-4">
                     <Compass className="w-5 h-5" strokeWidth={1.8} />
                   </div>
                   <h1 className="font-serif text-3xl sm:text-4xl text-white">Tekrar Hoş Geldin</h1>
@@ -488,7 +474,7 @@ export default function GirisPage() {
                       E-posta
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
+                      <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
                       <input
                         type="email"
                         value={email}
@@ -508,13 +494,13 @@ export default function GirisPage() {
                       <button
                         type="button"
                         onClick={() => setSifreSifirlamaModu(true)}
-                        className="text-xs font-medium text-primary-400 hover:text-primary-300 transition-colors cursor-pointer"
+                        className="text-xs font-medium text-secondary-300 hover:text-white transition-colors cursor-pointer"
                       >
                         Şifremi unuttum?
                       </button>
                     </div>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
+                      <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
                       <input
                         type={sifreGoster ? 'text' : 'password'}
                         value={sifre}
@@ -527,7 +513,7 @@ export default function GirisPage() {
                         type="button"
                         onClick={() => setSifreGoster((prev) => !prev)}
                         aria-label={sifreGoster ? 'Şifreyi gizle' : 'Şifreyi göster'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-primary-300 transition-colors cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-white transition-colors cursor-pointer"
                       >
                         {sifreGoster ? (
                           <EyeOff className="w-4 h-4" strokeWidth={1.8} />
@@ -552,7 +538,7 @@ export default function GirisPage() {
                   Henüz hesabın yok mu?{' '}
                   <Link
                     href="/kayit"
-                    className="link-underline font-semibold text-primary-400 hover:text-primary-300"
+                    className="link-underline font-semibold text-secondary-300 hover:text-white"
                   >
                     Ücretsiz kayıt ol
                   </Link>
@@ -561,7 +547,7 @@ export default function GirisPage() {
             )}
           </div>
 
-          <div className="text-xs text-gray-500 hairline pt-3">
+          <div className="text-xs text-gray-400 hairline pt-3">
             Giriş yaparak kullanım ve topluluk kurallarını kabul etmiş olursun.
           </div>
         </div>

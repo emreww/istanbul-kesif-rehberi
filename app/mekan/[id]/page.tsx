@@ -10,9 +10,17 @@ import PhotoGallery from '@/components/photo/PhotoGallery'
 import OwnershipRequestButton from '@/components/place/OwnershipRequestButton'
 import AddToListButton from '@/components/list/AddToListButton'
 import ReportModal from '@/components/report/ReportModal'
+import PlaceVisual from '@/components/place/PlaceVisual'
+import MiniMap from '@/components/place/MiniMap'
+import ShareButton from '@/components/place/ShareButton'
+import MoreMenu from '@/components/place/MoreMenu'
+import { EXCLUDED_CATEGORY_IDS, EXCLUDED_SET } from '@/lib/categories'
+import { LANDMARKS } from '@/lib/landmarks'
+import { placeImage } from '@/lib/placeImage'
 import { generatePlaceJsonLd } from '@/lib/jsonld'
 import {
   MapPin,
+  Navigation,
   Star,
   Check,
   Pencil,
@@ -64,7 +72,7 @@ export async function generateMetadata({
       place?.description ||
       `${name} - İstanbul ${place?.district || ''} bölgesinde. Yorumlar, fotoğraflar ve detaylı bilgi.`,
     path: `/mekan/${id}`,
-    image: place?.image_url,
+    image: placeImage({ id, image_url: place?.image_url })?.src,
   })
 }
 
@@ -92,7 +100,7 @@ export default async function MekanDetayPage({
       .from('places')
       .select(`
         *,
-        categories ( name, icon )
+        categories ( name, slug )
       `)
       .eq('id', id)
       .eq('status', 'approved')
@@ -107,13 +115,34 @@ export default async function MekanDetayPage({
   const isOwner = user?.id === place.owner_id
 
   const category = Array.isArray(place.categories) ? place.categories[0] : place.categories
-  const categoryName = category?.name || 'İstanbul Durağı'
+  const categoryName: string | undefined = category?.name
+  const cover = placeImage({ id, image_url: place.image_url })
+  const description: string | null = place.description || LANDMARKS.find((item) => item.id === id)?.blurb || null
+  const hasLocation = Number.isFinite(place.latitude) && Number.isFinite(place.longitude)
+
+  // Aynı kategoriden en yakınlar; kategorisi olmayan ya da rehber dışı mekanda çevredeki gezilecek yerler
+  const sameCategory = place.category_id && !EXCLUDED_SET.has(place.category_id)
+  const { data: nearbyData } = hasLocation
+    ? await supabase.rpc('nearby_places', {
+        lat: place.latitude,
+        lng: place.longitude,
+        radius_km: sameCategory ? 10 : 2,
+        category: sameCategory ? place.category_id : null,
+        excluded: EXCLUDED_CATEGORY_IDS,
+        max_count: 8,
+      })
+    : { data: null }
+  const seen = new Set([place.name])
+  const nearby = ((nearbyData ?? []) as { id: string; name: string; distance_km: number }[])
+    // Aynı yerin kopya kayıtları kendi önerisi olarak çıkmasın
+    .filter((item) => item.id !== id && !seen.has(item.name) && seen.add(item.name))
+    .slice(0, 3)
   const features: string[] = Array.isArray(place.features) ? (place.features as string[]) : []
   const priceLabel = formatPriceRange(place.price_range)
 
   const jsonLd = generatePlaceJsonLd({
     name: place.name,
-    description: place.description,
+    description: description ?? undefined,
     address: place.address,
     district: place.district,
     phone: place.phone,
@@ -124,6 +153,8 @@ export default async function MekanDetayPage({
     categoryName,
     placeId: id,
   })
+
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`
 
   const infoCards = [
     place.phone
@@ -144,8 +175,8 @@ export default async function MekanDetayPage({
           value: 'Ziyaret Et',
           href: place.website.startsWith('http') ? place.website : `https://${place.website}`,
           external: true,
-          icon: <Globe className="w-5 h-5 text-primary-300" strokeWidth={1.9} />,
-          accent: 'bg-primary-500/15 border-primary-400/30',
+          icon: <Globe className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />,
+          accent: 'bg-secondary-500/15 border-secondary-400/30',
         }
       : null,
     place.instagram
@@ -155,11 +186,11 @@ export default async function MekanDetayPage({
           value: `@${place.instagram.replace(/^@/, '')}`,
           href: `https://instagram.com/${place.instagram.replace(/^@/, '')}`,
           external: true,
-          icon: <InstagramIcon className="w-5 h-5 text-gold-300" />,
-          accent: 'bg-gold-500/15 border-gold-400/30',
+          icon: <InstagramIcon className="w-5 h-5 text-secondary-300" />,
+          accent: 'bg-secondary-500/15 border-secondary-400/30',
         }
       : null,
-    place.working_hours
+    place.working_hours?.trim()
       ? {
           key: 'hours',
           label: 'Çalışma Saatleri',
@@ -177,8 +208,8 @@ export default async function MekanDetayPage({
           value: priceLabel,
           href: null,
           external: false,
-          icon: <Wallet className="w-5 h-5 text-gold-300" strokeWidth={1.9} />,
-          accent: 'bg-gold-500/15 border-gold-400/30',
+          icon: <Wallet className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />,
+          accent: 'bg-secondary-500/15 border-secondary-400/30',
         }
       : null,
   ].filter(Boolean) as Array<{
@@ -200,155 +231,132 @@ export default async function MekanDetayPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.12), transparent 65%), radial-gradient(50% 45% at 85% 18%, rgba(20, 168, 159, 0.1), transparent 65%)',
-          }}
-        />
-      </div>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+        <Link
+          href="/kesfet"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Keşfet&apos;e dön
+        </Link>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-8 space-y-8 animate-[var(--animate-page-enter)]">
-        {/* Üst Geri Dönüş Bağlantısı */}
-        <div>
-          <Link
-            href="/kesfet"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-primary-300 transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Keşfet'e Dön</span>
-          </Link>
-        </div>
+        <section className="card-static">
+          <figure>
+            <div className={`overflow-hidden rounded-t-card ${cover ? 'aspect-[16/10] sm:aspect-[21/9]' : 'h-44 sm:h-56'}`}>
+              <PlaceVisual src={cover?.src} focus={cover?.focus} alt={place.name} slug={category?.slug} eager large />
+            </div>
+            {cover?.credit && (
+              <figcaption className="px-6 sm:px-8 pt-2 text-xs text-slate-300">
+                Fotoğraf:{' '}
+                <a href={cover.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
+                  {cover.credit}
+                </a>
+              </figcaption>
+            )}
+          </figure>
 
-        {/* HERO KARTI */}
-        <section className="glass-panel relative overflow-hidden p-6 sm:p-8 md:p-10">
-          {/* Köşe ambient parlamaları */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary-500/15 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-secondary-500/15 blur-3xl"
-          />
-
-          <div className="relative z-10">
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-5">
+          <div className="p-6 sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-3.5">
-                  <span className="inline-flex items-center gap-1.5 bg-secondary-500/15 border border-secondary-400/30 text-secondary-200 px-3.5 py-1 rounded-full text-xs font-semibold">
-                    <MapPin className="w-3.5 h-3.5 text-secondary-300" strokeWidth={2} />
-                    <span>{categoryName}</span>
+                <h1 className="display text-3xl sm:text-5xl text-white break-words">{place.name}</h1>
+                <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:text-base text-slate-200">
+                  {categoryName && (
+                    <Link
+                      href={`/kesfet?kategori=${category.slug}`}
+                      className="inline-flex items-center rounded-full border border-secondary-400/40 bg-secondary-500/15 px-3 py-1 text-sm font-medium text-secondary-200 hover:bg-secondary-500/25 transition-colors"
+                    >
+                      {categoryName}
+                    </Link>
+                  )}
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-secondary-300 shrink-0" strokeWidth={2} />
+                    {place.district || 'İstanbul'}
                   </span>
-
-                  {priceLabel && (
-                    <span className="inline-flex items-center gap-1 bg-[var(--color-ink-900)] border border-white/10 text-gray-300 px-3 py-1 rounded-full text-xs font-medium">
-                      {priceLabel}
-                    </span>
-                  )}
-                </div>
-
-                <h1 className="display text-3xl sm:text-5xl text-white leading-tight">
-                  {place.name}
-                </h1>
-
-                <p className="text-gray-300 text-sm sm:text-base flex flex-wrap items-center gap-1.5 mt-3">
-                  <MapPin className="w-4 h-4 text-primary-400 shrink-0" strokeWidth={2} />
-                  <span className="font-medium text-white">{place.district || 'İstanbul'}</span>
-                  {place.address && (
-                    <span className="text-gray-400">• {place.address}</span>
-                  )}
                 </p>
               </div>
 
-              {/* Puan Kartı */}
-              <div className="flex items-center md:flex-col md:items-end justify-between gap-2 bg-[var(--color-ink-900)]/85 md:bg-transparent p-3.5 md:p-0 rounded-2xl border border-white/10 md:border-0 shrink-0">
-                <div className="inline-flex items-center gap-1.5 bg-gold-500/15 border border-gold-400/35 px-4 py-2 rounded-2xl shadow-[0_8px_24px_rgba(255,197,61,0.12)]">
-                  <Star className="w-5 h-5 text-gold-400 fill-gold-400" />
-                  <span className="font-serif text-2xl sm:text-3xl font-bold text-gold-300">
-                    {ratingText(place.average_rating)}
-                  </span>
-                </div>
-                <div className="text-xs font-medium text-gray-400">
-                  {place.total_reviews || 0} değerlendirme
-                </div>
-              </div>
+              {place.total_reviews > 0 && (
+                <p className="flex shrink-0 items-center gap-2 text-sm text-slate-300">
+                  <Star className="w-6 h-6 text-gold-400 fill-gold-400" />
+                  <span className="font-serif text-3xl text-gold-300">{ratingText(place.average_rating)}</span>
+                  {place.total_reviews} değerlendirme
+                </p>
+              )}
             </div>
 
-            {place.description && (
-              <p className="mt-6 text-gray-200 text-sm sm:text-base leading-relaxed max-w-3xl">
-                {place.description}
-              </p>
-            )}
+            {description && <p className="mt-6 max-w-[70ch] leading-relaxed text-slate-200">{description}</p>}
 
             {features.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-2">
+              <ul className="mt-6 flex flex-wrap gap-2">
                 {features.map((feature: string) => (
-                  <span
+                  <li
                     key={feature}
-                    className="inline-flex items-center gap-1.5 bg-[var(--color-ink-900)]/90 border border-white/10 text-gray-200 px-3 py-1.5 rounded-full text-xs font-medium"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-sm text-slate-200"
                   >
                     <Check className="w-3.5 h-3.5 text-secondary-300" strokeWidth={2.2} />
-                    <span>{feature}</span>
-                  </span>
+                    {feature}
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
 
-            {/* Aksiyon Butonları */}
-            <div className="mt-8 pt-6 hairline flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {hasLocation && (
+                <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                  <Navigation className="w-4 h-4" strokeWidth={2.2} />
+                  Yol tarifi al
+                </a>
+              )}
               <FavoriteButton placeId={id} />
-              <AddToWheelButton placeId={id} />
               <AddToListButton placeId={id} />
-
+              <AddToWheelButton placeId={id} />
+              <ShareButton title={place.name} />
               {isOwner && (
-                <Link
-                  href={`/mekan-duzenle/${place.id}`}
-                  className="btn-secondary btn-sm"
-                >
-                  <Pencil className="w-3.5 h-3.5 text-primary-400" />
-                  <span>Mekanı Düzenle</span>
+                <Link href={`/mekan-duzenle/${place.id}`} className="action-chip">
+                  <Pencil className="w-4 h-4" />
+                  Mekanı düzenle
                 </Link>
               )}
-
-              <ReportModal targetType="place" targetId={id} />
-            </div>
-
-            {/* Sahiplendirme talebi */}
-            <div className="mt-4">
-              <OwnershipRequestButton placeId={id} ownerId={place.owner_id} />
+              <MoreMenu>
+                <ReportModal targetType="place" targetId={id} />
+                <OwnershipRequestButton placeId={id} ownerId={place.owner_id} />
+              </MoreMenu>
             </div>
           </div>
         </section>
+
+        {hasLocation && (
+          <section className="card-static overflow-hidden">
+            <MiniMap latitude={place.latitude} longitude={place.longitude} name={place.name} />
+            <p className="px-6 py-4 text-sm text-slate-200">{place.address || `${place.district || ''}, İstanbul`}</p>
+          </section>
+        )}
 
         {/* İLETİŞİM & PRATİK BİLGİLER */}
         {infoCards.length > 0 && (
           <section className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {infoCards.map((item) => {
               const content = (
-                <div className="glass-card p-5 flex items-center gap-4 h-full group">
+                <div className="card-static p-5 flex items-center gap-4 h-full group">
                   <div
                     className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${item.accent}`}
                   >
                     {item.icon}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">
+                    <p className="text-sm text-slate-300">
                       {item.label}
                     </p>
                     <p
                       className={`text-sm font-semibold mt-0.5 truncate ${
                         item.href
-                          ? 'text-white group-hover:text-primary-300 transition-colors inline-flex items-center gap-1'
+                          ? 'text-white group-hover:text-white transition-colors inline-flex items-center gap-1'
                           : 'text-gray-100'
                       }`}
                     >
                       <span className="truncate">{item.value}</span>
                       {item.href && (
-                        <ArrowUpRight className="w-3.5 h-3.5 text-primary-400 shrink-0" />
+                        <ArrowUpRight className="w-3.5 h-3.5 text-secondary-300 shrink-0" />
                       )}
                     </p>
                   </div>
@@ -375,14 +383,37 @@ export default async function MekanDetayPage({
         )}
 
         {/* FOTOĞRAF GALERİSİ */}
-        <section>
-          <PhotoGallery placeId={id} />
-        </section>
+        <PhotoGallery placeId={id} />
 
         {/* YORUMLAR BÖLÜMÜ */}
-        <section>
-          <ReviewSection placeId={id} />
-        </section>
+        <ReviewSection placeId={id} />
+
+        {nearby.length > 0 && (
+          <section>
+            <h2 className="font-serif text-2xl text-white mb-4">
+              {sameCategory ? 'Yakındaki benzer mekanlar' : 'Yakınında görülecek yerler'}
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-3">
+              {nearby.map((item) => (
+                <li key={item.id}>
+                  <Link href={`/mekan/${item.id}`} className="card group flex h-full flex-col overflow-hidden">
+                    <div className="h-28 overflow-hidden">
+                      <PlaceVisual src={placeImage(item)?.src} focus={placeImage(item)?.focus} alt="" slug={sameCategory ? category?.slug : null} />
+                    </div>
+                    <span className="p-4">
+                      <span className="block font-serif text-lg text-white">{item.name}</span>
+                      <span className="mt-1 block text-sm text-slate-300">
+                        {item.distance_km < 1
+                          ? `${Math.max(10, Math.round(item.distance_km * 100) * 10)} m uzakta`
+                          : `${item.distance_km.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km uzakta`}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   )

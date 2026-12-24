@@ -171,7 +171,7 @@ export default function SearchBar() {
           <Link
             key={name}
             href={districtHref(name)}
-            className="py-1.5 underline decoration-white/40 underline-offset-4 hover:text-gold-300 hover:decoration-gold-300 transition-colors"
+            className="py-1.5 underline decoration-white/40 underline-offset-4 hover:text-white hover:decoration-gold-300 transition-colors"
           >
             {name}
           </Link>

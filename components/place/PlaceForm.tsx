@@ -104,7 +104,7 @@ export default function PlaceForm() {
       return
     }
 
-    addNotification('Mekan öneriniz alındı! Onay sonrası yayınlanacak. 📍', 'success')
+    addNotification('Mekan öneriniz alındı! Onay sonrası yayınlanacak.', 'success')
     router.push('/kesfet')
     router.refresh()
   }
@@ -156,7 +156,7 @@ export default function PlaceForm() {
         <button
           type="button"
           onClick={() => setShowDetails(!showDetails)}
-          className="w-full flex items-center justify-between text-left text-lg font-semibold text-gray-200 hover:text-primary-400 transition"
+          className="w-full flex items-center justify-between text-left text-lg font-semibold text-gray-200 hover:text-white transition"
         >
           <span>Detaylı Bilgiler (opsiyonel)</span>
           <span className={`cursor-pointer transform transition-transform ${showDetails ? '-rotate-1' : 'rotate-90'}`}>
@@ -214,7 +214,7 @@ export default function PlaceForm() {
                       type="checkbox"
                       checked={features.includes(ozellik.value)}
                       onChange={() => handleFeatureToggle(ozellik.value)}
-                      className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                      className="rounded border-gray-300 text-secondary-300 focus:ring-primary-500"
                     />
                     {ozellik.label}
                   </label>

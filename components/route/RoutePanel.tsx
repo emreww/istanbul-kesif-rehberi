@@ -1,5 +1,7 @@
 'use client'
 
+import { SAMPLE_ROUTES } from './samples'
+import { Icon } from '@/components/ui/Icon'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -15,12 +17,10 @@ import {
   ChevronDown,
   Star,
   Navigation,
-  FolderOpen,
   ArrowRight,
   Loader2,
   Flag,
 } from 'lucide-react'
-import { RouteNetworkScene } from '@/components/scenes/RouteNetworkScene'
 import { ratingText } from '@/lib/rating'
 import { MODE_META } from './constants'
 import { formatDuration, formatDistance } from './geometry'
@@ -36,8 +36,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
     userLocation, isLocating, startFromUser, setStartFromUser, isRoutingLoading,
     routeResult, handleGetUserLocation, handleAddStop, selectedCategoryObj, categoryPlaces,
     routePoints, handleSortByProximity, handleRemoveStop, handleMoveStop, handleFocusPlace,
-    handleOpenInGoogleMaps, getLegBeforeStop, hasRoute,
-  } = planner
+    handleOpenInGoogleMaps, getLegBeforeStop, hasRoute, loadSample, sampleError } = planner
 
   return (
     <div
@@ -47,8 +46,6 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
           : 'h-14 md:h-full w-full md:w-0 md:overflow-hidden'
       }`}
     >
-      <RouteNetworkScene />
-
       {/* Panel Header & Mobil Tutamaç */}
       <div
         className="relative z-10 p-3.5 md:p-4 border-b border-white/10 bg-[var(--color-ink-900)]/75 cursor-pointer md:cursor-default"
@@ -62,7 +59,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
 
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300">
+            <div className="w-8 h-8 rounded-xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300">
               <Compass className="w-4 h-4" strokeWidth={2} />
             </div>
             <div>
@@ -71,7 +68,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
               </h1>
             </div>
             {selectedStops.length > 0 && (
-              <span className="md:hidden px-2 py-0.5 rounded-full bg-primary-500/20 text-primary-300 border border-primary-400/35 text-xs font-semibold">
+              <span className="md:hidden px-2 py-0.5 rounded-full bg-secondary-500/20 text-secondary-300 border border-secondary-400/35 text-xs font-semibold">
                 {selectedStops.length} Durak
               </span>
             )}
@@ -81,7 +78,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
             <Link
               href="/kesfet"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary-300 hover:text-primary-200 transition"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-secondary-300 hover:text-white transition"
             >
               <span>Mekanlar</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -119,7 +116,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                 onClick={() => setTravelMode(mode)}
                 className={`flex items-center justify-center gap-1.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                   travelMode === mode
-                    ? 'bg-primary-500 text-white shadow-sm'
+                    ? 'bg-primary-500 text-ink-950 shadow-sm'
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
@@ -137,7 +134,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
               className={`flex-1 py-1.5 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition border cursor-pointer ${
                 userLocation
                   ? 'bg-secondary-500/15 text-secondary-200 border-secondary-400/35'
-                  : 'bg-[var(--color-ink-950)] text-gray-300 border-white/10 hover:border-primary-400/40'
+                  : 'bg-[var(--color-ink-950)] text-gray-300 border-white/10 hover:border-white/35'
               }`}
             >
               <Navigation className="w-3.5 h-3.5" strokeWidth={2} />
@@ -164,7 +161,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
               <button
                 type="button"
                 onClick={handleSortByProximity}
-                className="py-1.5 px-3 rounded-full text-xs font-semibold bg-gold-500/15 text-gold-300 border border-gold-400/35 hover:bg-gold-500/25 transition flex items-center gap-1.5 cursor-pointer"
+                className="py-1.5 px-3 rounded-full text-xs font-semibold bg-secondary-500/15 text-secondary-300 border border-white/15 hover:bg-gold-500/25 transition flex items-center gap-1.5 cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" strokeWidth={2} />
                 <span>Akıllı Sırala</span>
@@ -180,7 +177,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
           {/* Kategori Seçimi ve Kategori İçi Arama */}
           <div className="relative z-10 p-3.5 md:p-4 border-b border-white/10 space-y-2.5">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
                 Kategori Seçin
               </label>
               <select
@@ -196,7 +193,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                 <option value="">
                   {loadingCategories
                     ? 'Kategoriler yükleniyor...'
-                    : 'Kategori seçiniz (Harita boş başlar)'}
+                    : 'Kategori seç'}
                 </option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -209,7 +206,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
             {selectedCategoryId && (
               <div className="relative">
                 <Search
-                  className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   strokeWidth={1.8}
                 />
                 <input
@@ -235,25 +232,42 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
 
           <div className="relative z-10 flex-1 overflow-y-auto p-3.5 md:p-4 space-y-4">
             {!selectedCategoryId ? (
-              <div className="glass-card text-center py-7 px-4">
-                <div className="w-11 h-11 mx-auto mb-3 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300">
-                  <FolderOpen className="w-5 h-5" strokeWidth={1.8} />
+              selectedStops.length === 0 && (
+                <div>
+                  <h2 className="font-serif text-lg text-white">Örnek rotalar</h2>
+                  <p className="mt-1 text-sm text-slate-300">Birini aç ya da yukarıdan kategori seçip kendi duraklarını ekle.</p>
+                  <ul className="mt-3 space-y-2">
+                    {SAMPLE_ROUTES.map((sample) => (
+                      <li key={sample.title}>
+                        <button
+                          type="button"
+                          onClick={() => loadSample(sample.placeIds, sample.mode)}
+                          className="w-full rounded-card border border-white/15 bg-white/[0.07] p-4 text-left transition-colors hover:border-white/35 hover:bg-white/[0.12]"
+                        >
+                          <span className="block font-semibold text-white">{sample.title}</span>
+                          <span className="mt-1 block text-sm text-slate-300">{sample.stops}</span>
+                          <span className="mt-2 block text-sm text-secondary-200">
+                            <Icon name={MODE_META[sample.mode].icon} /> {MODE_META[sample.mode].label}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {sampleError && (
+                    <p role="alert" className="mt-3 text-sm text-red-300">Rota açılamadı. Bağlantını kontrol edip tekrar dene.</p>
+                  )}
                 </div>
-                <h3 className="font-serif text-lg text-white">Önce Bir Kategori Seçin</h3>
-                <p className="text-xs text-gray-400 mt-1.5 max-w-[260px] mx-auto leading-relaxed">
-                  Başlangıçta harita sade kalır. Yukarıdan kategori seçtiğinizde o kategorideki mekanlar listelenir ve haritada görünür.
-                </p>
-              </div>
+              )
             ) : loadingPlaces ? (
               <div className="text-center py-8 text-xs text-gray-400 flex items-center justify-center gap-2">
-                <Loader2 className="w-4 h-4 text-primary-400 animate-spin" />
+                <Loader2 className="w-4 h-4 text-secondary-300 animate-spin" />
                 <span>{selectedCategoryObj?.name || 'Kategori'} mekanları yükleniyor...</span>
               </div>
             ) : (
               <div>
                 <div className="flex items-center justify-between text-xs text-gray-400 font-semibold mb-2 px-1">
                   <span className="inline-flex items-center gap-1.5 text-gray-200">
-                    <MapPin className="w-3.5 h-3.5 text-primary-400" strokeWidth={2} />
+                    <MapPin className="w-3.5 h-3.5 text-secondary-300" strokeWidth={2} />
                     <span>
                       {selectedCategoryObj?.name} ({categoryPlaces.length})
                     </span>
@@ -264,7 +278,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                       setSelectedCategoryId(null)
                       setSearchQuery('')
                     }}
-                    className="text-gray-400 hover:text-primary-300 transition cursor-pointer"
+                    className="text-gray-400 hover:text-white transition cursor-pointer"
                   >
                     Kategoriyi Kapat
                   </button>
@@ -285,15 +299,15 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                             initial={{ opacity: 0, y: 4 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0 }}
-                            className="p-2.5 bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-white/10 hover:border-primary-400/40 rounded-2xl transition flex items-center justify-between gap-2"
+                            className="p-2.5 bg-[var(--color-ink-900)]/80 hover:bg-[var(--color-ink-900)] border border-white/10 hover:border-white/35 rounded-2xl transition flex items-center justify-between gap-2"
                           >
                             <div className="min-w-0">
                               <p className="text-xs md:text-sm font-semibold text-white truncate">
                                 {place.name}
                               </p>
-                              <p className="text-[11px] text-gray-400 truncate flex items-center gap-1 mt-0.5">
+                              <p className="text-xs text-gray-400 truncate flex items-center gap-1 mt-0.5">
                                 <Star className="w-3 h-3 text-gold-400 fill-gold-400 inline shrink-0" />
-                                <span className="text-gold-300 font-medium">
+                                <span className="text-secondary-300 font-medium">
                                   {ratingText(place.average_rating)}
                                 </span>
                                 {place.district && place.district !== 'Diğer' ? (
@@ -301,7 +315,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                                 ) : null}
                                 {place.address ? <span>• {place.address}</span> : null}
                                 {typeof place.distanceFromUser === 'number' && (
-                                  <span className="text-primary-300 font-semibold">
+                                  <span className="text-secondary-300 font-semibold">
                                     • {place.distanceFromUser.toFixed(1)} km
                                   </span>
                                 )}
@@ -314,7 +328,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                               className={`px-3 py-1 rounded-full text-xs font-semibold transition shrink-0 ${
                                 isAdded
                                   ? 'bg-secondary-500/15 text-secondary-300 border border-secondary-400/30 cursor-default'
-                                  : 'bg-primary-500/15 hover:bg-primary-500 text-primary-300 hover:text-white border border-primary-400/35 cursor-pointer'
+                                  : 'bg-secondary-500/15 hover:bg-primary-500 text-secondary-300 hover:text-white border border-secondary-400/35 cursor-pointer'
                               }`}
                             >
                               {isAdded ? 'Eklendi' : '+ Ekle'}
@@ -351,10 +365,10 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                     return (
                       <div key={stop.id}>
                         {leg && routeResult && (
-                          <div className="flex items-center gap-2 pl-[11px] py-1 text-[11px] font-semibold text-secondary-300">
+                          <div className="flex items-center gap-2 pl-[11px] py-1 text-xs font-semibold text-secondary-300">
                             <span className="block w-px h-4 bg-secondary-400/40" />
                             <span>
-                              {MODE_META[routeResult.mode].emoji} {formatDistance(leg.distanceKm)} ·{' '}
+                              <Icon name={MODE_META[routeResult.mode].icon} /> {formatDistance(leg.distanceKm)} ·{' '}
                               {formatDuration(leg.durationMin)}
                               {startFromUser && userLocation && idx === 0 ? ' · konumunuzdan' : ''}
                             </span>
@@ -365,7 +379,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                           layout
                           className={`p-2.5 md:p-3 rounded-2xl border transition-all ${
                             activeStopIndex === idx
-                              ? 'bg-primary-500/15 border-primary-400/45 shadow-lg shadow-primary-500/10'
+                              ? 'bg-secondary-500/15 border-secondary-400/45 shadow-lg shadow-primary-500/10'
                               : 'bg-[var(--color-ink-900)]/85 border-white/10'
                           }`}
                         >
@@ -383,7 +397,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                               <h4 className="text-xs md:text-sm font-semibold text-white truncate">
                                 {stop.place.name}
                               </h4>
-                              <p className="text-[11px] text-gray-400 truncate">
+                              <p className="text-xs text-gray-400 truncate">
                                 {stop.place.address}
                               </p>
                             </div>
@@ -394,7 +408,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                                 aria-label="Yukarı taşı"
                                 disabled={idx === 0}
                                 onClick={() => handleMoveStop(idx, 'up')}
-                                className="p-1 text-gray-400 hover:text-primary-300 disabled:opacity-20 cursor-pointer"
+                                className="p-1 text-gray-400 hover:text-white disabled:opacity-20 cursor-pointer"
                               >
                                 <ChevronUp className="w-3.5 h-3.5" />
                               </button>
@@ -403,7 +417,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                                 aria-label="Aşağı taşı"
                                 disabled={idx === selectedStops.length - 1}
                                 onClick={() => handleMoveStop(idx, 'down')}
-                                className="p-1 text-gray-400 hover:text-primary-300 disabled:opacity-20 cursor-pointer"
+                                className="p-1 text-gray-400 hover:text-white disabled:opacity-20 cursor-pointer"
                               >
                                 <ChevronDown className="w-3.5 h-3.5" />
                               </button>
@@ -445,7 +459,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                   <span className="text-gray-400">
                     Tahmini Süre ({selectedStops.length > 0 ? routePoints.length - 1 : 0} etap)
                   </span>
-                  <p className="font-bold text-primary-300 text-sm mt-0.5">
+                  <p className="font-bold text-secondary-300 text-sm mt-0.5">
                     {routeResult ? formatDuration(routeResult.durationMin) : '...'}
                   </p>
                 </div>

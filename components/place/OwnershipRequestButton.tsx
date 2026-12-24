@@ -1,4 +1,5 @@
 'use client'
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -81,20 +82,20 @@ export default function OwnershipRequestButton({ placeId, ownerId }: OwnershipRe
 
   if (alreadyRequested) {
     return (
-      <div className="mt-6 px-4 py-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-center">
+      <div className="px-4 py-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-center">
         <p className="text-sm text-yellow-300">Sahiplik talebiniz admin onayı bekliyor.</p>
       </div>
     )
   }
 
   return (
-    <div className="mt-4">
+    <div>
       {!showForm ? (
         <button
           onClick={() => setShowForm(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-900/80 border border-amber-500/30 text-amber-300 text-xs font-semibold hover:bg-amber-500/20 hover:text-white transition duration-200 backdrop-blur-md"
+          className="flex min-h-[44px] w-full items-center gap-2 rounded-control px-3 text-left text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <span>💼</span> Bu mekanın sahibi misiniz? Sahiplik Talep Et
+          <span><Icon name="briefcase" /></span> Mekanın sahibiyim
         </button>
       ) : (
         <form onSubmit={handleSubmit} className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-3">

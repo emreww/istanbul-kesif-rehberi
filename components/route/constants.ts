@@ -1,3 +1,4 @@
+import type { IconName } from '@/components/ui/Icon'
 import type { TravelMode } from './types'
 
 export const ROUTING_BASE: Record<TravelMode, string> = {
@@ -6,10 +7,10 @@ export const ROUTING_BASE: Record<TravelMode, string> = {
   transit: process.env.NEXT_PUBLIC_ROUTING_CAR_URL ?? 'https://routing.openstreetmap.de/routed-car',
 }
 
-export const MODE_META: Record<TravelMode, { label: string; emoji: string }> = {
-  driving: { label: 'Araç', emoji: '🚗' },
-  walking: { label: 'Yürüyüş', emoji: '🚶' },
-  transit: { label: 'Toplu T.', emoji: '🚆' },
+export const MODE_META: Record<TravelMode, { label: string; icon: IconName }> = {
+  driving: { label: 'Araç', icon: 'car' },
+  walking: { label: 'Yürüyüş', icon: 'walk' },
+  transit: { label: 'Toplu T.', icon: 'train' },
 }
 
 export const ROUTE_THEME = {
@@ -19,8 +20,6 @@ export const ROUTE_THEME = {
 }
 
 export const ROUTE_CSS = `
-@keyframes route-flow-anim { to { stroke-dashoffset: -32; } }
-.route-flow { animation: route-flow-anim 1.4s linear infinite; }
 @keyframes user-ping-anim { 75%, 100% { transform: scale(2.4); opacity: 0; } }
 .user-ping-ring { animation: user-ping-anim 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
 .route-leg-label { background: transparent !important; border: none !important; pointer-events: none; }
@@ -44,6 +43,6 @@ export const ROUTE_CSS = `
 }
 .route-tooltip::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .route-flow, .user-ping-ring { animation: none; }
+  .user-ping-ring { animation: none; }
 }
 `

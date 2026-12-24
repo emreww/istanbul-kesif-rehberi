@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
@@ -11,7 +12,7 @@ export interface ConfirmOptions {
   confirmLabel?: string
   cancelLabel?: string
   variant?: Variant
-  icon?: string
+  icon?: IconName
 }
 
 export interface PromptOptions extends ConfirmOptions {
@@ -30,25 +31,25 @@ interface DialogState {
 }
 
 const VARIANT_STYLES: Record<Variant, {
-  icon: string; iconBg: string; confirmBtn: string; accentBar: string
+  icon: IconName; iconBg: string; confirmBtn: string; accentBar: string
 }> = {
   default: {
-    icon: '❓', iconBg: 'bg-white/5 text-gray-300 border-white/10',
+    icon: 'help', iconBg: 'bg-white/5 text-gray-300 border-white/10',
     confirmBtn: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
     accentBar: 'from-amber-400/60 to-transparent',
   },
   danger: {
-    icon: '⚠️', iconBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    icon: 'alert', iconBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
     confirmBtn: 'bg-rose-500 text-white hover:bg-rose-400',
     accentBar: 'from-rose-500/60 to-transparent',
   },
   warning: {
-    icon: '⚡', iconBg: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    icon: 'zap', iconBg: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     confirmBtn: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
     accentBar: 'from-amber-400/60 to-transparent',
   },
   success: {
-    icon: '✅', iconBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    icon: 'success', iconBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
     confirmBtn: 'bg-emerald-500 text-white hover:bg-emerald-400',
     accentBar: 'from-emerald-500/60 to-transparent',
   },
@@ -155,7 +156,7 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
               <div className="p-6 space-y-4">
                 <div className="flex items-start gap-3">
                   <div className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center text-xl border ${styles.iconBg}`}>
-                    {state.options.icon ?? styles.icon}
+                    <Icon name={state.options.icon ?? styles.icon} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-lg font-bold text-white leading-tight">{state.options.title}</h3>

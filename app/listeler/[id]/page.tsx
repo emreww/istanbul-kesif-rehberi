@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/Icon'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ratingText } from '@/lib/rating'
@@ -74,7 +75,7 @@ export default async function ListeDetayPage({
 
             <div className="flex items-center flex-wrap gap-4 mt-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bg-primary-400 flex items-center justify-center text-white font-bold overflow-hidden shrink-0">
+                <div className="w-10 h-10 rounded-full bg-primary-400 flex items-center justify-center text-ink-950 font-bold overflow-hidden shrink-0">
                   {owner?.avatar_url ? (
                     <img
                       src={owner.avatar_url}
@@ -88,7 +89,7 @@ export default async function ListeDetayPage({
                 {owner?.id ? (
                   <Link
                     href={`/profil/${owner.id}`}
-                    className="text-gray-200 hover:text-primary-400 transition font-medium"
+                    className="text-gray-200 hover:text-white transition font-medium"
                   >
                     {owner?.username || 'Anonim'}
                   </Link>
@@ -100,11 +101,11 @@ export default async function ListeDetayPage({
               </div>
 
               <div className="flex items-center gap-3 text-sm text-gray-400">
-                <span>📍 {validPlaceCount} mekan</span>
+                <span><Icon name="pin" /> {validPlaceCount} mekan</span>
                 <span>•</span>
-                <span>❤️ {list.like_count || 0} beğeni</span>
+                <span><Icon name="heart" /> {list.like_count || 0} beğeni</span>
                 <span>•</span>
-                <span>📅 {new Date(list.created_at).toLocaleDateString('tr-TR')}</span>
+                <span><Icon name="calendar" /> {new Date(list.created_at).toLocaleDateString('tr-TR')}</span>
               </div>
             </div>
           </div>
@@ -129,7 +130,7 @@ export default async function ListeDetayPage({
                     </div>
 
                     <div className="flex items-center gap-2 mt-4 pt-3 border-t border-white/5">
-                      <span className="text-yellow-400">★</span>
+                      <span className="text-yellow-400"><Icon name="star" /></span>
                       <span className="text-gray-200 font-semibold">
                         {ratingText(place.average_rating)}
                       </span>
@@ -144,7 +145,7 @@ export default async function ListeDetayPage({
           </div>
         ) : (
           <div className="text-center py-16 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl">
-            <div className="text-5xl mb-3">📋</div>
+            <div className="text-5xl mb-3"><Icon name="list" /></div>
             <p className="text-gray-400">Bu liste boş.</p>
           </div>
         )}

@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { motion } from 'framer-motion'
 import { motionProps } from '../constants'
 import { SectionHeader, EmptyState, Badge, PlaceAccordion } from '../ui'
@@ -29,14 +30,14 @@ export function AllPlacesTab({ panel }: { panel: AdminPanel }) {
               actions={
                 <button type="button" onClick={() => deletePlace(place.id)}
                   className="px-6 py-2.5 bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded-full text-sm font-semibold hover:bg-rose-500/30 transition cursor-pointer">
-                  🗑️ Mekanı Sil
+                  <Icon name="trash" /> Mekanı Sil
                 </button>
               }
             />
           ))}
         </div>
       ) : (
-        <EmptyState icon="📭" title="Kayıtlı Mekan Yok" description="Sistemde henüz hiç mekan bulunmuyor." />
+        <EmptyState icon="inbox" title="Kayıtlı Mekan Yok" description="Sistemde henüz hiç mekan bulunmuyor." />
       )}
     </motion.div>
   )

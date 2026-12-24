@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic'
 
 const STATIC_PATHS = [
   '/', '/kesfet', '/yakinimda', '/route', '/cark', '/karsilastir', '/listeler', '/kullanicilar', '/rozetler',
-  '/kvkk', '/kullanim-kosullari', '/gizlilik', '/cerez',
+  '/hakkimizda', '/iletisim', '/sss', '/kvkk', '/kullanim-kosullari', '/gizlilik', '/cerez',
 ]
 
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {

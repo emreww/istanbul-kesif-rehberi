@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { motion } from 'framer-motion'
 import { motionProps } from '../constants'
 import { SectionHeader, EmptyState, BulkBar } from '../ui'
@@ -16,7 +17,7 @@ export function MediaTab({ panel }: { panel: AdminPanel }) {
       <BulkBar count={selectedPhotoIds.length}>
         <button type="button" onClick={bulkDeletePhotos} disabled={bulkLoading}
           className="px-3.5 py-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold hover:bg-rose-500 hover:text-white transition disabled:opacity-50 cursor-pointer">
-          🗑️ Seçilenleri Sil ({selectedPhotoIds.length})
+          <Icon name="trash" /> Seçilenleri Sil ({selectedPhotoIds.length})
         </button>
       </BulkBar>
 
@@ -34,21 +35,21 @@ export function MediaTab({ panel }: { panel: AdminPanel }) {
               </div>
               <button type="button" onClick={() => deletePhoto(photo.id)}
                 className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-rose-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition hover:bg-rose-500 hover:scale-110 cursor-pointer">
-                🗑️
+                <Icon name="trash" />
               </button>
               <div className="absolute bottom-0 left-0 right-0 p-3 z-10">
                 <div className="text-xs font-semibold text-white truncate">
                   {photo.places?.[0]?.name || 'Bilinmeyen Mekan'}
                 </div>
                 <div className="text-[10px] text-gray-300 truncate">
-                  👤 @{photo.profiles?.[0]?.username || 'Anonim'}
+                  <Icon name="user" /> @{photo.profiles?.[0]?.username || 'Anonim'}
                 </div>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <EmptyState icon="📸" title="Hiç Fotoğraf Yok" description="Sistemde henüz yüklenmiş bir mekan fotoğrafı bulunmuyor." />
+        <EmptyState icon="camera" title="Hiç Fotoğraf Yok" description="Sistemde henüz yüklenmiş bir mekan fotoğrafı bulunmuyor." />
       )}
     </motion.div>
   )

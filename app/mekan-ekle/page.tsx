@@ -40,7 +40,7 @@ export default async function MekanEklePage() {
         <div className="mb-6">
           <Link
             href="/kesfet"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-primary-300 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-white transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Keşfet'e Dön</span>
@@ -49,13 +49,12 @@ export default async function MekanEklePage() {
 
         {/* Üst Başlık */}
         <div className="mb-8">
-          <p className="kicker mb-2.5">Topluluk Katkısı</p>
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300 shadow-[0_0_24px_rgba(255,107,74,0.18)] shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shadow-[0_0_24px_rgba(255,107,74,0.18)] shrink-0">
               <MapPinPlus className="w-5 h-5" strokeWidth={2} />
             </div>
             <h1 className="display text-3xl sm:text-5xl text-white">
-              Yeni <span className="gradient-text-orange">Mekan Öner</span>
+              Yeni Mekan Öner
             </h1>
           </div>
           <p className="text-gray-300 text-xs sm:text-sm mt-2.5 max-w-xl leading-relaxed">

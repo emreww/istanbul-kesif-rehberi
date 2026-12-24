@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { motion, AnimatePresence } from 'framer-motion'
 import { motionProps } from '../constants'
 import { SectionHeader, EmptyState, BulkBar, PlaceAccordion } from '../ui'
@@ -32,11 +33,11 @@ export function PendingPlacesTab({ panel }: { panel: AdminPanel }) {
           <BulkBar count={selectedPendingIds.length}>
             <button type="button" onClick={bulkApprovePending} disabled={bulkLoading}
               className="px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold hover:bg-emerald-500 hover:text-white transition disabled:opacity-50 cursor-pointer">
-              ✓ Onayla ({selectedPendingIds.length})
+              <Icon name="check" /> Onayla ({selectedPendingIds.length})
             </button>
             <button type="button" onClick={bulkRejectPending} disabled={bulkLoading}
               className="px-3.5 py-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold hover:bg-rose-500 hover:text-white transition disabled:opacity-50 cursor-pointer">
-              ✗ Reddet
+              <Icon name="x" /> Reddet
             </button>
           </BulkBar>
         )}
@@ -59,11 +60,11 @@ export function PendingPlacesTab({ panel }: { panel: AdminPanel }) {
                 <>
                   <button type="button" onClick={() => approvePlace(place.id)}
                     className="px-6 py-2.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full text-sm font-semibold hover:bg-emerald-500/30 transition cursor-pointer">
-                    ✓ Onayla & Yayına Al
+                    <Icon name="check" /> Onayla & Yayına Al
                   </button>
                   <button type="button" onClick={() => rejectPlace(place.id)}
                     className="px-6 py-2.5 bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded-full text-sm font-semibold hover:bg-rose-500/30 transition cursor-pointer">
-                    ✗ Reddet
+                    <Icon name="x" /> Reddet
                   </button>
                 </>
               }
@@ -71,7 +72,7 @@ export function PendingPlacesTab({ panel }: { panel: AdminPanel }) {
           ))}
         </div>
       ) : (
-        <EmptyState icon="🎉" title="Bekleyen Mekan Yok" description="Tüm mekan onayları incelendi ve güncel." />
+        <EmptyState icon="sparkles" title="Bekleyen Mekan Yok" description="Tüm mekan onayları incelendi ve güncel." />
       )}
     </motion.div>
   )

@@ -144,7 +144,6 @@ export default function Navbar() {
     { href: '/route', label: 'Rota' },
     { href: '/yakinimda', label: 'Yakınımda' },
     { href: '/listeler', label: 'Listeler' },
-    { href: '/kullanicilar', label: 'Kullanıcılar' },
   ]
 
   if (hideNavbar) {
@@ -166,14 +165,14 @@ export default function Navbar() {
             href="/"
             className="inline-flex items-center gap-2.5 shrink-0 group touch-manipulation min-h-[44px]"
           >
-            <span className="w-9 h-9 rounded-xl bg-primary-400/15 border border-primary-400/35 flex items-center justify-center text-gold-300 transition-all duration-200">
+            <span className="w-9 h-9 rounded-xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 transition-all duration-200">
               <Compass
                 className="w-4 h-4 group-hover:rotate-180 transition-transform duration-500"
                 strokeWidth={2}
               />
             </span>
-            <span className="font-serif text-lg sm:text-xl text-white group-hover:text-gold-300 transition-colors">
-              İstanbul Keşif
+            <span className="font-serif text-lg sm:text-xl text-white group-hover:text-white transition-colors">
+              İstanbul Keşif<span className="hidden sm:inline lg:hidden xl:inline"> Rehberi</span>
             </span>
           </Link>
 
@@ -188,8 +187,8 @@ export default function Navbar() {
                   aria-current={active ? 'page' : undefined}
                   className={`relative px-3.5 py-1.5 rounded-full text-sm transition-all duration-200 ${
                     active
-                      ? 'bg-primary-400/20 text-gold-300 font-semibold border border-primary-400/40'
-                      : 'text-slate-200 hover:text-gold-300 hover:bg-white/10'
+                      ? 'bg-secondary-500/20 text-secondary-300 font-semibold border border-secondary-400/40'
+                      : 'text-slate-200 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   {link.label}
@@ -205,7 +204,7 @@ export default function Navbar() {
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 min-h-[40px] ${
                 isActive('/mekan-ekle')
                   ? 'bg-gradient-to-r from-primary-400 to-primary-500 text-slate-950 border-primary-400'
-                  : 'bg-[#0e3560]/85 text-gold-300 border-gold-400/30 hover:border-primary-400/60 hover:bg-primary-400/15'
+                  : 'bg-[#0e3560]/85 text-secondary-300 border-white/15 hover:border-white/35 hover:bg-primary-400/15'
               }`}
             >
               <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
@@ -227,9 +226,9 @@ export default function Navbar() {
                     clearCloseTimeout()
                     setDropdownOpen((prev) => !prev)
                   }}
-                  className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 min-h-[40px] rounded-full bg-[#0e3560]/85 border border-white/15 hover:border-primary-400/50 transition-all duration-200 group touch-manipulation"
+                  className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 min-h-[40px] rounded-full bg-[#0e3560]/85 border border-white/15 hover:border-white/35 transition-all duration-200 group touch-manipulation"
                 >
-                  <div className="w-7 h-7 rounded-full bg-primary-400/20 border border-primary-400/40 flex items-center justify-center text-gold-300 text-xs font-semibold overflow-hidden">
+                  <div className="w-7 h-7 rounded-full bg-secondary-500/20 border border-secondary-400/40 flex items-center justify-center text-secondary-300 text-xs font-semibold overflow-hidden">
                     {user.user_metadata?.avatar_url ? (
                       <img
                         src={user.user_metadata.avatar_url}
@@ -240,12 +239,12 @@ export default function Navbar() {
                       (user.user_metadata?.username?.[0] || user.email?.[0] || 'K').toUpperCase()
                     )}
                   </div>
-                  <span className="text-sm font-medium text-slate-100 group-hover:text-gold-300 transition-colors max-w-[130px] truncate">
+                  <span className="text-sm font-medium text-slate-100 group-hover:text-white transition-colors max-w-[130px] truncate">
                     {user.user_metadata?.username || user.email}
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 text-slate-300 transition-transform duration-200 ${
-                      dropdownOpen ? 'rotate-180 text-gold-300' : ''
+                      dropdownOpen ? 'rotate-180 text-secondary-300' : ''
                     }`}
                     strokeWidth={1.8}
                   />
@@ -263,9 +262,9 @@ export default function Navbar() {
                       <Link
                         href={`/profil/${user.id}`}
                         onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-gold-300 transition-colors"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <User className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                        <User className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                         <span>Profilim</span>
                       </Link>
 
@@ -273,9 +272,9 @@ export default function Navbar() {
                         <Link
                           href="/admin"
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gold-300 hover:bg-primary-400/15 font-medium transition-colors"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-secondary-300 hover:bg-primary-400/15 font-medium transition-colors"
                         >
-                          <Shield className="w-4 h-4 text-primary-400" strokeWidth={1.8} />
+                          <Shield className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                           <span>Admin Panel</span>
                         </Link>
                       )}
@@ -283,25 +282,25 @@ export default function Navbar() {
                       <Link
                         href="/cark"
                         onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-gold-300 transition-colors"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <Disc className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                        <Disc className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                         <span>Çark</span>
                       </Link>
 
                       <Link
                         href="/listelerim"
                         onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-gold-300 transition-colors"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <BookmarkCheck className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                        <BookmarkCheck className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                         <span>Listelerim</span>
                       </Link>
 
                       <Link
                         href="/rozetler"
                         onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-gold-300 transition-colors"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-white transition-colors"
                       >
                         <Award className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
                         <span>Rozetler</span>
@@ -310,18 +309,18 @@ export default function Navbar() {
                       <Link
                         href="/mesajlar"
                         onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-gold-300 transition-colors"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <MessageSquare className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                        <MessageSquare className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                         <span>Mesajlar</span>
                       </Link>
 
                       <Link
                         href="/bildirimler"
                         onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-gold-300 transition-colors"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <Bell className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                        <Bell className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                         <span>Bildirimler</span>
                       </Link>
 
@@ -353,7 +352,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsOpen((prev) => !prev)}
-            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[#0e3560]/85 border border-white/15 text-slate-100 hover:border-primary-400/50 hover:text-gold-300 transition-colors touch-manipulation"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[#0e3560]/85 border border-white/15 text-slate-100 hover:border-white/35 hover:text-white transition-colors touch-manipulation"
             aria-label={isOpen ? 'Menüyü kapat' : 'Menüyü aç'}
             aria-expanded={isOpen}
           >
@@ -385,8 +384,8 @@ export default function Navbar() {
                     onClick={() => setIsOpen(false)}
                     className={`flex items-center min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm transition-colors touch-manipulation ${
                       active
-                        ? 'bg-primary-400/20 text-gold-300 font-semibold border border-primary-400/40'
-                        : 'text-slate-200 hover:bg-white/10 hover:text-gold-300'
+                        ? 'bg-secondary-500/20 text-secondary-300 font-semibold border border-secondary-400/40'
+                        : 'text-slate-200 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     {link.label}
@@ -397,7 +396,7 @@ export default function Navbar() {
               <Link
                 href="/mekan-ekle"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2 min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold text-gold-300 bg-primary-400/15 border border-primary-400/35 hover:bg-primary-400/25 transition-colors touch-manipulation"
+                className="flex items-center gap-2 min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold text-secondary-300 bg-secondary-500/15 border border-secondary-400/35 hover:bg-primary-400/25 transition-colors touch-manipulation"
               >
                 <Plus className="w-4 h-4" strokeWidth={2.2} />
                 <span>Mekan Ekle</span>
@@ -410,7 +409,7 @@ export default function Navbar() {
                     onClick={() => setIsOpen(false)}
                     className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2.5 text-sm text-slate-100 hover:bg-white/10 rounded-xl touch-manipulation"
                   >
-                    <User className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                    <User className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                     <span className="truncate">{user.user_metadata?.username || user.email}</span>
                   </Link>
 
@@ -418,9 +417,9 @@ export default function Navbar() {
                     <Link
                       href="/admin"
                       onClick={() => setIsOpen(false)}
-                      className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2.5 text-sm text-gold-300 font-medium hover:bg-white/10 rounded-xl touch-manipulation"
+                      className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2.5 text-sm text-secondary-300 font-medium hover:bg-white/10 rounded-xl touch-manipulation"
                     >
-                      <Shield className="w-4 h-4 text-primary-400" strokeWidth={1.8} />
+                      <Shield className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                       <span>Admin Panel</span>
                     </Link>
                   )}
@@ -430,7 +429,7 @@ export default function Navbar() {
                     onClick={() => setIsOpen(false)}
                     className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2.5 text-sm text-slate-200 hover:bg-white/10 rounded-xl touch-manipulation"
                   >
-                    <Disc className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                    <Disc className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                     <span>Çark</span>
                   </Link>
 
@@ -439,7 +438,7 @@ export default function Navbar() {
                     onClick={() => setIsOpen(false)}
                     className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2.5 text-sm text-slate-200 hover:bg-white/10 rounded-xl touch-manipulation"
                   >
-                    <BookmarkCheck className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                    <BookmarkCheck className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                     <span>Listelerim</span>
                   </Link>
 
@@ -457,7 +456,7 @@ export default function Navbar() {
                     onClick={() => setIsOpen(false)}
                     className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2.5 text-sm text-slate-200 hover:bg-white/10 rounded-xl touch-manipulation"
                   >
-                    <MessageSquare className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                    <MessageSquare className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                     <span>Mesajlar</span>
                   </Link>
 
@@ -466,7 +465,7 @@ export default function Navbar() {
                     onClick={() => setIsOpen(false)}
                     className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2.5 text-sm text-slate-200 hover:bg-white/10 rounded-xl touch-manipulation"
                   >
-                    <Bell className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
+                    <Bell className="w-4 h-4 text-secondary-300" strokeWidth={1.8} />
                     <span>Bildirimler</span>
                   </Link>
 

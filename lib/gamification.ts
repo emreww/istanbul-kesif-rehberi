@@ -1,26 +1,27 @@
+import type { IconName } from '@/components/ui/Icon'
 // Oyunlaştırma: Seviye ve XP sistemi
 // Kullanıcıların aksiyonlarından XP kazanması ve seviye atlaması
 
 export interface LevelInfo {
   level: number
   title: string
-  icon: string
+  icon: IconName
   minXP: number
   maxXP: number
   color: string
 }
 
 export const LEVELS: LevelInfo[] = [
-  { level: 1,  title: 'Yeni Kaşif',         icon: '🌱', minXP: 0,    maxXP: 49,    color: 'text-gray-400' },
-  { level: 2,  title: 'Meraklı Gezgin',      icon: '🚶', minXP: 50,   maxXP: 149,   color: 'text-green-400' },
-  { level: 3,  title: 'Sokak Kaşifi',        icon: '🧭', minXP: 150,  maxXP: 349,   color: 'text-blue-400' },
-  { level: 4,  title: 'İlçe Uzmanı',         icon: '🗺️', minXP: 350,  maxXP: 599,   color: 'text-cyan-400' },
-  { level: 5,  title: 'Şehir Rehberi',        icon: '⭐', minXP: 600,  maxXP: 999,   color: 'text-yellow-400' },
-  { level: 6,  title: 'Kültür Elçisi',        icon: '🏛️', minXP: 1000, maxXP: 1499,  color: 'text-amber-400' },
-  { level: 7,  title: 'Efsane Kaşif',         icon: '🔥', minXP: 1500, maxXP: 2499,  color: 'text-orange-400' },
-  { level: 8,  title: 'İstanbul Gurusu',      icon: '👑', minXP: 2500, maxXP: 3999,  color: 'text-purple-400' },
-  { level: 9,  title: 'Boğaz Efsanesi',       icon: '💎', minXP: 4000, maxXP: 5999,  color: 'text-indigo-400' },
-  { level: 10, title: 'İstanbul Efsanesi',    icon: '🏆', minXP: 6000, maxXP: Infinity, color: 'text-rose-400' },
+  { level: 1,  title: 'Yeni Kaşif',         icon: 'sprout', minXP: 0,    maxXP: 49,    color: 'text-gray-400' },
+  { level: 2,  title: 'Meraklı Gezgin',      icon: 'walk', minXP: 50,   maxXP: 149,   color: 'text-green-400' },
+  { level: 3,  title: 'Sokak Kaşifi',        icon: 'compass', minXP: 150,  maxXP: 349,   color: 'text-blue-400' },
+  { level: 4,  title: 'İlçe Uzmanı',         icon: 'map', minXP: 350,  maxXP: 599,   color: 'text-cyan-400' },
+  { level: 5,  title: 'Şehir Rehberi',        icon: 'star', minXP: 600,  maxXP: 999,   color: 'text-yellow-400' },
+  { level: 6,  title: 'Kültür Elçisi',        icon: 'landmark', minXP: 1000, maxXP: 1499,  color: 'text-amber-400' },
+  { level: 7,  title: 'Efsane Kaşif',         icon: 'flame', minXP: 1500, maxXP: 2499,  color: 'text-orange-400' },
+  { level: 8,  title: 'İstanbul Gurusu',      icon: 'crown', minXP: 2500, maxXP: 3999,  color: 'text-purple-400' },
+  { level: 9,  title: 'Boğaz Efsanesi',       icon: 'gem', minXP: 4000, maxXP: 5999,  color: 'text-indigo-400' },
+  { level: 10, title: 'İstanbul Efsanesi',    icon: 'trophy', minXP: 6000, maxXP: Infinity, color: 'text-rose-400' },
 ]
 
 // XP kazanma kuralları

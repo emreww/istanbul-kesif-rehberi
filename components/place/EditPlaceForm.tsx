@@ -86,7 +86,7 @@ export default function EditPlaceForm({ place }: { place: Place }) {
       return
     }
 
-    addNotification('Mekan bilgileri güncellendi ✅', 'success')
+    addNotification('Mekan bilgileri güncellendi', 'success')
     router.push(`/mekan/${place.id}`)
     router.refresh()
   }
@@ -148,7 +148,7 @@ export default function EditPlaceForm({ place }: { place: Place }) {
                 type="checkbox"
                 checked={features.includes(ozellik.value)}
                 onChange={() => handleFeatureToggle(ozellik.value)}
-                className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                className="rounded border-gray-300 text-secondary-300 focus:ring-primary-500"
               />
               {ozellik.label}
             </label>

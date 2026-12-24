@@ -1,4 +1,5 @@
 'use client'
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { createClient } from '@/lib/supabase/client'
@@ -74,7 +75,7 @@ export default function AddToListButton({ placeId }: { placeId: string }) {
       setLoading(false)
       return
     }
-    addNotification('Mekan listeye eklendi! 📋', 'success')
+    addNotification('Mekan listeye eklendi!', 'success')
     setLoading(false)
     setIsOpen(false)
     fetchLists()
@@ -105,7 +106,7 @@ export default function AddToListButton({ placeId }: { placeId: string }) {
       setLoading(false)
       return
     }
-    addNotification('Liste oluşturuldu ve mekan eklendi! 📋', 'success')
+    addNotification('Liste oluşturuldu ve mekan eklendi!', 'success')
     setNewListName('')
     setLoading(false)
     setIsOpen(false)
@@ -117,13 +118,11 @@ export default function AddToListButton({ placeId }: { placeId: string }) {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition duration-200 shadow-md ${
-          isPlaceInAnyList
-            ? 'bg-sky-500 hover:bg-sky-600 text-white border border-sky-300 shadow-sky-500/30 scale-105'
-            : 'bg-slate-900/90 hover:bg-sky-500/20 text-sky-200 hover:text-white border border-sky-500/40 backdrop-blur-md'
-        } ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
+        type="button"
+      aria-pressed={isPlaceInAnyList}
+      className="action-chip"
       >
-        <span>📋</span>
+        <span><Icon name="list" /></span>
         <span>{isPlaceInAnyList ? 'Listede Ekli' : 'Listeye Ekle'}</span>
       </button>
 

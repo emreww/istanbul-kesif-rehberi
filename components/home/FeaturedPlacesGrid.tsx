@@ -19,7 +19,7 @@ export default function FeaturedPlacesGrid({ places }: { places: FeaturedPlace[]
           <AnimatedSection key={place.id} delay={(index % 3) * 0.08}>
             <Link
               href={`/mekan/${place.id}`}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl bg-ink-900 border border-white/15 hover:border-primary-400/70 transition-colors duration-300 shadow-card"
+              className="group flex h-full flex-col overflow-hidden rounded-2xl bg-ink-900 border border-white/15 hover:border-white/35 transition-colors duration-300 shadow-card"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-ink-800">
                 <img
@@ -31,7 +31,7 @@ export default function FeaturedPlacesGrid({ places }: { places: FeaturedPlace[]
                   className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 {Number(place.average_rating) > 0 && (
-                  <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full bg-ink-950/90 border border-gold-400/30 px-2.5 py-1 text-xs font-semibold text-gold-300">
+                  <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full bg-ink-950/90 border border-white/15 px-2.5 py-1 text-xs font-semibold text-secondary-300">
                     <Star className="w-3.5 h-3.5 fill-gold-300" />
                     {ratingText(place.average_rating)}
                   </span>
@@ -39,7 +39,7 @@ export default function FeaturedPlacesGrid({ places }: { places: FeaturedPlace[]
               </div>
 
               <div className="flex flex-1 flex-col p-5">
-                <h3 className="font-serif text-xl text-white group-hover:text-gold-300 transition-colors">
+                <h3 className="font-serif text-xl text-white group-hover:text-white transition-colors">
                   {place.name}
                 </h3>
                 <p className="text-slate-300 text-sm leading-relaxed mt-2">{place.blurb}</p>
@@ -48,7 +48,7 @@ export default function FeaturedPlacesGrid({ places }: { places: FeaturedPlace[]
                     <MapPin className="w-3.5 h-3.5 text-secondary-300" strokeWidth={1.8} />
                     {place.district || 'İstanbul'}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-gold-300 font-semibold">
+                  <span className="inline-flex items-center gap-1 text-secondary-300 font-semibold">
                     İncele
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" strokeWidth={2} />
                   </span>
@@ -68,7 +68,7 @@ export default function FeaturedPlacesGrid({ places }: { places: FeaturedPlace[]
               href={place.source}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-gold-300"
+              className="underline underline-offset-2 hover:text-white"
             >
               {place.name}
             </a>{' '}

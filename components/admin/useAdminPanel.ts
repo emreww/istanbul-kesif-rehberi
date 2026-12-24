@@ -236,7 +236,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
         const newReport = payload.new as Report
         setReports((prev) => [newReport, ...prev])
         setStats((prev) => ({ ...prev, totalActiveReports: prev.totalActiveReports + 1 }))
-        addNotification('Yeni bir şikayet raporu geldi ⚠️', 'warning')
+        addNotification('Yeni bir şikayet raporu geldi', 'warning')
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'reports' }, (payload) => {
         const updated = payload.new as Report
@@ -316,7 +316,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
     setAllPlaces((prev) => prev.map((p) => (p.id === id ? { ...p, status: 'approved' } : p)))
     setStats((prev) => ({ ...prev, pendingCount: Math.max(0, prev.pendingCount - 1) }))
     await log({ action: 'approve_place', targetType: 'place', targetId: id, targetName: place?.name })
-    addNotification('Mekan onaylandı ✅', 'success')
+    addNotification('Mekan onaylandı', 'success')
     await refresh()
   }
 
@@ -328,7 +328,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
     setAllPlaces((prev) => prev.map((p) => (p.id === id ? { ...p, status: 'rejected' } : p)))
     setStats((prev) => ({ ...prev, pendingCount: Math.max(0, prev.pendingCount - 1) }))
     await log({ action: 'reject_place', targetType: 'place', targetId: id, targetName: place?.name })
-    addNotification('Mekan reddedildi ❌', 'warning')
+    addNotification('Mekan reddedildi', 'warning')
     await refresh()
   }
 
@@ -347,7 +347,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
     setPendingPlaces((prev) => prev.filter((p) => p.id !== id))
     setStats((prev) => ({ ...prev, totalPlaces: Math.max(0, prev.totalPlaces - 1) }))
     await log({ action: 'delete_place', targetType: 'place', targetId: id, targetName: place?.name })
-    addNotification('Mekan kalıcı olarak silindi 🗑️', 'info')
+    addNotification('Mekan kalıcı olarak silindi', 'info')
     await refresh()
   }
 
@@ -364,7 +364,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
         action: 'bulk_approve_places', targetType: 'place',
         details: { count: selectedPendingIds.length, ids: selectedPendingIds },
       })
-      addNotification(`${selectedPendingIds.length} mekan toplu onaylandı! ✅`, 'success')
+      addNotification(`${selectedPendingIds.length} mekan toplu onaylandı!`, 'success')
       setSelectedPendingIds([])
       await refresh()
     } catch (err) { addNotification('Toplu işlem hatası: ' + (err as Error).message, 'warning') }
@@ -391,7 +391,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
         action: 'bulk_reject_places', targetType: 'place',
         details: { count: selectedPendingIds.length, ids: selectedPendingIds },
       })
-      addNotification(`${selectedPendingIds.length} mekan reddedildi ❌`, 'warning')
+      addNotification(`${selectedPendingIds.length} mekan reddedildi`, 'warning')
       setSelectedPendingIds([])
       await refresh()
     } catch (err) { addNotification('Toplu işlem hatası: ' + (err as Error).message, 'warning') }
@@ -409,7 +409,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       action: 'delete_review', targetType: 'review', targetId: id,
       targetName: review?.comment?.slice(0, 60) ?? null,
     })
-    addNotification('Yorum silindi 🗑️', 'info')
+    addNotification('Yorum silindi', 'info')
     await refresh()
   }
 
@@ -432,7 +432,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
         action: 'bulk_delete_reviews', targetType: 'review',
         details: { count: selectedReviewIds.length, ids: selectedReviewIds },
       })
-      addNotification(`${selectedReviewIds.length} yorum silindi 🗑️`, 'info')
+      addNotification(`${selectedReviewIds.length} yorum silindi`, 'info')
       setSelectedReviewIds([])
       await refresh()
     } catch (err) { addNotification('Toplu silme hatası: ' + (err as Error).message, 'warning') }
@@ -457,7 +457,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       action: 'delete_photo', targetType: 'photo', targetId: id,
       targetName: photo?.places?.[0]?.name ?? null,
     })
-    addNotification('Görsel silindi 🗑️', 'info')
+    addNotification('Görsel silindi', 'info')
     await refresh()
   }
 
@@ -480,7 +480,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
         action: 'bulk_delete_photos', targetType: 'photo',
         details: { count: selectedPhotoIds.length, ids: selectedPhotoIds },
       })
-      addNotification(`${selectedPhotoIds.length} görsel silindi 🗑️`, 'info')
+      addNotification(`${selectedPhotoIds.length} görsel silindi`, 'info')
       setSelectedPhotoIds([])
       await refresh()
     } catch (err) { addNotification('Toplu silme hatası: ' + (err as Error).message, 'warning') }
@@ -509,7 +509,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       targetName: target.reason?.slice(0, 60) ?? null,
       details: { report_type: target.report_type },
     })
-    addNotification('Rapor kapatıldı ve arşive eklendi 📁', 'info')
+    addNotification('Rapor kapatıldı ve arşive eklendi', 'info')
     router.refresh()
   }
 
@@ -544,7 +544,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
         action: 'bulk_close_reports', targetType: 'report',
         details: { count: selectedReportIds.length, ids: selectedReportIds },
       })
-      addNotification(`${selectedReportIds.length} rapor toplu kapatıldı 📁`, 'info')
+      addNotification(`${selectedReportIds.length} rapor toplu kapatıldı`, 'info')
       setSelectedReportIds([])
       router.refresh()
     } catch (err) { addNotification('Toplu kapatma hatası: ' + (err as Error).message, 'warning') }
@@ -568,7 +568,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       totalClosedReports: Math.max(0, prev.totalClosedReports - 1),
     }))
     await log({ action: 'reopen_report', targetType: 'report', targetId: reportId })
-    addNotification('Rapor tekrar aktif duruma getirildi 🔄', 'success')
+    addNotification('Rapor tekrar aktif duruma getirildi', 'success')
     router.refresh()
   }
 
@@ -593,7 +593,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       totalActiveReports: updatedActive.length,
     }))
     await log({ action: 'delete_report', targetType: 'report', targetId: reportId })
-    addNotification('Rapor kalıcı olarak silindi 🗑️', 'info')
+    addNotification('Rapor kalıcı olarak silindi', 'info')
     router.refresh()
   }
 
@@ -615,7 +615,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
     a.download = `istanbul_raporlar_${new Date().toISOString().slice(0, 10)}.csv`
     document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url)
     await log({ action: 'export_csv', targetType: 'system', details: { totalReports: allReps.length } })
-    addNotification('Raporlar CSV olarak indirildi 📥', 'success')
+    addNotification('Raporlar CSV olarak indirildi', 'success')
   }
 
   /* ── Ownership ── */
@@ -658,7 +658,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       details: { place_id: request.place_id, user_id: request.user_id },
     })
 
-    addNotification('Sahiplik talebi onaylandı ✅', 'success')
+    addNotification('Sahiplik talebi onaylandı', 'success')
     await refresh()
   }
 
@@ -684,7 +684,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       targetName: request?.place_name ?? null,
     })
 
-    addNotification('Sahiplik talebi reddedildi ❌', 'warning')
+    addNotification('Sahiplik talebi reddedildi', 'warning')
     await refresh()
   }
 
@@ -710,7 +710,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       action: 'ban_user', targetType: 'user', targetId: userId,
       targetName: target?.username, details: { reason },
     })
-    addNotification('Kullanıcı engellendi ⛔', 'warning')
+    addNotification('Kullanıcı engellendi', 'warning')
     router.refresh()
     return true
   }
@@ -721,7 +721,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
     if (error) return addNotification('Engel kaldırma hatası: ' + error.message, 'warning')
     setAllProfiles((prev) => prev.map((p) => (p.id === userId ? { ...p, is_banned: false, ban_reason: null } : p)))
     await log({ action: 'unban_user', targetType: 'user', targetId: userId, targetName: target?.username })
-    addNotification('Kullanıcının engeli kaldırıldı ✅', 'success')
+    addNotification('Kullanıcının engeli kaldırıldı', 'success')
     router.refresh()
   }
 
@@ -743,7 +743,7 @@ export function useAdminPanel(currentAdmin: CurrentAdmin) {
       await log({
         action: 'delete_user', targetType: 'user', targetId: userId, targetName: target?.username,
       })
-      addNotification('Kullanıcı profili silindi 🗑️', 'info')
+      addNotification('Kullanıcı profili silindi', 'info')
       router.refresh()
     } catch (err) { addNotification('Silme hatası: ' + (err as Error).message, 'warning') }
     finally { setDeletingUserId(null) }

@@ -280,7 +280,7 @@ export default function SohbetPage() {
   if (loadingPage) {
     return (
       <div className="relative h-[calc(100dvh-64px)] bg-[var(--color-ink-950)] flex flex-col items-center justify-center gap-4">
-        <div className="w-11 h-11 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
+        <div className="w-11 h-11 rounded-full border-4 border-secondary-400/20 border-t-primary-500 animate-spin" />
         <p className="text-sm text-gray-400">Sohbet yükleniyor...</p>
       </div>
     )
@@ -306,7 +306,7 @@ export default function SohbetPage() {
             <Link
               href="/mesajlar"
               aria-label="Mesajlara dön"
-              className="w-9 h-9 rounded-xl bg-[var(--color-ink-900)] border border-white/10 hover:border-primary-400/40 flex items-center justify-center text-gray-300 hover:text-white transition shrink-0"
+              className="w-9 h-9 rounded-xl bg-[var(--color-ink-900)] border border-white/10 hover:border-white/35 flex items-center justify-center text-gray-300 hover:text-white transition shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
             </Link>
@@ -315,7 +315,7 @@ export default function SohbetPage() {
               href={`/profil/${receiverId}`}
               className="flex items-center gap-3 min-w-0 group"
             >
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-500/30 to-secondary-500/30 border border-white/15 group-hover:border-primary-400/50 flex items-center justify-center font-serif text-lg text-white font-bold overflow-hidden shrink-0 transition-colors">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-500/30 to-secondary-500/30 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-serif text-lg text-white font-bold overflow-hidden shrink-0 transition-colors">
                 {receiver?.avatar_url ? (
                   <img
                     src={receiver.avatar_url}
@@ -328,7 +328,7 @@ export default function SohbetPage() {
               </div>
 
               <div className="min-w-0">
-                <h1 className="font-serif text-lg sm:text-xl text-white group-hover:text-primary-300 transition-colors truncate">
+                <h1 className="font-serif text-lg sm:text-xl text-white group-hover:text-white transition-colors truncate">
                   {receiver?.username || 'Sohbet'}
                 </h1>
 
@@ -339,10 +339,10 @@ export default function SohbetPage() {
                       <span className="typing-dot" />
                       <span className="typing-dot" />
                     </div>
-                    <span className="text-[11px] font-medium text-secondary-300">yazıyor</span>
+                    <span className="text-xs font-medium text-secondary-300">yazıyor</span>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-gray-400 truncate">
+                  <p className="text-xs text-gray-400 truncate">
                     {canMessage ? 'Karşılıklı takipleşme aktif' : 'Direkt mesaj'}
                   </p>
                 )}
@@ -355,7 +355,7 @@ export default function SohbetPage() {
             className="btn-secondary btn-sm shrink-0 hidden sm:inline-flex"
           >
             <span>Profil</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-primary-400" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-secondary-300" />
           </Link>
         </div>
 
@@ -390,7 +390,7 @@ export default function SohbetPage() {
                   >
                     <p>{msg.content}</p>
                     <div
-                      className={`text-[10px] mt-1 flex items-center justify-end gap-1 ${
+                      className={`text-xs mt-1 flex items-center justify-end gap-1 ${
                         isMine ? 'text-white/80' : 'text-gray-400'
                       }`}
                     >
@@ -405,7 +405,7 @@ export default function SohbetPage() {
                           {msg.is_read ? (
                             <>
                               <CheckCheck className="w-3.5 h-3.5 text-secondary-200" />
-                              <span className="text-[10px]">Görüldü</span>
+                              <span className="text-xs">Görüldü</span>
                             </>
                           ) : (
                             <Check className="w-3 h-3" />
@@ -434,8 +434,8 @@ export default function SohbetPage() {
 
         {/* KARŞILIKLI TAKİP UYARISI */}
         {!canMessage && (
-          <div className="mb-3 px-4 py-3 rounded-2xl bg-gold-500/10 border border-gold-400/35 text-xs text-gold-200 flex items-center justify-center gap-2 text-center shrink-0">
-            <UserCheck className="w-4 h-4 text-gold-300 shrink-0" />
+          <div className="mb-3 px-4 py-3 rounded-2xl bg-secondary-500/10 border border-white/15 text-xs text-secondary-300 flex items-center justify-center gap-2 text-center shrink-0">
+            <UserCheck className="w-4 h-4 text-secondary-300 shrink-0" />
             <span>Mesajlaşabilmek için bu kullanıcı ile karşılıklı takipleşmeniz gerekiyor.</span>
           </div>
         )}
@@ -460,7 +460,7 @@ export default function SohbetPage() {
             type="submit"
             aria-label="Mesaj gönder"
             disabled={!canMessage || sending || !newMessage.trim()}
-            className="w-11 h-11 rounded-full bg-primary-500 hover:bg-primary-400 text-white flex items-center justify-center transition shrink-0 shadow-lg shadow-primary-500/25 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            className="w-11 h-11 rounded-full bg-primary-500 hover:bg-primary-400 text-ink-950 flex items-center justify-center transition shrink-0 shadow-lg shadow-primary-500/25 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
             <Send className="w-4 h-4" strokeWidth={2.2} />
           </button>

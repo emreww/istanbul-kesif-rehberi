@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
@@ -203,7 +204,7 @@ export default function EditProfileModal({
         }}
         className="px-4 py-2 bg-white/10 text-gray-200 rounded-full hover:bg-white/20 transition border border-white/10 text-sm font-medium cursor-pointer"
       >
-        ✏️ Düzenle
+        <Icon name="pencil" /> Düzenle
       </button>
     )
   }
@@ -230,11 +231,11 @@ export default function EditProfileModal({
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-2xl text-gray-400">
-                  👤
+                  <Icon name="user" />
                 </div>
               )}
             </div>
-            <label className="cursor-pointer text-sm font-medium text-amber-400 hover:text-amber-300 transition">
+            <label className="cursor-pointer text-sm font-medium text-secondary-300 hover:text-white transition">
               Avatar Seç
               <input
                 type="file"
@@ -281,7 +282,7 @@ export default function EditProfileModal({
 
             <div>
               <label htmlFor="edit-instagram" className="block text-xs text-gray-400 mb-1">
-                📸 Instagram
+                <Icon name="camera" /> Instagram
               </label>
               <input
                 id="edit-instagram"
@@ -295,7 +296,7 @@ export default function EditProfileModal({
 
             <div>
               <label htmlFor="edit-twitter" className="block text-xs text-gray-400 mb-1">
-                🐦 Twitter
+                <Icon name="at" /> Twitter
               </label>
               <input
                 id="edit-twitter"
@@ -309,7 +310,7 @@ export default function EditProfileModal({
 
             <div>
               <label htmlFor="edit-tiktok" className="block text-xs text-gray-400 mb-1">
-                🎵 TikTok
+                <Icon name="music" /> TikTok
               </label>
               <input
                 id="edit-tiktok"
@@ -323,7 +324,7 @@ export default function EditProfileModal({
 
             <div>
               <label htmlFor="edit-website" className="block text-xs text-gray-400 mb-1">
-                🌐 Web Sitesi
+                <Icon name="globe" /> Web Sitesi
               </label>
               <input
                 id="edit-website"

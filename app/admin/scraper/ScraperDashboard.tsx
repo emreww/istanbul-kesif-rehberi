@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useRef } from 'react'
 import {
   Play,
@@ -99,7 +100,7 @@ export default function ScraperDashboard() {
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">
               <Terminal className="w-4 h-4" />
-              <span>İstanbul Keşif Bot Konsolu</span>
+              <span>İstanbul Keşif Rehberi Bot Konsolu</span>
             </div>
             <h1 className="font-serif text-3xl text-white">Otomatik Mekan Fotoğraf Tarayıcı</h1>
             <p className="text-sm text-slate-400 mt-1">{statusText}</p>
@@ -205,7 +206,7 @@ export default function ScraperDashboard() {
                       </div>
                       {log.imageUrl ? (
                         <div className="text-emerald-400 truncate mt-0.5">
-                          ✓ [{log.source}] {log.imageUrl}
+                          <Icon name="check" /> [{log.source}] {log.imageUrl}
                         </div>
                       ) : (
                         <div className="text-slate-500 mt-0.5">

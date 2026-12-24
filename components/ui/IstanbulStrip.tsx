@@ -1,10 +1,10 @@
 /**
  * İstanbul şeridi — sayfa altı / boş durum süsü olarak kullanılabilen, hero sahnesinin kompakt hali.
- * Gün batımı parıltısı, silüet, suda dalgalı yansıma, vapur ve martılar. Saf SVG + CSS.
+ * Bilinçli olarak hareketsizdir (data-paused): sayfanın başrol sahnesi hero'dur.
  * size="md": tam genişlik (≈270px yüksek) · size="sm": %60 ölçekli (≈162px yüksek)
  */
 import { useId, type CSSProperties } from 'react'
-import { Ferry, Glints, Gull, Skyline, WAVE_PATH } from '@/components/home/IstanbulArt'
+import { Ferry, Glints, Skyline, WAVE_PATH } from '@/components/home/IstanbulArt'
 
 function StripInner({ uid, glintCount = 10 }: { uid: string; glintCount?: number }) {
   return (
@@ -24,26 +24,6 @@ function StripInner({ uid, glintCount = 10 }: { uid: string; glintCount?: number
         }}
       />
 
-      {/* uzak martı (silüetin arkasında) */}
-      <div
-        className="scene-gull opacity-80"
-        style={{ top: '34%', '--dur': '46s', '--delay': '-30s' } as CSSProperties}
-      >
-        <div className="bob-slow" style={{ animationDelay: '0.6s' }}>
-          <Gull width={26} delay={0.3} />
-        </div>
-      </div>
-
-      {/* yakın martı */}
-      <div
-        className="scene-gull"
-        style={{ top: '16%', '--dur': '34s', '--delay': '-9s' } as CSSProperties}
-      >
-        <div className="bob">
-          <Gull width={34} />
-        </div>
-      </div>
-
       <Skyline uid={uid} className="absolute bottom-[60px] left-0 h-[200px] w-full" />
 
       {/* Boğaz */}
@@ -59,11 +39,6 @@ function StripInner({ uid, glintCount = 10 }: { uid: string; glintCount?: number
         <div className="scene-ferry" style={{ top: -15, animationDelay: '-30s' }}>
           <div className="relative">
             <Ferry width={150} />
-            <div className="absolute" style={{ left: 50, top: -34 }}>
-              <div className="bob-slow">
-                <Gull width={20} delay={0.2} />
-              </div>
-            </div>
           </div>
         </div>
 
@@ -85,7 +60,7 @@ export default function IstanbulStrip({ size = 'md', className = '' }: { size?: 
 
   if (size === 'sm') {
     return (
-      <div aria-hidden="true" className={`pointer-events-none relative h-[162px] w-full select-none overflow-hidden ${className}`}>
+      <div aria-hidden="true" data-paused="true" className={`pointer-events-none relative h-[162px] w-full select-none overflow-hidden ${className}`}>
         <div className="absolute bottom-0 left-0 w-[166.67%] origin-bottom-left scale-[0.6]">
           <StripInner uid={uid} glintCount={6} />
         </div>
@@ -94,7 +69,7 @@ export default function IstanbulStrip({ size = 'md', className = '' }: { size?: 
   }
 
   return (
-    <div aria-hidden="true" className={`pointer-events-none relative w-full select-none ${className}`}>
+    <div aria-hidden="true" data-paused="true" className={`pointer-events-none relative w-full select-none ${className}`}>
       <StripInner uid={uid} glintCount={10} />
     </div>
   )

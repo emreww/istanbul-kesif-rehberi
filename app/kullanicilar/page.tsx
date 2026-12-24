@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useCallback, type CSSProperties } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { sanitizeSearch } from '@/lib/search'
@@ -31,7 +31,7 @@ function getMemberBadge(totalReviews: number, totalPhotos: number) {
     return {
       label: 'Usta Kaşif',
       badgeClass: 'bg-gold-500/15 border-gold-400/35 text-gold-300',
-      iconClass: 'text-gold-300',
+      iconClass: 'text-secondary-300',
     }
   }
   if (score >= 8) {
@@ -44,65 +44,18 @@ function getMemberBadge(totalReviews: number, totalPhotos: number) {
   return {
     label: 'Yeni Üye',
     badgeClass: 'bg-primary-500/15 border-primary-400/30 text-primary-200',
-    iconClass: 'text-primary-300',
+    iconClass: 'text-secondary-300',
   }
-}
-
-/* Arama formu ile kaşif kartları arasına hafif İstiklal Tramvayı ayırıcısı */
-function IstiklalTramDivider() {
-  return (
-    <div aria-hidden="true" className="relative my-8 h-[68px] w-full overflow-hidden select-none">
-      <svg viewBox="0 0 1200 68" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-        <path
-          d="M0 10 Q300 17 600 10 T1200 10"
-          fill="none"
-          stroke="var(--color-secondary-400)"
-          strokeOpacity="0.28"
-          strokeWidth="1.2"
-        />
-      </svg>
-
-      <div className="scene-tram absolute bottom-[8px]">
-        <svg viewBox="0 0 140 62" width="126" height="56" className="overflow-visible">
-          <path d="M56 16 L66 5 L74 5 L84 16" fill="none" stroke="var(--color-gray-300)" strokeWidth="1.6" />
-          <line x1="61" y1="5" x2="79" y2="5" stroke="var(--color-gold-300)" strokeWidth="2.2" />
-          <circle cx="70" cy="5" r="4" fill="var(--color-secondary-300)" className="scene-tram-spark" />
-          <rect x="24" y="16" width="92" height="5" rx="2.5" fill="var(--color-gray-100)" />
-          <rect x="18" y="21" width="104" height="27" rx="4" fill="var(--color-primary-600)" />
-          <rect x="18" y="34" width="104" height="3.5" fill="var(--color-gold-300)" />
-          {[28, 44, 60, 76, 92].map((wx) => (
-            <rect key={wx} x={wx} y="24" width="11" height="8.5" rx="1.5" fill="var(--color-gold-300)" opacity="0.92" />
-          ))}
-          <circle cx="122" cy="40" r="2.6" fill="var(--color-gold-300)" />
-          <g fill="#0a1020" stroke="var(--color-gray-300)" strokeWidth="1.5">
-            <circle cx="38" cy="50" r="4.5" />
-            <circle cx="52" cy="50" r="4.5" />
-            <circle cx="88" cy="50" r="4.5" />
-            <circle cx="102" cy="50" r="4.5" />
-          </g>
-        </svg>
-      </div>
-
-      <div
-        className="absolute inset-x-0 bottom-[6px] h-[2px]"
-        style={{
-          background:
-            'linear-gradient(to right, transparent, var(--color-primary-400) 20%, var(--color-secondary-300) 50%, var(--color-primary-400) 80%, transparent)',
-          opacity: 0.45,
-        }}
-      />
-    </div>
-  )
 }
 
 /* Boş durum ince belli çay bardağı illüstrasyonu */
 function TurkishTeaEmptyIcon() {
   return (
     <svg viewBox="0 0 100 124" width="72" aria-hidden="true" className="mx-auto select-none">
-      <g fill="none" stroke="var(--color-primary-300)" strokeWidth="2" strokeLinecap="round">
-        <path d="M40 46 Q33 34 41 22 T40 3" className="scene-steam" style={{ '--delay': '0s' } as CSSProperties} />
-        <path d="M50 43 Q58 31 49 19 T51 1" className="scene-steam" style={{ '--delay': '0.9s' } as CSSProperties} />
-        <path d="M60 46 Q53 35 61 23 T59 5" className="scene-steam" style={{ '--delay': '1.8s' } as CSSProperties} />
+      <g fill="none" stroke="var(--color-gray-300)" strokeWidth="2" strokeLinecap="round">
+        <path d="M40 46 Q33 34 41 22 T40 3" />
+        <path d="M50 43 Q58 31 49 19 T51 1" />
+        <path d="M60 46 Q53 35 61 23 T59 5" />
       </g>
       <ellipse cx="50" cy="112" rx="34" ry="6" fill="var(--color-gray-200)" />
       <ellipse cx="50" cy="111" rx="26" ry="3.8" fill="none" stroke="var(--color-secondary-400)" strokeWidth="1.2" />
@@ -248,11 +201,8 @@ export default function KullanicilarPage() {
         {/* BAŞLIK */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 animate-[var(--animate-page-enter)]">
           <div>
-            <p className="kicker mb-2.5">
-              Topluluk Üyeleri {!isLoading && `· ${profiles.length} Kaşif`}
-            </p>
             <h1 className="display text-4xl sm:text-5xl text-white">
-              İstanbul <span className="gradient-text-orange">Kaşifleri</span>
+              İstanbul Kaşifleri
             </h1>
             <p className="text-gray-300 text-sm sm:text-base mt-2 max-w-xl">
               Şehri keşfeden üyeleri incele, deneyimlerini takip et ve topluluğa katıl.
@@ -261,7 +211,7 @@ export default function KullanicilarPage() {
         </div>
 
         {/* ARAMA VE SIRALAMA */}
-        <form onSubmit={handleSearch} className="glass-panel p-5 sm:p-6">
+        <form onSubmit={handleSearch} className="glass-panel p-5 sm:p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div className="md:col-span-6">
               <label
@@ -271,7 +221,7 @@ export default function KullanicilarPage() {
                 Arama
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="kullanici-ara"
                   type="text"
@@ -326,19 +276,17 @@ export default function KullanicilarPage() {
           </div>
         </form>
 
-        {/* İSTİKLAL TRAMVAYI GEÇİŞİ */}
-        <IstiklalTramDivider />
 
         {/* SONUÇ DURUMU */}
         {!isLoading && hasFilter && (
           <div className="flex items-center justify-between gap-3 mb-6 px-1">
             <p className="text-sm text-gray-300">
-              <span className="font-semibold text-primary-400">{profiles.length}</span> kaşif listeleniyor
+              <span className="font-semibold text-secondary-300">{profiles.length}</span> kaşif listeleniyor
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="link-underline inline-flex items-center gap-1.5 text-xs font-semibold text-primary-400 hover:text-primary-300 cursor-pointer"
+              className="link-underline inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-300 hover:text-white cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Filtreleri Temizle</span>
@@ -349,7 +297,7 @@ export default function KullanicilarPage() {
         {/* KULLANICI KARTLARI */}
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
-            <div className="w-11 h-11 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
+            <div className="w-11 h-11 rounded-full border-4 border-secondary-400/20 border-t-primary-500 animate-spin" />
             <p className="text-sm text-gray-400">Kaşifler yükleniyor...</p>
           </div>
         ) : profiles.length > 0 ? (
@@ -366,7 +314,7 @@ export default function KullanicilarPage() {
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold ${badge.badgeClass}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${badge.badgeClass}`}
                       >
                         <Sparkles className={`w-3 h-3 ${badge.iconClass}`} />
                         <span>{badge.label}</span>
@@ -374,7 +322,7 @@ export default function KullanicilarPage() {
 
                       <Link
                         href={`/profil/${profile.id}`}
-                        className="inline-flex items-center gap-0.5 text-xs font-medium text-gray-400 hover:text-primary-300 transition-colors"
+                        className="inline-flex items-center gap-0.5 text-xs font-medium text-gray-400 hover:text-white transition-colors"
                       >
                         <span>Profil</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -383,7 +331,7 @@ export default function KullanicilarPage() {
 
                     <div className="flex items-center gap-3.5">
                       <Link href={`/profil/${profile.id}`} className="shrink-0">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500/25 to-secondary-500/25 border border-white/15 group-hover:border-primary-400/50 flex items-center justify-center font-serif text-2xl text-white font-bold overflow-hidden transition-colors">
+                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500/25 to-secondary-500/25 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-serif text-2xl text-white font-bold overflow-hidden transition-colors">
                           {profile.avatar_url ? (
                             <img
                               src={profile.avatar_url}
@@ -399,7 +347,7 @@ export default function KullanicilarPage() {
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/profil/${profile.id}`}
-                          className="block font-serif text-xl text-white group-hover:text-primary-300 transition-colors truncate"
+                          className="block font-serif text-xl text-white group-hover:text-white transition-colors truncate"
                         >
                           {profile.username || 'İstanbul Kaşifi'}
                         </Link>
@@ -413,34 +361,33 @@ export default function KullanicilarPage() {
                       <p className="text-xs text-gray-300 mt-3.5 line-clamp-2 leading-relaxed min-h-[2.25rem]">
                         {profile.bio}
                       </p>
-                    ) : (
-                      <p className="text-xs text-gray-500 italic mt-3.5 min-h-[2.25rem]">
-                        Henüz biyografi eklenmemiş
-                      </p>
-                    )}
+                    ) : null}
                   </div>
 
                   {/* Alt: 2x2 İstatistik ve Takip Butonu */}
                   <div className="mt-5 pt-4 hairline">
                     <div className="grid grid-cols-2 gap-2 mb-4 text-xs">
+                      {profile.total_reviews > 0 && (
                       <div
                         className={`flex items-center justify-between px-3 py-2 rounded-xl border ${
                           siralama === 'en-cok-yorum'
-                            ? 'bg-primary-500/15 border-primary-400/40 text-primary-200'
+                            ? 'bg-secondary-500/15 border-secondary-400/40 text-secondary-300'
                             : 'bg-[var(--color-ink-950)]/65 border-white/10 text-gray-300'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 text-gray-400">
-                          <MessageSquare className="w-3.5 h-3.5 text-primary-400" />
+                          <MessageSquare className="w-3.5 h-3.5 text-secondary-300" />
                           <span>Yorum</span>
                         </span>
                         <span className="font-bold text-white">{profile.total_reviews || 0}</span>
                       </div>
+                      )}
 
+                      {profile.total_followers > 0 && (
                       <div
                         className={`flex items-center justify-between px-3 py-2 rounded-xl border ${
                           siralama === 'en-cok-takipci'
-                            ? 'bg-primary-500/15 border-primary-400/40 text-primary-200'
+                            ? 'bg-secondary-500/15 border-secondary-400/40 text-secondary-300'
                             : 'bg-[var(--color-ink-950)]/65 border-white/10 text-gray-300'
                         }`}
                       >
@@ -450,34 +397,39 @@ export default function KullanicilarPage() {
                         </span>
                         <span className="font-bold text-white">{profile.total_followers || 0}</span>
                       </div>
+                      )}
 
+                      {profile.total_photos > 0 && (
                       <div
                         className={`flex items-center justify-between px-3 py-2 rounded-xl border ${
                           siralama === 'en-cok-fotograf'
-                            ? 'bg-primary-500/15 border-primary-400/40 text-primary-200'
+                            ? 'bg-secondary-500/15 border-secondary-400/40 text-secondary-300'
                             : 'bg-[var(--color-ink-950)]/65 border-white/10 text-gray-300'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 text-gray-400">
-                          <Camera className="w-3.5 h-3.5 text-gold-300" />
+                          <Camera className="w-3.5 h-3.5 text-secondary-300" />
                           <span>Fotoğraf</span>
                         </span>
                         <span className="font-bold text-white">{profile.total_photos || 0}</span>
                       </div>
+                      )}
 
+                      {profile.total_favorites > 0 && (
                       <div
                         className={`flex items-center justify-between px-3 py-2 rounded-xl border ${
                           siralama === 'en-cok-favori'
-                            ? 'bg-primary-500/15 border-primary-400/40 text-primary-200'
+                            ? 'bg-secondary-500/15 border-secondary-400/40 text-secondary-300'
                             : 'bg-[var(--color-ink-950)]/65 border-white/10 text-gray-300'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 text-gray-400">
-                          <Heart className="w-3.5 h-3.5 text-primary-400" />
+                          <Heart className="w-3.5 h-3.5 text-secondary-300" />
                           <span>Favori</span>
                         </span>
                         <span className="font-bold text-white">{profile.total_favorites || 0}</span>
                       </div>
+                      )}
                     </div>
 
                     <div className="flex justify-center">
@@ -496,7 +448,6 @@ export default function KullanicilarPage() {
         ) : (
           <div className="glass-card p-10 text-center max-w-md mx-auto flex flex-col items-center space-y-3">
             <TurkishTeaEmptyIcon />
-            <p className="kicker justify-center pt-1">Mola Zamanı</p>
             <h2 className="font-serif text-2xl text-white">
               Kriterlere uygun kaşif bulunamadı
             </h2>

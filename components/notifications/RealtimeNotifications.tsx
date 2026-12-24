@@ -1,4 +1,5 @@
 'use client'
+import { Icon } from '@/components/ui/Icon'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -120,7 +121,7 @@ export default function RealtimeNotifications() {
               onClick={() => removeNotification(notification.id)}
               className="ml-2 text-white/80 hover:text-white"
             >
-              ✕
+              <Icon name="x" />
             </button>
           </motion.div>
         ))}

@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { motion } from 'framer-motion'
 import { motionProps } from '../constants'
 import { SectionHeader, EmptyState, Badge, BulkBar } from '../ui'
@@ -27,7 +28,7 @@ export function ReviewsTab({ panel }: { panel: AdminPanel }) {
       <BulkBar count={selectedReviewIds.length}>
         <button type="button" onClick={bulkDeleteReviews} disabled={bulkLoading}
           className="px-3.5 py-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold hover:bg-rose-500 hover:text-white transition disabled:opacity-50 cursor-pointer">
-          🗑️ Seçilenleri Sil ({selectedReviewIds.length})
+          <Icon name="trash" /> Seçilenleri Sil ({selectedReviewIds.length})
         </button>
       </BulkBar>
 
@@ -42,8 +43,8 @@ export function ReviewsTab({ panel }: { panel: AdminPanel }) {
                   className="rounded text-amber-400 focus:ring-amber-400 w-4 h-4 bg-slate-900 border-white/20 mt-1 shrink-0" />
                 <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="warning">⭐ {review.rating} Puan</Badge>
-                    <span className="text-xs text-gray-400">📅 {new Date(review.created_at).toLocaleDateString('tr-TR')}</span>
+                    <Badge variant="warning"><Icon name="star" /> {review.rating} Puan</Badge>
+                    <span className="text-xs text-gray-400"><Icon name="calendar" /> {new Date(review.created_at).toLocaleDateString('tr-TR')}</span>
                   </div>
                   <p className="text-sm text-gray-200 font-medium leading-relaxed">{review.comment}</p>
                   <div className="text-[11px] font-mono text-gray-500 truncate">
@@ -53,13 +54,13 @@ export function ReviewsTab({ panel }: { panel: AdminPanel }) {
               </div>
               <button type="button" onClick={() => deleteReview(review.id)}
                 className="px-4 py-2 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-semibold hover:bg-rose-500/25 transition cursor-pointer shrink-0">
-                🗑️ Sil
+                <Icon name="trash" /> Sil
               </button>
             </div>
           ))}
         </div>
       ) : (
-        <EmptyState icon="💬" title="Yorum Yok" description="Kayıtlı yorum bulunamadı." />
+        <EmptyState icon="message" title="Yorum Yok" description="Kayıtlı yorum bulunamadı." />
       )}
     </motion.div>
   )

@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { useMemo, useState, Fragment } from 'react'
 import type { DailyActivityPoint, SeriesKey } from './types'
 import { Badge } from './ui'
@@ -80,7 +81,7 @@ export function ActivityTrendChart({
         <div className="space-y-1">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h3 className="font-bold text-lg text-white flex items-center gap-2">
-              <span>📈</span> Son {data.length || 7} Günlük Aktivite Trendi
+              <span><Icon name="trend" /></span> Son {data.length || 7} Günlük Aktivite Trendi
             </h3>
             <Badge variant="success">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5" />
@@ -258,10 +259,10 @@ export function ActivityTrendChart({
               <div className="grid grid-cols-2 gap-2 text-xs">
                 {(
                   [
-                    ['places', '📍 Mekan', inspectedPoint.places],
-                    ['reviews', '💬 Yorum', inspectedPoint.reviews],
-                    ['users', '👤 Üye', inspectedPoint.users],
-                    ['reports', '⚠️ Rapor', inspectedPoint.reports],
+                    ['places', 'Mekan', inspectedPoint.places],
+                    ['reviews', 'Yorum', inspectedPoint.reviews],
+                    ['users', 'Üye', inspectedPoint.users],
+                    ['reports', 'Rapor', inspectedPoint.reports],
                   ] as const
                 ).map(([catKey, catLabel, count]) => (
                   <button

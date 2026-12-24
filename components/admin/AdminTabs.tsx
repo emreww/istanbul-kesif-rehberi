@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { Fragment } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { RoleBadge } from '@/components/admin/RoleBadge'
@@ -62,7 +63,7 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
           <div className="flex items-center justify-between p-3 border-b border-white/10 mb-2">
             {sidebarOpen && (
               <div className="flex items-center gap-2">
-                <span className="text-xl">🏙️</span>
+                <span className="text-xl"><Icon name="building" /></span>
                 <span className="text-base font-bold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent whitespace-nowrap">
                   Admin Panel
                 </span>
@@ -73,7 +74,7 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
               {sidebarOpen ? '◀' : '▶'}
             </button>
             <button type="button" onClick={() => setMobileOpen(false)}
-              className="lg:hidden text-gray-400 hover:text-white p-2 cursor-pointer">✕</button>
+              className="lg:hidden text-gray-400 hover:text-white p-2 cursor-pointer"><Icon name="x" /></button>
           </div>
 
           <nav className="space-y-1.5 mt-3">
@@ -100,7 +101,7 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
                         : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'
                     }`}
                   >
-                    <span className="text-xl shrink-0">{tab.icon}</span>
+                    <span className="text-xl shrink-0"><Icon name={tab.icon} /></span>
                     {sidebarOpen && (
                       <>
                         <span className="flex-1 text-left whitespace-nowrap">{tab.label}</span>
@@ -120,7 +121,7 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
           <div className="p-3 border-t border-white/10 space-y-2">
             <button type="button" onClick={() => router.push('/')}
               className="w-full flex items-center gap-3 p-3 rounded-xl text-sm text-gray-400 hover:bg-white/5 hover:text-white transition cursor-pointer">
-              <span className="text-lg">🏠</span><span>Ana Sayfaya Dön</span>
+              <span className="text-lg"><Icon name="home" /></span><span>Ana Sayfaya Dön</span>
             </button>
           </div>
         )}
@@ -131,9 +132,9 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
         <div className="lg:hidden p-4 flex items-center justify-between border-b border-white/10 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
           <button type="button" onClick={() => setMobileOpen(true)}
             className="px-3 py-1.5 rounded-xl bg-white/10 text-gray-200 font-medium text-sm flex items-center gap-2 cursor-pointer">
-            ☰ Menü
+            <Icon name="menu" /> Menü
           </button>
-          <span className="font-bold text-gray-200 text-sm">🛠️ Admin</span>
+          <span className="font-bold text-gray-200 text-sm"><Icon name="wrench" /> Admin</span>
         </div>
 
         <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
@@ -144,7 +145,7 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
                 Yönetim & Denetim Paneli
               </h1>
               <p className="text-sm text-gray-400 flex flex-wrap items-center gap-2">
-                <span>🗓️ {new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                <span><Icon name="calendar" /> {new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                 <span className="text-gray-600">•</span>
                 <span className="text-emerald-400 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -166,11 +167,11 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
               </div>
               <button type="button" onClick={exportReportsToCSV}
                 className="px-4 py-2 rounded-full bg-teal-500/15 border border-teal-500/40 text-xs sm:text-sm font-semibold text-teal-300 hover:bg-teal-500/25 transition flex items-center gap-1.5 cursor-pointer">
-                📥 CSV İndir
+                <Icon name="download" /> CSV İndir
               </button>
               <button type="button" onClick={() => void fetchData(false)}
                 className="px-4 py-2 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-gray-200 hover:bg-white/15 hover:border-white/25 transition flex items-center gap-2 cursor-pointer">
-                🔄 Yenile
+                <Icon name="refresh" /> Yenile
               </button>
             </div>
           </header>
@@ -191,12 +192,12 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
 
           {/* Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
-            <StatCard icon="📍" label="Toplam Mekan" value={stats.totalPlaces} accent="bg-indigo-500/20 text-indigo-300" />
-            <StatCard icon="⏳" label="Bekleyen Onay" value={stats.pendingCount} accent="bg-amber-500/20 text-amber-300" />
-            <StatCard icon="👥" label="Kullanıcı" value={stats.totalUsers} accent="bg-emerald-500/20 text-emerald-300" />
-            <StatCard icon="⚠️" label="Aktif Rapor" value={reports.length} accent="bg-rose-500/20 text-rose-300" />
+            <StatCard icon="pin" label="Toplam Mekan" value={stats.totalPlaces} accent="bg-indigo-500/20 text-indigo-300" />
+            <StatCard icon="hourglass" label="Bekleyen Onay" value={stats.pendingCount} accent="bg-amber-500/20 text-amber-300" />
+            <StatCard icon="users" label="Kullanıcı" value={stats.totalUsers} accent="bg-emerald-500/20 text-emerald-300" />
+            <StatCard icon="alert" label="Aktif Rapor" value={reports.length} accent="bg-rose-500/20 text-rose-300" />
             <div className="col-span-2 lg:col-span-1">
-              <StatCard icon="📁" label="Kapatılan Rapor" value={closedReports.length} accent="bg-teal-500/20 text-teal-300" />
+              <StatCard icon="archive" label="Kapatılan Rapor" value={closedReports.length} accent="bg-teal-500/20 text-teal-300" />
             </div>
           </div>
 
@@ -211,7 +212,7 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
                 }`}
                 title={tab.label}
               >
-                {tab.icon} {tab.label} ({tabCount(tab.id)})
+                <Icon name={tab.icon} /> {tab.label} ({tabCount(tab.id)})
               </button>
             ))}
           </div>

@@ -8,8 +8,6 @@ import {
   Glints,
   Gull,
   Ferry,
-  ShootingStar,
-  DistantFlock,
   FishingBoat,
   WAVE_PATH,
 } from './IstanbulArt'
@@ -40,8 +38,8 @@ export function IstanbulScene() {
       <ScenePauser />
       {/* WebGL gökyüzü + su (başarılı olursa eski .gl-hide katmanları gizlenir) */}
       <IstanbulGL />
-      {/* Parıldayan yıldızlar ve kayan yıldızlar */}
-      <div className="gl-hide contents">
+      {/* Yıldızlar: dar ekranda metnin arkasına denk geldiği için gizli */}
+      <div className="gl-hide hidden md:contents">
         {STARS.map(([left, top, dur, delay], i) => (
           <span
             key={i}
@@ -57,14 +55,6 @@ export function IstanbulScene() {
           />
         ))}
       </div>
-      <ShootingStar top="11%" left="22%" delay={3} />
-      <ShootingStar top="17%" left="64%" delay={11} />
-
-      {/* Uzaktaki kuş sürüsü */}
-      <div className="scene-flock-drift absolute top-[16%] right-[22%] opacity-65">
-        <DistantFlock />
-      </div>
-
       {/* Gün batımı güneşi */}
       <div
         className="gl-hide scene-sun absolute bottom-[235px] left-[62%] h-44 w-44 rounded-full md:bottom-[265px] md:h-52 md:w-52"
@@ -75,36 +65,13 @@ export function IstanbulScene() {
       />
 
       {/* Süzülen bulutlar */}
-      <div className="gl-hide contents">
+      <div className="gl-hide absolute inset-0 hidden lg:block [mask-image:linear-gradient(to_right,transparent_50%,black_65%)]">
         <Clouds />
       </div>
 
-      {/* Gökyüzünde süzülen martılar */}
-      <div
-        className="scene-gull top-[18%]"
-        style={{ '--dur': '34s', '--delay': '-6s' } as CSSProperties}
-      >
-        <div className="bob">
-          <Gull width={42} delay={-1.7} />
-        </div>
-      </div>
-
-      <div
-        className="scene-gull top-[24%]"
-        style={{ '--dur': '40s', '--delay': '-19s' } as CSSProperties}
-      >
-        <div className="bob">
-          <Gull width={32} delay={-4.9} />
-        </div>
-      </div>
-
-      <div
-        className="scene-gull top-[14%]"
-        style={{ '--dur': '46s', '--delay': '-28s' } as CSSProperties}
-      >
-        <div className="bob">
-          <Gull width={26} delay={-6.3} />
-        </div>
+      {/* Tek martı: silüetin hizasında uçar, başlık ve formun üstünden geçmez */}
+      <div className="scene-gull bottom-[185px] md:bottom-[225px]" style={{ '--dur': '38s', '--delay': '-14s' } as CSSProperties}>
+        <Gull width={34} delay={-1.7} />
       </div>
 
       {/* İstanbul Silüeti */}
@@ -126,21 +93,18 @@ export function IstanbulScene() {
 
         <div className="gl-hide scene-ripple absolute inset-0" />
         <div className="gl-hide contents">
-          <Glints centerLeft="62%" count={20} height={68} />
+          <Glints centerLeft="62%" count={12} height={68} />
         </div>
 
         <div className="scene-boat-bob absolute top-[24px] right-[26%] opacity-85">
           <FishingBoat width={58} />
         </div>
 
-        {/* Şehir Hatları Vapuru + peşindeki martı */}
+        {/* Şehir Hatları vapuru */}
         <div className="scene-ferry top-[4px]">
           <span className="ferry-wake" aria-hidden="true" />
           <div className="relative">
             <Ferry width={190} />
-            <div className="bob-slow absolute -top-4 -left-7">
-              <Gull width={24} delay={-3.1} />
-            </div>
           </div>
         </div>
 

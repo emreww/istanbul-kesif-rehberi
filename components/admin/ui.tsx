@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Place } from './types'
 
@@ -24,22 +25,22 @@ export function SectionHeader({
   )
 }
 
-export function EmptyState({ icon, title, description }: { icon: string; title: string; description: string }) {
+export function EmptyState({ icon, title, description }: { icon: IconName; title: string; description: string }) {
   return (
     <div className="text-center py-16 rounded-3xl border border-dashed border-white/10 bg-white/[0.02]">
-      <div className="text-5xl mb-3 opacity-80">{icon}</div>
+      <div className="text-5xl mb-3 opacity-80"><Icon name={icon} /></div>
       <h4 className="text-base font-bold text-gray-200">{title}</h4>
       <p className="text-sm text-gray-500 mt-1 max-w-sm mx-auto">{description}</p>
     </div>
   )
 }
 
-export function StatCard({ icon, label, value, accent }: { icon: string; label: string; value: number; accent: string }) {
+export function StatCard({ icon, label, value, accent }: { icon: IconName; label: string; value: number; accent: string }) {
   return (
     <div className="glass-card rounded-2xl p-5 border border-white/10 relative overflow-hidden group hover:border-white/20 transition">
       <div className={`absolute -top-8 -right-8 w-24 h-24 rounded-full ${accent} opacity-10 blur-2xl group-hover:opacity-20 transition`} />
       <div className="flex items-start justify-between relative">
-        <div className={`w-11 h-11 rounded-xl ${accent} flex items-center justify-center text-xl`}>{icon}</div>
+        <div className={`w-11 h-11 rounded-xl ${accent} flex items-center justify-center text-xl`}><Icon name={icon} /></div>
         <div className="text-3xl font-extrabold text-white tabular-nums">{value}</div>
       </div>
       <div className="text-[11px] font-semibold text-gray-400 mt-3 uppercase tracking-wider">{label}</div>
@@ -115,13 +116,13 @@ export function PlaceAccordion({
         <button type="button" onClick={onToggle} className="w-full flex items-center justify-between cursor-pointer gap-2">
           <div className="space-y-1 text-left min-w-0">
             <div className="font-bold text-lg text-white flex items-center gap-2 truncate">
-              <span>{place.status === 'pending' ? '📍' : '🏪'}</span>
+              <span>{place.status === 'pending' ? 'pin' : 'store'}</span>
               <span className="truncate">{place.name}</span>
             </div>
             <div className="text-xs text-gray-400 flex flex-wrap items-center gap-2">
-              <span>🏙️ {place.district || 'Belirtilmemiş'}</span>
+              <span><Icon name="building" /> {place.district || 'Belirtilmemiş'}</span>
               <span className="text-gray-600">•</span>
-              <span>📅 {new Date(place.created_at).toLocaleDateString('tr-TR')}</span>
+              <span><Icon name="calendar" /> {new Date(place.created_at).toLocaleDateString('tr-TR')}</span>
               {statusBadge && <><span className="text-gray-600">•</span>{statusBadge}</>}
             </div>
           </div>
@@ -159,7 +160,7 @@ export function PlaceAccordion({
                 </div>
               )}
               {place.address && (
-                <div className="text-sm text-gray-300">📍 <strong>Adres:</strong> {place.address}</div>
+                <div className="text-sm text-gray-300"><Icon name="pin" /> <strong>Adres:</strong> {place.address}</div>
               )}
               <div className="flex flex-wrap gap-2 pt-2">{actions}</div>
             </div>

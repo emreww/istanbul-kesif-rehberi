@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { motion } from 'framer-motion'
 import { motionProps } from '../constants'
 import { SectionHeader, EmptyState, Badge, FilterPills } from '../ui'
@@ -19,9 +20,9 @@ export function ClosedReportsTab({ panel }: { panel: AdminPanel }) {
       <FilterPills accent="teal" value={closedReportTypeFilter} onChange={setClosedReportTypeFilter}
         options={[
           { id: 'all', label: 'Tümü' },
-          { id: 'place', label: '📍 Mekan' },
-          { id: 'review', label: '💬 Yorum' },
-          { id: 'user', label: '👤 Kullanıcı' },
+          { id: 'place', label: 'Mekan' },
+          { id: 'review', label: 'Yorum' },
+          { id: 'user', label: 'Kullanıcı' },
         ]} />
 
       {filteredClosedReports.length > 0 ? (
@@ -33,10 +34,10 @@ export function ClosedReportsTab({ panel }: { panel: AdminPanel }) {
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="info">
-                      {report.report_type === 'place' ? '📍 Mekan' : report.report_type === 'review' ? '💬 Yorum' : '👤 Kullanıcı'}
+                      {report.report_type === 'place' ? 'Mekan' : report.report_type === 'review' ? 'Yorum' : 'Kullanıcı'}
                     </Badge>
                     <span className="text-xs font-mono text-gray-400 bg-white/5 px-2 py-0.5 rounded">ID: {report.id?.slice(0, 8)}</span>
-                    <Badge variant="success">✓ Kapatıldı</Badge>
+                    <Badge variant="success"><Icon name="check" /> Kapatıldı</Badge>
                     {report.closed_at && (
                       <span className="text-xs text-gray-400">• {new Date(report.closed_at).toLocaleDateString('tr-TR')}</span>
                     )}
@@ -44,11 +45,11 @@ export function ClosedReportsTab({ panel }: { panel: AdminPanel }) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <button type="button" onClick={() => reopenReport(report.id)}
                       className="px-3.5 py-1.5 bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-full text-xs font-semibold hover:bg-amber-500/25 transition cursor-pointer">
-                      🔄 Geri Aç
+                      <Icon name="refresh" /> Geri Aç
                     </button>
                     <button type="button" onClick={() => deleteReportPermanently(report.id)}
                       className="px-3.5 py-1.5 bg-rose-500/15 text-rose-300 border border-rose-500/30 rounded-full text-xs font-semibold hover:bg-rose-500/25 transition cursor-pointer">
-                      🗑️ Sil
+                      <Icon name="trash" /> Sil
                     </button>
                   </div>
                 </div>
@@ -68,7 +69,7 @@ export function ClosedReportsTab({ panel }: { panel: AdminPanel }) {
           })}
         </div>
       ) : (
-        <EmptyState icon="📁" title="Kapatılan Rapor Yok" description="Henüz kapatılmış veya arşivlenmiş bir şikayet bulunmuyor." />
+        <EmptyState icon="archive" title="Kapatılan Rapor Yok" description="Henüz kapatılmış veya arşivlenmiş bir şikayet bulunmuyor." />
       )}
     </motion.div>
   )

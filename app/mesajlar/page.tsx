@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useCallback, type CSSProperties } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -40,10 +40,10 @@ function formatConversationDate(isoDate: string) {
 function TurkishTeaEmptyIcon() {
   return (
     <svg viewBox="0 0 100 124" width="72" aria-hidden="true" className="mx-auto select-none">
-      <g fill="none" stroke="var(--color-primary-300)" strokeWidth="2" strokeLinecap="round">
-        <path d="M40 46 Q33 34 41 22 T40 3" className="scene-steam" style={{ '--delay': '0s' } as CSSProperties} />
-        <path d="M50 43 Q58 31 49 19 T51 1" className="scene-steam" style={{ '--delay': '0.9s' } as CSSProperties} />
-        <path d="M60 46 Q53 35 61 23 T59 5" className="scene-steam" style={{ '--delay': '1.8s' } as CSSProperties} />
+      <g fill="none" stroke="var(--color-gray-300)" strokeWidth="2" strokeLinecap="round">
+        <path d="M40 46 Q33 34 41 22 T40 3" />
+        <path d="M50 43 Q58 31 49 19 T51 1" />
+        <path d="M60 46 Q53 35 61 23 T59 5" />
       </g>
       <ellipse cx="50" cy="112" rx="34" ry="6" fill="var(--color-gray-200)" />
       <ellipse cx="50" cy="111" rx="26" ry="3.8" fill="none" stroke="var(--color-secondary-400)" strokeWidth="1.2" />
@@ -247,15 +247,12 @@ export default function MesajlarPage() {
         {/* ÜST BAŞLIK */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div>
-            <p className="kicker mb-2.5">
-              Direkt Mesajlar {totalUnread > 0 && `· ${totalUnread} Okunmamış`}
-            </p>
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shadow-[0_0_24px_rgba(20,168,159,0.16)] shrink-0">
                 <MessageCircle className="w-5 h-5" strokeWidth={2} />
               </div>
               <h1 className="display text-4xl sm:text-5xl text-white">
-                <span className="gradient-text-orange">Mesajlar</span>
+                Mesajlar
               </h1>
             </div>
             <p className="text-gray-300 text-xs sm:text-sm mt-2">
@@ -272,7 +269,7 @@ export default function MesajlarPage() {
         {/* SOHBET ARAMA */}
         {conversations.length > 0 && (
           <div className="mb-5 relative">
-            <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -306,7 +303,7 @@ export default function MesajlarPage() {
                     : 'hover:bg-white/[0.04]'
                 }`}
               >
-                <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-500/30 to-secondary-500/30 border border-white/15 group-hover:border-primary-400/50 flex items-center justify-center font-serif text-lg text-white font-bold overflow-hidden shrink-0 transition-colors">
+                <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-500/30 to-secondary-500/30 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-serif text-lg text-white font-bold overflow-hidden shrink-0 transition-colors">
                   {conv.avatarUrl ? (
                     <img
                       src={conv.avatarUrl}
@@ -320,12 +317,12 @@ export default function MesajlarPage() {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-serif text-lg text-white group-hover:text-primary-300 transition-colors truncate">
+                    <span className="font-serif text-lg text-white group-hover:text-white transition-colors truncate">
                       {conv.username}
                     </span>
                     <span
                       className={`text-xs shrink-0 ${
-                        conv.unreadCount > 0 ? 'text-primary-300 font-semibold' : 'text-gray-400'
+                        conv.unreadCount > 0 ? 'text-secondary-300 font-semibold' : 'text-gray-400'
                       }`}
                     >
                       {formatConversationDate(conv.createdAt)}
@@ -341,11 +338,11 @@ export default function MesajlarPage() {
                       {conv.lastMessage}
                     </p>
                     {conv.unreadCount > 0 ? (
-                      <span className="px-2 py-0.5 text-[11px] font-bold bg-primary-500 text-white rounded-full shrink-0 shadow-sm">
+                      <span className="px-2 py-0.5 text-xs font-bold bg-primary-500 text-ink-950 rounded-full shrink-0 shadow-sm">
                         {conv.unreadCount}
                       </span>
                     ) : (
-                      <ArrowRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-primary-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
                     )}
                   </div>
                 </div>
@@ -368,7 +365,6 @@ export default function MesajlarPage() {
         ) : (
           <div className="glass-card p-10 text-center flex flex-col items-center space-y-3">
             <TurkishTeaEmptyIcon />
-            <p className="kicker justify-center pt-1">Sohbet Başlat</p>
             <h2 className="font-serif text-2xl text-white">Henüz mesajın yok</h2>
             <p className="text-gray-400 text-sm max-w-md leading-relaxed">
               Takip ettiğin kaşiflerin profiline gidip “Mesaj Gönder” butonunu kullanarak mekan önerileri paylaşabilirsin.

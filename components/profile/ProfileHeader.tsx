@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -141,7 +142,7 @@ export default function ProfileHeader({
                 className="text-xl hover:scale-110 transition"
                 title="Instagram"
               >
-                📸
+                <Icon name="camera" />
               </a>
             )}
             {twHandle && (
@@ -152,7 +153,7 @@ export default function ProfileHeader({
                 className="text-xl hover:scale-110 transition"
                 title="X (Twitter)"
               >
-                🐦
+                <Icon name="at" />
               </a>
             )}
             {ttHandle && (
@@ -163,7 +164,7 @@ export default function ProfileHeader({
                 className="text-xl hover:scale-110 transition"
                 title="TikTok"
               >
-                🎵
+                <Icon name="music" />
               </a>
             )}
             {safeWebsite && (
@@ -174,7 +175,7 @@ export default function ProfileHeader({
                 className="text-xl hover:scale-110 transition"
                 title="Web Sitesi"
               >
-                🌐
+                <Icon name="globe" />
               </a>
             )}
           </div>
@@ -205,7 +206,7 @@ export default function ProfileHeader({
               href={`/mesajlar/${userId}`}
               className="px-5 py-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition border border-blue-500 text-sm font-medium text-center"
             >
-              💬 Mesaj Gönder
+              <Icon name="message" /> Mesaj Gönder
             </Link>
           )}
           {currentUserId && <ReportModal targetType="user" targetId={userId} />}

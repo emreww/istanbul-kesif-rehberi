@@ -1,4 +1,5 @@
 'use client'
+import { Icon } from '@/components/ui/Icon'
 import { ratingText } from '@/lib/rating'
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -127,7 +128,7 @@ export default function Recommendations() {
   if (loading) {
     return (
       <div className="mb-8">
-        <h2 className="text-xl font-bold text-gray-100 mb-4">✨ Sana Özel Öneriler</h2>
+        <h2 className="text-xl font-bold text-gray-100 mb-4"><Icon name="sparkles" /> Sana Özel Öneriler</h2>
         <div className="flex gap-4 overflow-x-auto pb-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex-shrink-0 w-64 h-32 bg-white/5 border border-white/10 rounded-2xl animate-pulse" />
@@ -141,7 +142,7 @@ export default function Recommendations() {
 
   return (
     <div className="mb-8">
-      <h2 className="text-xl font-bold text-gray-100 mb-4">✨ Sana Özel Öneriler</h2>
+      <h2 className="text-xl font-bold text-gray-100 mb-4"><Icon name="sparkles" /> Sana Özel Öneriler</h2>
       <div className="flex gap-4 overflow-x-auto pb-4">
         {places.map((place) => {
           const category = Array.isArray(place.categories) ? place.categories[0] : place.categories
@@ -151,13 +152,13 @@ export default function Recommendations() {
               href={`/mekan/${place.id}`}
               className="flex-shrink-0 w-64 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-4 hover:bg-white/10 transition"
             >
-              <span className="text-sm text-primary-400">
+              <span className="text-sm text-secondary-300">
                 {category?.icon} {category?.name}
               </span>
               <h3 className="font-bold text-gray-100 mt-2">{place.name}</h3>
               <p className="text-gray-400 text-sm mt-1">{place.district}</p>
               <div className="flex items-center gap-2 mt-2">
-                <span className="text-yellow-400">★</span>
+                <span className="text-yellow-400"><Icon name="star" /></span>
                 <span className="text-gray-200 font-semibold">{ratingText(place.average_rating)}</span>
                 <span className="text-gray-400 text-sm">({place.total_reviews} yorum)</span>
               </div>

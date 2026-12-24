@@ -1,10 +1,29 @@
 'use client'
 
+import { quietTiles } from '@/lib/tiles'
+import { PIN_SVG } from '@/lib/mapPin'
 import { useEffect } from 'react'
 import { ratingText } from '@/lib/rating'
 import { MODE_META, ROUTE_THEME } from './constants'
 import { escapeHtml, pathLengthKm, pointsAlongPath, formatDuration, formatDistance } from './geometry'
 import type { RoutePlannerState } from './useRoutePlanner'
+
+/**
+ * Rotayı baştan sona çizer. Çizgi uzunluğu transform/opacity ile canlandırılamadığından
+ * stroke-dashoffset kullanan tek yer burasıdır. Kesikli çizgide desen bitince geri gelir.
+ */
+function drawLine(line: SVGPathElement | null | undefined): Animation | null {
+  if (!line?.getTotalLength || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
+  const length = line.getTotalLength()
+  if (!length) return null
+  return line.animate(
+    [
+      { strokeDasharray: `${length} ${length}`, strokeDashoffset: length },
+      { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 },
+    ],
+    { duration: 1100, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+  )
+}
 
 /** Leaflet haritası: kurulum, konum pini, mekan kümeleri, duraklar ve rota çizimi. */
 export function useRouteMap({
@@ -43,12 +62,7 @@ export function useRouteMap({
         bounceAtZoomLimits: false,
       })
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19,
-        keepBuffer: 4,
-        updateWhenZooming: false,
-      }).addTo(map)
+      quietTiles(L, { keepBuffer: 4, updateWhenZooming: false }).addTo(map)
 
       L.control.zoom({ position: 'bottomright' }).addTo(map)
 
@@ -194,7 +208,7 @@ export function useRouteMap({
             font-size: 13px;
             line-height: 1;
             cursor: pointer;
-          ">📍</div>
+          color: #ff6b4a;">${PIN_SVG}</div>
         `,
         iconSize: [28, 28],
         iconAnchor: [14, 14],
@@ -210,10 +224,10 @@ export function useRouteMap({
       marker.bindPopup(`
         <div style="font-family: sans-serif; color: #0b0f19; padding: 4px; min-width: 175px;">
           <h4 style="margin:0 0 4px 0; font-size:14px; font-weight:700;">${escapeHtml(place.name)}</h4>
-          <p style="margin:0 0 8px 0; font-size:12px; color:#475569;">${escapeHtml(place.address || '')}${distText} • ★ ${ratingText(place.average_rating)}</p>
+          <p style="margin:0 0 8px 0; font-size:12px; color:#475569;">${escapeHtml(place.address || '')}${distText}${Number(place.average_rating) > 0 ? ` • ${ratingText(place.average_rating)} puan` : ''}</p>
           <button data-place-id="${escapeHtml(place.id)}" class="js-add-stop-btn" style="
             background: #ff6b4a;
-            color: #ffffff;
+            color: #0a2447;
             border: none;
             padding: 6px 10px;
             border-radius: 9999px;
@@ -369,8 +383,7 @@ export function useRouteMap({
       )
     }
 
-    layers.push(
-      L.polyline(path, {
+    const mainLine = L.polyline(path, {
         ...common,
         color: mainColor,
         weight: mode === 'walking' ? 7 : baseWeight,
@@ -379,21 +392,7 @@ export function useRouteMap({
           mode === 'walking' ? '1 13' : mode === 'transit' || approximate ? '14 10' : undefined,
         interactive: false,
       })
-    )
-
-    if (mode === 'driving' && !approximate) {
-      layers.push(
-        L.polyline(path, {
-          ...common,
-          color: '#ffffff',
-          weight: 2,
-          opacity: 0.85,
-          dashArray: '2 14',
-          className: 'route-flow',
-          interactive: false,
-        })
-      )
-    }
+    layers.push(mainLine)
 
     legs.forEach((leg, i) => {
       const seg = path.slice(leg.startIdx, leg.endIdx + 1)
@@ -423,7 +422,7 @@ export function useRouteMap({
               zIndexOffset: 600,
               icon: L.divIcon({
                 className: `route-leg-label${approximate ? ' is-approx' : ''}`,
-                html: `<div>${MODE_META[mode].emoji} ${formatDistance(leg.distanceKm)} · ${formatDuration(leg.durationMin)}</div>`,
+                html: `<div>${MODE_META[mode].label} · ${formatDistance(leg.distanceKm)} · ${formatDuration(leg.durationMin)}</div>`,
                 iconSize: [0, 0],
               }),
             })
@@ -459,8 +458,10 @@ export function useRouteMap({
     })
 
     const group = L.layerGroup(layers).addTo(map)
+    const drawing = drawLine(mainLine.getElement?.())
 
     return () => {
+      drawing?.cancel()
       try {
         map.removeLayer(group)
       } catch {

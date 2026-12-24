@@ -1,4 +1,5 @@
 'use client'
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -224,7 +225,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
       }
     }
 
-    addNotification('Yorumunuz gönderildi! 💬', 'success')
+    addNotification('Yorumunuz gönderildi!', 'success')
     setRating(0)
     setComment('')
     setPhotoFile(null)
@@ -257,7 +258,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
       liked = true
     }
 
-    if (liked) addNotification('Beğendin 👍', 'success')
+    if (liked) addNotification('Beğendin', 'success')
 
     // Yorum sahibine bildirimi veritabanı tetikleyicisi ekler (supabase/sql/05)
     await fetchReviews()
@@ -289,7 +290,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
 
     if (error) { setError(error.message); setLoading(false); return }
 
-    addNotification('Yorum güncellendi ✅', 'success')
+    addNotification('Yorum güncellendi', 'success')
     cancelEditing()
     setLoading(false)
     await fetchReviews()
@@ -301,7 +302,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
     const { error } = await supabase.from('reviews').delete().eq('id', reviewId)
     if (error) { setError(error.message); return }
 
-    addNotification('Yorum silindi 🗑️', 'info')
+    addNotification('Yorum silindi', 'info')
     await fetchReviews()
   }
 
@@ -351,7 +352,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
       }
     }
 
-    addNotification('Yanıtınız eklendi 💬', 'success')
+    addNotification('Yanıtınız eklendi', 'success')
     setReplyInputs(prev => ({ ...prev, [reviewId]: '' }))
     setReplyPhotoFile(prev => ({ ...prev, [reviewId]: null }))
     setShowReplyInput(prev => ({ ...prev, [reviewId]: false }))
@@ -385,7 +386,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
 
     if (error) { setError(error.message); setLoading(false); return }
 
-    addNotification('Yanıt güncellendi ✅', 'success')
+    addNotification('Yanıt güncellendi', 'success')
     cancelEditingReply()
     setLoading(false)
     await fetchReviews()
@@ -397,7 +398,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
     const { error } = await supabase.from('review_replies').delete().eq('id', replyId)
     if (error) { setError(error.message); return }
 
-    addNotification('Yanıt silindi 🗑️', 'info')
+    addNotification('Yanıt silindi', 'info')
     await fetchReviews()
   }
 
@@ -433,26 +434,26 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
   }
 
   return (
-    <section className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-6 md:p-8 mt-8">
+    <section className="card-static p-6 md:p-8">
       {/* Üst Başlık ve Yan Yana Sekme (Tab) Butonları */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/10 pb-5 mb-6 gap-4">
-        <h2 className="text-2xl font-bold text-gray-100 flex items-center gap-2">
-          💬 Yorumlar
-          <span className="text-sm font-normal text-gray-400">({displayedReviews.length})</span>
+        <h2 className="font-serif text-2xl text-white flex items-center gap-2">
+          <Icon name="message" /> Yorumlar
+          {displayedReviews.length > 0 && <span className="font-sans text-sm text-gray-400">({displayedReviews.length})</span>}
         </h2>
 
-        {/* Sekme Butonları */}
-        <div className="flex p-1 bg-slate-950/70 rounded-2xl border border-white/10 backdrop-blur-md self-start sm:self-auto">
+        {/* Sekmeler yalnızca Google yorumu varsa anlamlı */}
+        {googleReviews.length > 0 && <div className="flex p-1 bg-slate-950/70 rounded-2xl border border-white/10 backdrop-blur-md self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setActiveTab('site')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 ${
               activeTab === 'site'
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-lg shadow-amber-500/10'
+                ? 'bg-secondary-500/20 text-secondary-300 border border-white/15 shadow-lg shadow-amber-500/10'
                 : 'text-gray-400 hover:text-white border border-transparent'
             }`}
           >
-            <span>✨</span> KeşifİST Yorumları ({siteReviews.length})
+            <span><Icon name="sparkles" /></span> Topluluk yorumları ({siteReviews.length})
           </button>
 
           <button
@@ -460,7 +461,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
             onClick={() => setActiveTab('google')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 ${
               activeTab === 'google'
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-lg shadow-amber-500/10'
+                ? 'bg-secondary-500/20 text-secondary-300 border border-white/15 shadow-lg shadow-amber-500/10'
                 : 'text-gray-400 hover:text-white border border-transparent'
             }`}
           >
@@ -469,10 +470,10 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
             </svg>
             Google Yorumları ({googleReviews.length})
           </button>
-        </div>
+        </div>}
       </div>
 
-      {/* Yorum Yap Formu (Sadece KeşifİST Yorumları sekmesinde görünür) */}
+      {/* Yorum Yap Formu (Sadece Topluluk yorumları sekmesinde görünür) */}
       {activeTab === 'site' && (
         user ? (
           <form onSubmit={handleSubmit} className="mb-8 bg-white/5 border border-white/10 rounded-xl p-4">
@@ -483,11 +484,12 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                   key={star}
                   type="button"
                   onClick={() => setRating(star)}
+ aria-label={`${star} yıldız`}
                   onMouseEnter={() => setHoverRating(star)}
                   onMouseLeave={() => setHoverRating(0)}
                   className={`text-2xl ${(hoverRating || rating) >= star ? 'text-yellow-400' : 'text-gray-600'}`}
                 >
-                  ★
+                  <Icon name="star" />
                 </button>
               ))}
               <span className="ml-2 text-sm text-gray-400">{rating > 0 ? `${rating} yıldız` : 'Puan ver'}</span>
@@ -502,7 +504,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
             />
 
             <label htmlFor="review-file" className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-200 rounded-full cursor-pointer hover:bg-gray-700 transition mb-3">
-              📷 Fotoğraf Ekle
+              <Icon name="camera" /> Fotoğraf Ekle
               <input
                 id="review-file"
                 type="file"
@@ -520,8 +522,8 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
           </form>
         ) : (
           <div className="mb-8 bg-white/5 border border-white/10 rounded-xl p-4 text-center">
-            <p className="text-gray-300">Yorum yapmak için giriş yapmalısınız.</p>
-            <a href="/giris" className="text-primary-400 hover:underline">Giriş Yap</a>
+            <p className="text-gray-200">Yorum yazmak ve fotoğraf eklemek için hesabına gir.</p>
+            <Link href="/giris" className="btn-secondary btn-sm mt-3">Giriş Yap</Link>
           </div>
         )
       )}
@@ -542,7 +544,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary-400 to-secondary-400 flex items-center justify-center text-white font-bold shrink-0">
                     {isGoogleReview ? (
-                      <span className="text-xs font-bold text-amber-300">G</span>
+                      <span className="text-xs font-bold text-secondary-300">G</span>
                     ) : profile?.avatar_url ? (
                       <img src={profile.avatar_url} alt="avatar" className="w-full h-full rounded-full object-cover" />
                     ) : (
@@ -553,9 +555,9 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-gray-100 flex items-center gap-2">
                         {isGoogleReview ? (
-                          <span className="text-amber-400 font-medium">Google Kullanıcısı</span>
+                          <span className="text-secondary-300 font-medium">Google Kullanıcısı</span>
                         ) : (
-                          <Link href={`/profil/${review.user_id}`} className="hover:text-primary-400 transition">
+                          <Link href={`/profil/${review.user_id}`} className="hover:text-white transition">
                             {profile?.username || 'Anonim'}
                           </Link>
                         )}
@@ -573,11 +575,12 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                               key={star}
                               type="button"
                               onClick={() => setEditingRating(star)}
+ aria-label={`${star} yıldız`}
                               onMouseEnter={() => setEditingHoverRating(star)}
                               onMouseLeave={() => setEditingHoverRating(0)}
                               className={`text-2xl ${(editingHoverRating || editingRating) >= star ? 'text-yellow-400' : 'text-gray-600'}`}
                             >
-                              ★
+                              <Icon name="star" />
                             </button>
                           ))}
                         </div>
@@ -591,9 +594,9 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                       <>
                         <div className="flex items-center gap-1 mt-1">
                           {[1, 2, 3, 4, 5].map(star => (
-                            <span key={star} className={star <= review.rating ? 'text-yellow-400' : 'text-gray-600'}>★</span>
+                            <span key={star} className={star <= review.rating ? 'text-yellow-400' : 'text-gray-600'}><Icon name="star" /></span>
                           ))}
-                          <span className="text-xs text-gray-400 ml-2">👍 {review.like_count || 0}</span>
+                          <span className="text-xs text-gray-400 ml-2"><Icon name="like" /> {review.like_count || 0}</span>
                         </div>
                         <p className="mt-2 text-gray-300">{review.comment}</p>
 
@@ -607,16 +610,16 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
 
                         <div className="flex items-center gap-3 mt-2 flex-wrap">
                           {!isGoogleReview && review.user_id !== user?.id && (
-                            <button onClick={() => handleLike(review.id)} className="text-sm text-gray-400 hover:text-primary-400">👍 Beğen</button>
+                            <button onClick={() => handleLike(review.id)} className="text-sm text-gray-400 hover:text-white"><Icon name="like" /> Beğen</button>
                           )}
                           {isOwner && (
                             <>
-                              <button onClick={() => startEditing(review)} className="text-sm text-gray-400 hover:text-blue-400">✏️ Düzenle</button>
-                              <button onClick={() => handleDelete(review.id)} className="text-sm text-gray-400 hover:text-red-400">🗑️ Sil</button>
+                              <button onClick={() => startEditing(review)} className="text-sm text-gray-400 hover:text-blue-400"><Icon name="pencil" /> Düzenle</button>
+                              <button onClick={() => handleDelete(review.id)} className="text-sm text-gray-400 hover:text-red-400"><Icon name="trash" /> Sil</button>
                             </>
                           )}
                           {!isGoogleReview && (
-                            <button onClick={() => setShowReplyInput(prev => ({ ...prev, [review.id]: !prev[review.id] }))} className="text-sm text-gray-400 hover:text-primary-400">💬 Yanıt ekle</button>
+                            <button onClick={() => setShowReplyInput(prev => ({ ...prev, [review.id]: !prev[review.id] }))} className="text-sm text-gray-400 hover:text-white"><Icon name="message" /> Yanıt ekle</button>
                           )}
                           <ReportModal targetType="review" targetId={review.id} />
                         </div>
@@ -663,12 +666,12 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
 
                                   <div className="flex items-center gap-3 mt-1 flex-wrap">
                                     {reply.user_id !== user?.id && (
-                                      <button onClick={() => handleReplyLike(reply.id)} className="text-xs text-gray-400 hover:text-primary-400">👍 {reply.like_count || 0}</button>
+                                      <button onClick={() => handleReplyLike(reply.id)} className="text-xs text-gray-400 hover:text-white"><Icon name="like" /> {reply.like_count || 0}</button>
                                     )}
                                     {isReplyOwner && (
                                       <>
-                                        <button onClick={() => startEditingReply(reply)} className="text-xs text-gray-400 hover:text-blue-400">✏️ Düzenle</button>
-                                        <button onClick={() => handleDeleteReply(reply.id)} className="text-xs text-gray-400 hover:text-red-400">🗑️ Sil</button>
+                                        <button onClick={() => startEditingReply(reply)} className="text-xs text-gray-400 hover:text-blue-400"><Icon name="pencil" /> Düzenle</button>
+                                        <button onClick={() => handleDeleteReply(reply.id)} className="text-xs text-gray-400 hover:text-red-400"><Icon name="trash" /> Sil</button>
                                       </>
                                     )}
                                     <ReportModal targetType="review" targetId={reply.id} />
@@ -690,7 +693,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                               className="input-field"
                             />
                             <label htmlFor={`reply-file-${review.id}`} className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-200 rounded-full cursor-pointer hover:bg-gray-700 transition">
-                              📷 Fotoğraf Ekle
+                              <Icon name="camera" /> Fotoğraf Ekle
                               <input
                                 id={`reply-file-${review.id}`}
                                 type="file"
@@ -701,7 +704,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                             </label>
                             {replyPhotoFile[review.id] && <span className="text-xs text-gray-400">{replyPhotoFile[review.id]?.name}</span>}
                             <div className="flex gap-2">
-                              <button onClick={() => handleAddReply(review.id)} disabled={loading} className="text-sm px-3 py-1 bg-primary-500 text-white rounded-full">Gönder</button>
+                              <button onClick={() => handleAddReply(review.id)} disabled={loading} className="text-sm px-3 py-1 bg-primary-500 text-ink-950 rounded-full">Gönder</button>
                               <button onClick={() => setShowReplyInput(prev => ({ ...prev, [review.id]: false }))} className="text-sm px-3 py-1 bg-gray-700 text-white rounded-full">İptal</button>
                             </div>
                           </div>
@@ -716,16 +719,9 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
         </div>
       ) : (
         <EmptyState
-          icon="💬"
-          title={activeTab === 'site' ? "Henüz KeşifİST yorumu yapılmamış" : "Henüz Google yorumu eklenmemiş"}
+          icon="message"
+          title={activeTab === 'site' ? "Henüz topluluk yorumu yok" : "Henüz Google yorumu eklenmemiş"}
           description={activeTab === 'site' ? "İlk yorumu sen yap ve deneyimini paylaş." : "Bu mekan için henüz Google Haritalar yorumu içe aktarılmadı."}
-          action={
-            activeTab === 'site' && !user ? (
-              <a href="/giris" className="px-6 py-3 bg-primary-500 text-white rounded-full hover:bg-primary-600 transition">
-                Giriş Yap
-              </a>
-            ) : null
-          }
         />
       )}
     </section>

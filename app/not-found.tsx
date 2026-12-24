@@ -1,33 +1,21 @@
+import { ScenePauser } from '@/components/home/ScenePauser'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { useId, type CSSProperties } from 'react'
 import { Compass, Home } from 'lucide-react'
-import { Gull, WAVE_PATH } from '@/components/home/IstanbulArt'
+import { WAVE_PATH } from '@/components/home/IstanbulArt'
 
 export const metadata: Metadata = {
   title: 'Sayfa bulunamadı | İstanbul Keşif Rehberi',
 }
 
-/* Yağmurlu & Sisli Boğaz Gecesi 404 Sahnesi (Sıfır JS · Saf SVG + CSS) */
-function BosphorusRain404Scene() {
+/* Sisli Boğaz gecesi ve fener */
+function FogLighthouseScene() {
   const uid = useId().replace(/:/g, '')
-
-  const drops = Array.from({ length: 28 }, (_, i) => ({
-    left: `${(i * 3.7) % 100}%`,
-    delay: `${(i * 0.16) % 1.4}s`,
-    dur: `${0.75 + (i % 4) * 0.12}s`,
-  }))
-
-  const ripples = [
-    { left: '16%', bottom: '22px', delay: '0s' },
-    { left: '34%', bottom: '44px', delay: '1.3s' },
-    { left: '54%', bottom: '18px', delay: '0.6s' },
-    { left: '72%', bottom: '36px', delay: '2.1s' },
-    { left: '86%', bottom: '24px', delay: '1.7s' },
-  ]
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+      <ScenePauser />
       {/* Gökyüzü: Sisli Boğaz Gecesi */}
       <div
         className="absolute inset-0"
@@ -36,35 +24,6 @@ function BosphorusRain404Scene() {
             'radial-gradient(70% 55% at 75% 65%, rgba(20, 168, 159, 0.18), rgba(255, 107, 74, 0.1) 45%, transparent 75%), linear-gradient(to bottom, #070c18 0%, #101a2e 45%, #1c2c4d 78%, #0a1020 100%)',
         }}
       />
-
-      {/* Yağmur damlaları */}
-      {drops.map((d, i) => (
-        <span
-          key={i}
-          className="scene-rain-drop absolute -top-8 h-9 w-[1.5px] rounded-full"
-          style={
-            {
-              left: d.left,
-              background: 'linear-gradient(to bottom, transparent, var(--color-secondary-200))',
-              opacity: 0.28,
-              '--dur': d.dur,
-              '--delay': d.delay,
-            } as CSSProperties
-          }
-        />
-      ))}
-
-      {/* Sis içinde alçaktan süzülen martılar */}
-      <div className="scene-gull opacity-65" style={{ top: '26%', '--dur': '36s', '--delay': '-10s' } as CSSProperties}>
-        <div className="bob">
-          <Gull width={38} />
-        </div>
-      </div>
-      <div className="scene-gull opacity-45" style={{ top: '38%', '--dur': '48s', '--delay': '-27s' } as CSSProperties}>
-        <div className="bob-slow">
-          <Gull width={26} delay={0.3} />
-        </div>
-      </div>
 
       {/* Sis Tabakası */}
       <div
@@ -139,22 +98,6 @@ function BosphorusRain404Scene() {
           }}
         />
 
-        {/* Suda genişleyen yağmur halkaları */}
-        {ripples.map((r, i) => (
-          <span
-            key={i}
-            className="scene-rain-ripple absolute h-3.5 w-12 -translate-x-1/2 rounded-full border"
-            style={
-              {
-                left: r.left,
-                bottom: r.bottom,
-                borderColor: 'rgba(95, 220, 207, 0.45)',
-                '--delay': r.delay,
-              } as CSSProperties
-            }
-          />
-        ))}
-
         {/* Ön dalga */}
         <svg
           viewBox="0 0 2880 60"
@@ -173,10 +116,10 @@ function BosphorusRain404Scene() {
 function HotTeaIcon() {
   return (
     <svg viewBox="0 0 100 124" width="76" aria-hidden="true" className="mx-auto select-none">
-      <g fill="none" stroke="var(--color-primary-300)" strokeWidth="2" strokeLinecap="round">
-        <path d="M40 46 Q33 34 41 22 T40 3" className="scene-steam" style={{ '--delay': '0s' } as CSSProperties} />
-        <path d="M50 43 Q58 31 49 19 T51 1" className="scene-steam" style={{ '--delay': '0.9s' } as CSSProperties} />
-        <path d="M60 46 Q53 35 61 23 T59 5" className="scene-steam" style={{ '--delay': '1.8s' } as CSSProperties} />
+      <g fill="none" stroke="var(--color-gray-300)" strokeWidth="2" strokeLinecap="round">
+        <path d="M40 46 Q33 34 41 22 T40 3" />
+        <path d="M50 43 Q58 31 49 19 T51 1" />
+        <path d="M60 46 Q53 35 61 23 T59 5" />
       </g>
       <ellipse cx="50" cy="112" rx="34" ry="6" fill="var(--color-gray-200)" />
       <ellipse cx="50" cy="111" rx="26" ry="3.8" fill="none" stroke="var(--color-secondary-400)" strokeWidth="1.2" />
@@ -197,17 +140,16 @@ function HotTeaIcon() {
 export default function NotFound() {
   return (
     <section className="relative isolate flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden px-4 py-16">
-      <BosphorusRain404Scene />
+      <FogLighthouseScene />
 
       <div className="glass-panel relative z-10 w-full max-w-lg p-8 text-center shadow-2xl sm:p-10 animate-[var(--animate-page-enter)]">
         <HotTeaIcon />
 
-        <p className="kicker mt-3 mb-2 justify-center">404 · Boğaz Sisi</p>
         <h1 className="display text-3xl text-white sm:text-5xl">
-          Bu rotada bir <span className="gradient-text-orange">durak</span> bulamadık
+          Bu rotada bir durak bulamadık
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-gray-300 sm:text-base">
-          Aradığın sayfa taşınmış ya da hiç var olmamış olabilir. Yağmur dinmeden sıcak bir çay eşliğinde rotayı yeniden çizelim.
+          Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

@@ -134,7 +134,7 @@ export default function SifreGuncellePage() {
         <div className="mb-5">
           <Link
             href="/giris"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-primary-300 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-white transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Giriş Sayfasına Dön</span>
@@ -143,12 +143,11 @@ export default function SifreGuncellePage() {
 
         <div className="glass-panel p-7 sm:p-9">
           <div className="text-center mb-7">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300 mb-4 shadow-[0_0_24px_rgba(255,107,74,0.2)]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 mb-4 shadow-[0_0_24px_rgba(255,107,74,0.2)]">
               <KeyRound className="w-6 h-6" strokeWidth={1.9} />
             </div>
-            <p className="kicker mb-2 justify-center">Hesap Güvenliği</p>
             <h1 className="display text-3xl sm:text-4xl text-white">
-              Yeni <span className="gradient-text-orange">Şifre Belirle</span>
+              Yeni Şifre Belirle
             </h1>
             <p className="text-gray-300 text-xs sm:text-sm mt-2 leading-relaxed">
               {mode === 'link'
@@ -168,7 +167,7 @@ export default function SifreGuncellePage() {
                 }}
                 className={`py-2 rounded-full transition-all cursor-pointer ${
                   mode === 'code'
-                    ? 'bg-primary-500 text-white shadow-sm'
+                    ? 'bg-primary-500 text-ink-950 shadow-sm'
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
@@ -182,7 +181,7 @@ export default function SifreGuncellePage() {
                 }}
                 className={`py-2 rounded-full transition-all cursor-pointer ${
                   mode === 'link'
-                    ? 'bg-primary-500 text-white shadow-sm'
+                    ? 'bg-primary-500 text-ink-950 shadow-sm'
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
@@ -218,7 +217,7 @@ export default function SifreGuncellePage() {
                       E-posta Adresi
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="reset-email"
                         type="email"
@@ -239,7 +238,7 @@ export default function SifreGuncellePage() {
                       Maildeki 6 Haneli Kod
                     </label>
                     <div className="relative">
-                      <Hash className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Hash className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="reset-code"
                         type="text"
@@ -264,7 +263,7 @@ export default function SifreGuncellePage() {
                   Yeni Şifre
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="new-password"
                     type={showSifre ? 'text' : 'password'}
@@ -293,7 +292,7 @@ export default function SifreGuncellePage() {
                   Yeni Şifre Tekrar
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="confirm-password"
                     type={showSifreTekrar ? 'text' : 'password'}

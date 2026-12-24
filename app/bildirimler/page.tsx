@@ -44,7 +44,7 @@ function EmptyMailboxIllustration() {
   return (
     <div className="relative mx-auto w-44 h-44 flex items-center justify-center select-none">
       {/* Arka plan yumuşak Boğaz parıltısı */}
-      <div className="absolute inset-4 rounded-full bg-primary-500/15 blur-2xl animate-pulse" />
+      <div className="absolute inset-4 rounded-full bg-secondary-500/15 blur-2xl animate-pulse" />
       <svg
         viewBox="0 0 200 200"
         fill="none"
@@ -340,13 +340,13 @@ export default function BildirimlerPage() {
     }
     if (type === 'warning') {
       return {
-        icon: <AlertTriangle className="w-5 h-5 text-gold-300" />,
+        icon: <AlertTriangle className="w-5 h-5 text-secondary-300" />,
         badgeBg: 'bg-gold-500/15 border-gold-400/30',
         label: 'Uyarı',
       }
     }
     return {
-      icon: <Info className="w-5 h-5 text-primary-300" />,
+      icon: <Info className="w-5 h-5 text-secondary-300" />,
       badgeBg: 'bg-primary-500/15 border-primary-400/30',
       label: 'Bilgi',
     }
@@ -386,15 +386,12 @@ export default function BildirimlerPage() {
         <div className="animate-[var(--animate-page-enter)]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
             <div>
-              <p className="kicker mb-2.5">
-                Anlık Güncellemeler {unreadCount > 0 && `· ${unreadCount} Yeni`}
-              </p>
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-primary-500/15 border border-primary-400/35 flex items-center justify-center text-primary-300 shadow-[0_0_24px_rgba(255,107,74,0.18)] shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shadow-[0_0_24px_rgba(255,107,74,0.18)] shrink-0">
                   <Bell className="w-5 h-5" strokeWidth={2} />
                 </div>
                 <h1 className="display text-4xl sm:text-5xl text-white">
-                  <span className="gradient-text-orange">Bildirimler</span>
+                  Bildirimler
                 </h1>
               </div>
               <p className="text-gray-300 text-xs sm:text-sm mt-2">
@@ -436,7 +433,7 @@ export default function BildirimlerPage() {
                 onClick={() => setFilter('all')}
                 className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-primary-500 text-white font-semibold shadow-sm'
+                    ? 'bg-primary-500 text-ink-950 font-semibold shadow-sm'
                     : 'text-gray-300 hover:text-white'
                 }`}
               >
@@ -447,7 +444,7 @@ export default function BildirimlerPage() {
                 onClick={() => setFilter('unread')}
                 className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   filter === 'unread'
-                    ? 'bg-primary-500 text-white font-semibold shadow-sm'
+                    ? 'bg-primary-500 text-ink-950 font-semibold shadow-sm'
                     : 'text-gray-300 hover:text-white'
                 }`}
               >
@@ -475,7 +472,7 @@ export default function BildirimlerPage() {
                     className={`group relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer flex items-start gap-3.5 backdrop-blur-md ${
                       notification.read
                         ? 'bg-[var(--color-ink-900)]/70 border-white/10 hover:border-white/20'
-                        : 'bg-gradient-to-r from-primary-500/[0.13] via-[var(--color-ink-900)] to-[var(--color-ink-900)] border-primary-400/40 shadow-[0_10px_30px_rgba(255,107,74,0.1)] hover:border-primary-400/60'
+                        : 'bg-gradient-to-r from-primary-500/[0.13] via-[var(--color-ink-900)] to-[var(--color-ink-900)] border-secondary-400/40 shadow-[0_10px_30px_rgba(255,107,74,0.1)] hover:border-white/35'
                     }`}
                   >
                     {/* Okunmamış nokta göstergesi */}
@@ -493,11 +490,11 @@ export default function BildirimlerPage() {
                     {/* İçerik */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
                           {style.label}
                         </span>
                         {!notification.read && (
-                          <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-500/20 text-primary-300 border border-primary-400/35">
+                          <span className="inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-full bg-secondary-500/20 text-secondary-300 border border-secondary-400/35">
                             Yeni
                           </span>
                         )}
@@ -511,7 +508,7 @@ export default function BildirimlerPage() {
                         {notification.message}
                       </p>
 
-                      <span className="inline-block text-[11px] text-gray-400 mt-2">
+                      <span className="inline-block text-xs text-gray-400 mt-2">
                         {formatRelativeTime(notification.created_at)}
                       </span>
                     </div>
@@ -542,7 +539,7 @@ export default function BildirimlerPage() {
           >
             <EmptyMailboxIllustration />
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-300 text-xs font-semibold mt-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-500/15 border border-white/15 text-secondary-300 text-xs font-semibold mt-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Posta Kutun Tertemiz</span>
             </div>

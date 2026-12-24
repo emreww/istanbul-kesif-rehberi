@@ -138,7 +138,7 @@ export function useRoutePlanner() {
         setLoadingCategories(true)
         const { data, error } = await supabase
           .from('categories')
-          .select('id, name, slug, icon')
+          .select('id, name, slug')
           .order('id')
 
         if (error) {
@@ -198,7 +198,6 @@ export function useRoutePlanner() {
             average_rating: Number(item.average_rating ?? 0),
             category_id: Number(item.category_id),
             category_name: selectedCategoryObj?.name,
-            category_icon: selectedCategoryObj?.icon ?? null,
             district: item.district || 'Diğer',
           }))
 
@@ -246,7 +245,7 @@ export function useRoutePlanner() {
     return () => {
       isCancelled = true
     }
-  }, [supabase, selectedCategoryId, selectedCategoryObj?.name, selectedCategoryObj?.icon])
+  }, [supabase, selectedCategoryId, selectedCategoryObj?.name])
 
   const categoryPlaces = useMemo(() => {
     if (!selectedCategoryId) return []
@@ -411,6 +410,34 @@ export function useRoutePlanner() {
   /* Handlerlar                                                        */
   /* ---------------------------------------------------------------- */
 
+  const [sampleError, setSampleError] = useState(false)
+  const loadSample = useCallback(
+    async (placeIds: string[], mode: TravelMode) => {
+      setSampleError(false)
+      const { data } = await supabase
+        .from('places')
+        .select('id, name, address, district, latitude, longitude, average_rating, category_id')
+        .eq('status', 'approved')
+        .in('id', placeIds)
+      const stops = placeIds
+        .map((id) => data?.find((row) => row.id === id))
+        .filter((row): row is NonNullable<typeof row> => !!row && row.latitude !== null && row.longitude !== null)
+        .map((row, i) => ({
+          id: `${row.id}-ornek`,
+          order: i + 1,
+          place: { ...row, latitude: Number(row.latitude), longitude: Number(row.longitude), average_rating: Number(row.average_rating ?? 0) } as Place,
+        }))
+      if (stops.length < 2) {
+        setSampleError(true)
+        return
+      }
+      setTravelMode(mode)
+      setStartFromUser(false)
+      setSelectedStops(stops)
+    },
+    [supabase]
+  )
+
   const handleRemoveStop = useCallback((index: number) => {
     setSelectedStops((prev) => {
       const filtered = prev.filter((_, i) => i !== index)
@@ -493,6 +520,7 @@ export function useRoutePlanner() {
     userLocation, isLocating, startFromUser, setStartFromUser, isRoutingLoading,
     routeResult, mapContainerRef, handleGetUserLocation, handleAddStop, selectedCategoryObj,
     categoryPlaces, routePoints, handleSortByProximity, handleRemoveStop, handleMoveStop,
+    loadSample, sampleError,
     handleFocusPlace, handleOpenInGoogleMaps, getLegBeforeStop, hasRoute,
   }
 }

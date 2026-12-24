@@ -1,104 +1,136 @@
 'use client'
 
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import KesifGlobe from '@/components/home/KesifGlobe'
+import dynamic from 'next/dynamic'
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
-type Phase = 'play' | 'fade' | 'gone'
+// three.js yalnızca burada ve yalnızca açılış oynayacaksa indirilir
+const KesifGlobe = dynamic(() => import('@/components/home/KesifGlobe'), { ssr: false })
+
+type Phase = 'idle' | 'play' | 'fade' | 'gone'
 
 const SEEN_KEY = 'kesfet-intro'
+/** Açılışın toplam üst sınırı 4 sn: oynatma + solma */
+const LIMIT_MS = 3650
+const FADE_MS = 300
+/** Dünya bu sürede çizilemezse (yavaş ağ ya da cihaz) açılış bırakılır */
+const READY_MS = 2000
 
-// Gizli modda ya da depolama kapalıyken erişim hata fırlatabilir
-function introSeen() {
+function storage(action: 'get' | 'set'): boolean {
+  // Gizli modda ya da depolama kapalıyken erişim hata fırlatabilir
   try {
+    if (action === 'set') sessionStorage.setItem(SEEN_KEY, '1')
     return sessionStorage.getItem(SEEN_KEY) === '1'
   } catch {
     return false
   }
 }
 
-function markIntroSeen() {
+/** Ekran kartı olmadan (yazılımla) çizen cihazlarda da false: açılış orada takılır ve süreyi aşar */
+function hasWebGL(): boolean {
   try {
-    sessionStorage.setItem(SEEN_KEY, '1')
-  } catch {}
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return !!gl
+  } catch {
+    return false
+  }
 }
 
-const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+/** three.js parçası inemez ya da sahne hata verirse sayfa etkilenmesin */
+class SilentBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onError()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 /**
- * /kesfet açılırken oynayan sinematik dünya animasyonu.
- * Kamera uzaydan İstanbul'a iner, ardından sayfa yumuşakça ortaya çıkar.
- *
- * skip=true (filtre / sayfalama gibi query parametreli açılışlar) animasyonu atlar,
- * böylece her filtre uygulandığında tekrar oynamaz.
+ * /kesfet'in dünya açılışı: oturumda bir kez, en fazla 4 sn. Layout'ta durur ki liste arkada yüklenirken oynasın.
+ * WebGL yoksa, hareket azaltma açıksa ya da filtreli bir adres açıldıysa hiç görünmez.
  */
-export default function KesfetIntro({ skip = false }: { skip?: boolean }) {
-  const [phase, setPhase] = useState<Phase>(skip ? 'gone' : 'play')
+export default function KesfetIntro() {
+  const [phase, setPhase] = useState<Phase>('idle')
+  const skipRef = useRef<HTMLButtonElement>(null)
+  const readyRef = useRef(false)
+  const startRef = useRef(0)
 
-  const finish = useCallback(() => {
-    setPhase((p) => (p === 'play' ? 'fade' : p))
+  const finish = useCallback(() => setPhase((p) => (p === 'play' ? 'fade' : p)), [])
+  const markReady = useCallback(() => {
+    readyRef.current = true
+    // Sahne kurulumu ana iş parçacığını tuttuysa zamanlayıcılar gecikir; süre burada da denetlenir
+    const elapsed = performance.now() - startRef.current
+    if (elapsed > READY_MS) finish()
+    return (LIMIT_MS - elapsed) / 1000
+  }, [finish])
+
+  useEffect(() => {
+    const blocked =
+      window.location.search !== '' || storage('get') || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !hasWebGL()
+    setPhase(blocked ? 'gone' : 'play')
   }, [])
 
-  // Oturumda bir kez oynar; hareket azaltma tercihi varsa hiç. Boyamadan önce karar verilir.
-  useIsomorphicLayoutEffect(() => {
-    if (skip) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || introSeen()) setPhase('gone')
-  }, [skip])
-
-  // Yalnızca gerçekten oynayıp bitince (ya da atlanınca) görüldü sayılır
   useEffect(() => {
-    if (phase === 'fade') markIntroSeen()
-  }, [phase])
-
-  // Oynarken sayfa kaymasın; yedek olarak 12 sn sonra her halükarda kapat
-  useEffect(() => {
-    if (phase === 'gone') return
-    const prev = document.body.style.overflow
+    if (phase !== 'play') return
+    storage('set')
+    startRef.current = performance.now()
+    const previousFocus = document.activeElement as HTMLElement | null
+    const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const safety = window.setTimeout(finish, 12000)
+    skipRef.current?.focus({ preventScroll: true })
+
+    const ready = window.setTimeout(() => !readyRef.current && finish(), READY_MS)
+    const limit = window.setTimeout(finish, LIMIT_MS)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') finish()
+      // Açılış sürerken odak arkadaki listeye kaçmasın
+      if (e.key === 'Tab') e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prev
-      window.clearTimeout(safety)
+      document.body.style.overflow = overflow
+      window.clearTimeout(ready)
+      window.clearTimeout(limit)
       window.removeEventListener('keydown', onKey)
+      previousFocus?.focus?.({ preventScroll: true })
     }
   }, [phase, finish])
 
-  // Solma bitince DOM'dan kaldır
   useEffect(() => {
     if (phase !== 'fade') return
-    const id = window.setTimeout(() => setPhase('gone'), 800)
+    const id = window.setTimeout(() => setPhase('gone'), FADE_MS)
     return () => window.clearTimeout(id)
   }, [phase])
 
-  if (phase === 'gone') return null
+  if (phase === 'idle' || phase === 'gone') return null
 
   return (
     <div
       role="dialog"
+      aria-modal="true"
       aria-label="İstanbul'a yaklaşan dünya animasyonu"
-      className={`fixed inset-0 z-[100] bg-[radial-gradient(ellipse_at_center,#12356b_0%,#0a2447_55%,#050f24_100%)] transition-opacity duration-700 ease-out ${
+      className={`fixed inset-0 z-[100] bg-[radial-gradient(ellipse_at_center,#12356b_0%,#0a2447_55%,#050f24_100%)] transition-opacity duration-300 ${
         phase === 'fade' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      <KesifGlobe intro onDone={finish} style={{ minHeight: 0 }} />
+      <SilentBoundary onError={finish}>
+        <KesifGlobe intro onReady={markReady} onDone={finish} style={{ minHeight: 0 }} />
+      </SilentBoundary>
 
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 3.8, duration: 0.8, ease: 'easeOut' }}
-        className="pointer-events-none absolute inset-x-0 bottom-[12%] text-center font-serif text-2xl sm:text-3xl text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
-      >
+      <p className="pointer-events-none absolute left-5 top-[max(1.6rem,env(safe-area-inset-top))] font-serif text-2xl sm:text-3xl text-white">
         İstanbul&apos;u keşfet
-      </motion.p>
+      </p>
 
       <button
+        ref={skipRef}
         type="button"
         onClick={finish}
-        className="absolute top-5 right-5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/85 backdrop-blur-sm hover:bg-white/20 hover:text-white transition-colors"
+        className="absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] min-h-[48px] rounded-control bg-white px-6 text-base font-semibold text-ink-950 shadow-lg transition-colors hover:bg-slate-200"
       >
         Atla
       </button>

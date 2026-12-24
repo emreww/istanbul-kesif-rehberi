@@ -23,6 +23,14 @@ const GROUPS = [
     ],
   },
   {
+    title: 'Kurumsal',
+    links: [
+      { href: '/hakkimizda', label: 'Hakkımızda' },
+      { href: '/iletisim', label: 'İletişim' },
+      { href: '/sss', label: 'Sık sorulan sorular' },
+    ],
+  },
+  {
     title: 'Yasal',
     links: [
       { href: '/gizlilik', label: 'Gizlilik' },
@@ -43,9 +51,9 @@ export default function Footer() {
   return (
     <footer className="relative z-10 bg-ink-950 text-slate-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-10">
-          <div className="col-span-2">
-            <p className="font-serif text-2xl text-white">İstanbul Keşif</p>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-10">
+          <div className="col-span-2 md:col-span-3 lg:col-span-2">
+            <p className="font-serif text-2xl text-white">İstanbul Keşif Rehberi</p>
             <p className="mt-3 text-sm leading-relaxed max-w-xs">
               39 ilçenin mekanlarını keşfet, puanla ve kendi rotanı çiz.
             </p>
@@ -56,7 +64,7 @@ export default function Footer() {
               <ul>
                 {group.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="inline-block py-1.5 text-sm hover:text-gold-300 transition-colors">
+                    <Link href={link.href} className="inline-block py-1.5 text-sm hover:text-white transition-colors">
                       {link.label}
                     </Link>
                   </li>
@@ -73,7 +81,7 @@ export default function Footer() {
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-gold-300"
+              className="underline underline-offset-2 hover:text-white"
             >
               © OpenStreetMap katkıcıları
             </a>

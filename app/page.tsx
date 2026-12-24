@@ -1,3 +1,4 @@
+import { guidePlaceCount } from '@/lib/places'
 import { unstable_cache } from 'next/cache'
 import { createPublicClient } from '@/lib/supabase/public'
 import Link from 'next/link'
@@ -22,8 +23,7 @@ import {
 import AnimatedBackground from '@/components/ui/AnimatedBackground'
 import AnimatedSection from '@/components/ui/AnimatedSection'
 import SearchBar from '@/components/search/SearchBar'
-import IstanbulWeather from '@/components/weather/IstanbulWeather'
-import SunsetPill from '@/components/home/SunsetPill'
+import CityNow from '@/components/home/CityNow'
 import { LANDMARKS } from '@/lib/landmarks'
 import FeaturedPlacesGrid, { type FeaturedPlace } from '@/components/home/FeaturedPlacesGrid'
 import { IstanbulScene } from '@/components/home/IstanbulScene'
@@ -86,7 +86,7 @@ const getHomeData = unstable_cache(
         .select('id, name, district, average_rating, total_reviews')
         .eq('status', 'approved')
         .in('id', LANDMARKS.map((landmark) => landmark.id)),
-      supabase.from('places').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
+      guidePlaceCount(supabase),
       supabase
         .from('audio_tours')
         .select('title, slug, description, district, estimated_duration_min, distance_km, tour_stops(audio_url)')
@@ -106,7 +106,7 @@ const getHomeData = unstable_cache(
       tourRes: { data: tourRes.data },
     }
   },
-  ['home-data'],
+  ['home-data-v2'],
   { revalidate: 600 }
 )
 
@@ -150,10 +150,8 @@ export default async function HomePage() {
           <IstanbulScene />
           <div className="relative z-10 max-w-7xl mx-auto px-4 pt-12 md:pt-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              <div className="lg:col-span-7 text-left space-y-7">
+              <div className="lg:col-span-7 text-left space-y-5">
                 <div className="animate-fade-up">
-                  <SunsetPill initialNow={Date.now()} />
-
                   <h1 className="text-5xl sm:text-5xl lg:text-7xl font-serif font-normal text-white leading-[1.22] tracking-tight">
                     Bugün nereye{' '}
                     <span className="inline-block pr-3 bg-gradient-to-r from-gold-300 via-primary-300 to-primary-400 bg-clip-text text-transparent italic drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)]">
@@ -161,8 +159,8 @@ export default async function HomePage() {
                     </span>
                   </h1>
 
-                  <p className="font-sans text-white/90 text-lg md:text-xl max-w-xl leading-relaxed mt-5 drop-shadow-[0_1px_8px_rgba(0,0,0,0.3)]">
-                    Boğaz'ın gizli seyir teraslarından tarihi yarımadanın saklı duraklarına kadar on binlerce mekanı keşfet ve kendi rotanı çiz.
+                  <p className="font-sans text-white/90 text-lg max-w-xl leading-relaxed mt-4">
+                    Boğaz'ın gizli seyir teraslarından tarihi yarımadanın saklı duraklarına kadar mekanları keşfet, kendi rotanı çiz.
                   </p>
                 </div>
 
@@ -170,38 +168,21 @@ export default async function HomePage() {
                   <SearchBar />
                 </div>
 
-                <div className="animate-fade-up [animation-delay:160ms]">
-                  <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                    <Link
-                      href="/kesfet"
-                      className="inline-flex items-center gap-2.5 min-h-12 rounded-xl bg-gradient-to-r from-primary-400 to-primary-500 text-slate-950 font-semibold text-sm px-7 py-3.5 shadow-lg shadow-primary-500/30 hover:from-primary-300 hover:to-primary-400 hover:-translate-y-0.5 transition-all duration-200"
-                    >
-                      <Compass className="w-4 h-4" strokeWidth={2.2} />
-                      <span>Mekanları Keşfet</span>
-                    </Link>
+                <CityNow initialNow={Date.now()} />
 
-                    <Link
-                      href="/route"
-                      className="inline-flex items-center gap-2.5 min-h-12 rounded-xl bg-white/10 border border-white/30 backdrop-blur-sm text-white font-medium text-sm px-6 py-3.5 hover:bg-white/20 hover:-translate-y-0.5 transition-all duration-200"
-                    >
-                      <Route className="w-4 h-4 text-white" strokeWidth={1.8} />
-                      <span>Rota Oluştur</span>
-                    </Link>
-
-                    <Link
-                      href="/yakinimda"
-                      className="inline-flex items-center gap-2 min-h-12 rounded-xl px-4 py-3.5 text-sm font-medium text-white/90 hover:text-white transition-colors"
-                    >
-                      <Navigation className="w-4 h-4 text-gold-300" strokeWidth={1.8} />
-                      <span>Yakınımdakiler</span>
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="animate-fade-up [animation-delay:240ms]">
-                  <div className="pt-1">
-                    <IstanbulWeather />
-                  </div>
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/yakinimda" className="action-chip !bg-ink-950/60">
+                    <Navigation className="w-4 h-4" strokeWidth={1.9} />
+                    Yakınımda
+                  </Link>
+                  <Link href="/route" className="action-chip !bg-ink-950/60">
+                    <Route className="w-4 h-4" strokeWidth={1.9} />
+                    Rota oluştur
+                  </Link>
+                  <Link href="/cark" className="action-chip !bg-ink-950/60 lg:hidden">
+                    <Compass className="w-4 h-4" strokeWidth={1.9} />
+                    Çarkı çevir
+                  </Link>
                 </div>
               </div>
 
@@ -216,14 +197,14 @@ export default async function HomePage() {
                     href="/cark"
                     className="absolute inset-0 flex flex-col items-center justify-center group cursor-pointer"
                   >
-                    <div className="w-[140px] h-[140px] rounded-full bg-gold-300/10 border border-gold-300/50 flex items-center justify-center group-hover:scale-110 group-hover:bg-gold-300/20 group-hover:border-gold-300 transition-all duration-300">
+                    <div className="w-[140px] h-[140px] rounded-full bg-gold-300/10 border border-gold-300/50 flex items-center justify-center group-hover:scale-105 group-hover:bg-gold-300/20 group-hover:border-white/30 transition-all duration-300">
                       <Compass
-                        className="w-40 h-40 text-gold-300 group-hover:rotate-270 transition-transform duration-800"
+                        className="w-40 h-40 text-gold-300 group-hover:rotate-90 transition-transform duration-500"
                         strokeWidth={1.4}
                       />
                     </div>
-                    <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#0c1f45]/80 px-5 py-2 text-xs font-semibold tracking-wider text-white group-hover:border-gold-300 group-hover:text-gold-300 transition-all">
-                      <span>Kararsızsan Çarkı Çevir</span>
+                    <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#0c1f45]/80 px-5 py-2 text-sm font-semibold text-white group-hover:border-white/30 group-hover:text-white transition-all">
+                      <span>Kararsızsan çarkı çevir</span>
                       <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
                     </span>
                   </Link>
@@ -238,13 +219,13 @@ export default async function HomePage() {
           {tour ? (
             <Link
               href={`/route/audio/${tour.slug}`}
-              className="group col-span-2 lg:row-span-2 flex flex-col sm:flex-row gap-5 rounded-2xl bg-white/[0.07] border border-gold-300/30 p-6 md:p-8 hover:bg-white/[0.11] hover:border-gold-300/60 transition-colors duration-200"
+              className="group col-span-2 lg:row-span-2 flex flex-col sm:flex-row gap-5 rounded-2xl bg-white/[0.07] border border-white/15 p-6 md:p-8 hover:bg-white/[0.11] hover:border-white/30 transition-colors duration-200"
             >
-              <span className="w-14 h-14 shrink-0 rounded-full bg-gold-300 text-ink-950 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <span className="w-14 h-14 shrink-0 rounded-full bg-secondary-300 text-ink-950 flex items-center justify-center group-hover:scale-105 transition-transform">
                 <Headphones className="w-6 h-6" strokeWidth={2} />
               </span>
               <span className="flex flex-col items-start">
-                <span className="text-sm font-medium text-gold-300">Sesli yürüyüş turu</span>
+                <span className="text-sm font-medium text-secondary-300">Sesli yürüyüş turu</span>
                 <span className="font-serif text-2xl md:text-3xl text-white leading-tight mt-1">{tour.title}</span>
                 <span className="text-sm text-slate-300 leading-relaxed mt-3">{tour.description}</span>
                 <span className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-200 mt-4">
@@ -255,7 +236,7 @@ export default async function HomePage() {
                   <span>{tour.estimated_duration_min} dakika</span>
                   {tour.distance_km && <span>{Number(tour.distance_km).toLocaleString('tr-TR')} km</span>}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300 mt-5">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-secondary-300 mt-5">
                   Turu başlat
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" strokeWidth={2} />
                 </span>
@@ -264,9 +245,9 @@ export default async function HomePage() {
           ) : (
             <Link
               href="/route"
-              className="group col-span-2 lg:row-span-2 flex flex-col sm:flex-row gap-5 rounded-2xl bg-white/[0.07] border border-gold-300/30 p-6 md:p-8 hover:bg-white/[0.11] hover:border-gold-300/60 transition-colors duration-200"
+              className="group col-span-2 lg:row-span-2 flex flex-col sm:flex-row gap-5 rounded-2xl bg-white/[0.07] border border-white/15 p-6 md:p-8 hover:bg-white/[0.11] hover:border-white/30 transition-colors duration-200"
             >
-              <span className="w-14 h-14 shrink-0 rounded-full bg-gold-300 text-ink-950 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <span className="w-14 h-14 shrink-0 rounded-full bg-secondary-300 text-ink-950 flex items-center justify-center group-hover:scale-105 transition-transform">
                 <Route className="w-6 h-6" strokeWidth={2} />
               </span>
               <span className="flex flex-col items-start">
@@ -274,7 +255,7 @@ export default async function HomePage() {
                 <span className="text-sm text-slate-300 leading-relaxed mt-3">
                   Görmek istediğin durakları seç, haritada sıraya diz. Günün planı yola çıkmadan hazır olsun.
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300 mt-5">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-secondary-300 mt-5">
                   Rota oluştur
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" strokeWidth={2} />
                 </span>
@@ -289,13 +270,13 @@ export default async function HomePage() {
             <span className="font-serif text-3xl md:text-4xl text-white">
               {totalPlacesCount.toLocaleString('tr-TR')}
             </span>
-            <span className="text-sm text-slate-300 mt-1">kayıtlı mekan</span>
+            <span className="text-sm text-slate-300 mt-1">keşfedilecek mekan</span>
           </Link>
           <Link
             href="/yakinimda"
             className="flex flex-col justify-center rounded-2xl bg-white/[0.07] border border-white/15 p-5 md:p-6 lg:col-span-2 hover:bg-white/[0.11] transition-colors duration-200"
           >
-            <span className="font-serif text-3xl md:text-4xl text-gold-300">39 ilçe</span>
+            <span className="font-serif text-3xl md:text-4xl text-white">39 ilçe</span>
             <span className="text-sm text-slate-300 mt-1">Sana en yakın olandan başla</span>
           </Link>
         </section>
@@ -312,7 +293,7 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/kesfet"
-                className="inline-flex shrink-0 items-center gap-1.5 py-2 text-sm font-semibold text-gold-300 hover:text-white transition-colors"
+                className="inline-flex shrink-0 items-center gap-1.5 py-2 text-sm font-semibold text-secondary-300 hover:text-white transition-colors"
               >
                 <span>Tümünü gör</span>
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -327,9 +308,9 @@ export default async function HomePage() {
                 <AnimatedSection key={cat.id} delay={index * 0.04} variant="up">
                   <Link
                     href={`/kesfet?kategori=${cat.slug}`}
-                    className="group flex flex-col items-center text-center rounded-2xl bg-white/[0.07] border border-white/15 p-5 hover:border-primary-400/70 hover:bg-white/[0.12] hover:-translate-y-1 transition-all duration-200"
+                    className="group flex flex-col items-center text-center rounded-2xl bg-white/[0.07] border border-white/15 p-5 hover:border-white/35 hover:bg-white/[0.12] transition-all duration-200"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-secondary-400/15 border border-secondary-300/30 flex items-center justify-center text-secondary-300 group-hover:bg-primary-500 group-hover:border-primary-400 group-hover:text-white group-hover:rotate-6 group-hover:scale-110 transition-all duration-200 mb-3">
+                    <div className="w-11 h-11 rounded-xl bg-secondary-400/15 border border-secondary-300/30 flex items-center justify-center text-secondary-300 transition-colors group-hover:bg-secondary-400/30 mb-3">
                       <IconComponent className="w-5 h-5" strokeWidth={1.8} />
                     </div>
                     <span className="font-medium text-sm text-slate-100 group-hover:text-white transition-colors">
@@ -352,7 +333,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/kesfet?kategori=tarihi-yer"
-              className="inline-flex shrink-0 items-center gap-1.5 py-2 text-sm font-semibold text-gold-300 hover:text-white transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 py-2 text-sm font-semibold text-secondary-300 hover:text-white transition-colors"
             >
               <span>Tarihi yerler</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />

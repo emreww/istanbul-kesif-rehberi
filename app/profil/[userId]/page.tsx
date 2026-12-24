@@ -1,3 +1,4 @@
+import BadgeMedal from '@/components/gamification/BadgeMedal'
 import type { Metadata } from 'next'
 import { ratingText } from '@/lib/rating'
 import type { CSSProperties } from 'react'
@@ -34,49 +35,6 @@ export async function generateMetadata({ params }: { params: Promise<{ userId: s
     path: `/profil/${userId}`,
     index: false,
   })
-}
-
-/* Yükselen Mercan, Turkuaz ve Altın Işık Tozları (Sıfır JS · Saf CSS) */
-function GoldenEmbers({ count = 20 }: { count?: number }) {
-  const palette = [
-    'var(--color-gold-300)',
-    'var(--color-primary-400)',
-    'var(--color-secondary-300)',
-  ]
-
-  const embers = Array.from({ length: count }, (_, i) => ({
-    left: `${(i * 19 + 7) % 96}%`,
-    bottom: `${(i * 11) % 35}%`,
-    size: 2.5 + (i % 3) * 1.3,
-    dur: `${4.2 + (i % 5) * 0.9}s`,
-    delay: `${(i * 0.43) % 4.5}s`,
-    drift: `${((i % 5) - 2) * 14}px`,
-    color: palette[i % palette.length],
-  }))
-
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
-      {embers.map((e, i) => (
-        <span
-          key={i}
-          className="scene-ember absolute rounded-full"
-          style={
-            {
-              left: e.left,
-              bottom: e.bottom,
-              width: e.size,
-              height: e.size,
-              backgroundColor: e.color,
-              boxShadow: `0 0 8px ${e.color}`,
-              '--dur': e.dur,
-              '--delay': e.delay,
-              '--drift': e.drift,
-            } as CSSProperties
-          }
-        />
-      ))}
-    </div>
-  )
 }
 
 /* Boş durum ince belli çay bardağı illüstrasyonu */
@@ -212,7 +170,6 @@ export default async function ProfilPage({
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-10 space-y-8 animate-[var(--animate-page-enter)]">
         {/* ÜST BÖLÜM: PROFİL BAŞLIĞI & GOLDEN EMBERS */}
         <div className="relative overflow-hidden rounded-3xl">
-          <GoldenEmbers count={18} />
           <div className="relative z-10">
             <ProfileHeader
               userId={userId}
@@ -246,14 +203,13 @@ export default async function ProfilPage({
         <section className="glass-panel relative overflow-hidden p-6 sm:p-7">
           <div className="flex items-center justify-between gap-4 pb-4 mb-6 hairline-b">
             <div>
-              <p className="kicker mb-1">Kaşif Başarıları</p>
               <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
                 <Award className="w-5 h-5 text-gold-300" strokeWidth={1.9} />
                 <span>Rozet Vitrini</span>
               </h2>
             </div>
             {badgesData.length > 0 && (
-              <span className="text-xs px-3 py-1 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-300 font-semibold">
+              <span className="text-xs px-3 py-1 rounded-full bg-secondary-500/15 border border-white/15 text-secondary-300 font-semibold">
                 {earnedIds.length} / {badgesData.length} Kazanıldı
               </span>
             )}
@@ -269,18 +225,18 @@ export default async function ProfilPage({
                     title={`${badge.name}: ${badge.description}`}
                     className={`rounded-2xl p-4 text-center flex flex-col items-center justify-between transition-all duration-300 ${
                       earned
-                        ? 'bg-gradient-to-b from-primary-500/15 via-[var(--color-ink-900)] to-[var(--color-ink-900)] border border-gold-400/45 shadow-[0_8px_28px_rgba(255,107,74,0.14)]'
+                        ? 'bg-gradient-to-b from-primary-500/15 via-[var(--color-ink-900)] to-[var(--color-ink-900)] border border-white/15 shadow-[0_8px_28px_rgba(255,107,74,0.14)]'
                         : 'glass-card opacity-80'
                     }`}
                   >
                     <div
                       className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-3 ${
                         earned
-                          ? 'bg-gold-400/20 border border-gold-300/45 shadow-[0_0_20px_rgba(255,197,61,0.2)]'
+                          ? 'bg-secondary-500/20 border border-white/15 shadow-[0_0_20px_rgba(255,197,61,0.2)]'
                           : 'bg-[var(--color-ink-950)]/70 border border-white/10 grayscale opacity-60'
                       }`}
                     >
-                      {badge.icon}
+                      <BadgeMedal criteria={badge.criteria_type} target={badge.criteria_value} earned={earned} size={44} />
                     </div>
 
                     <span className={`font-serif text-sm leading-snug ${earned ? 'text-white' : 'text-gray-400'}`}>
@@ -289,12 +245,12 @@ export default async function ProfilPage({
 
                     <div className="mt-2.5">
                       {earned ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary-300">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-secondary-300">
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Kazanıldı</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+                        <span className="inline-flex items-center gap-1 text-xs text-gray-400">
                           <Lock className="w-3 h-3" />
                           <span>Kilitli</span>
                         </span>
@@ -316,7 +272,6 @@ export default async function ProfilPage({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <section className="glass-panel p-6 sm:p-7">
             <div className="pb-4 mb-5 hairline-b">
-              <p className="kicker mb-1">Kaşif Özeti</p>
               <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />
                 <span>İstatistikler</span>
@@ -325,7 +280,7 @@ export default async function ProfilPage({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="glass-card p-4 text-center">
-                <div className="font-serif text-3xl text-primary-400">
+                <div className="font-serif text-3xl text-secondary-300">
                   {profile?.total_reviews || 0}
                 </div>
                 <div className="text-xs uppercase tracking-wider text-gray-400 mt-1">Yorum</div>
@@ -337,13 +292,13 @@ export default async function ProfilPage({
                 <div className="text-xs uppercase tracking-wider text-gray-400 mt-1">Favori</div>
               </div>
               <div className="glass-card p-4 text-center">
-                <div className="font-serif text-3xl text-gold-300">
+                <div className="font-serif text-3xl text-secondary-300">
                   {profile?.total_photos || 0}
                 </div>
                 <div className="text-xs uppercase tracking-wider text-gray-400 mt-1">Fotoğraf</div>
               </div>
               <div className="glass-card p-4 text-center">
-                <div className="font-serif text-3xl text-primary-300">
+                <div className="font-serif text-3xl text-secondary-300">
                   {profile?.total_ratings || 0}
                 </div>
                 <div className="text-xs uppercase tracking-wider text-gray-400 mt-1">Puanlama</div>
@@ -353,9 +308,8 @@ export default async function ProfilPage({
 
           <section className="glass-panel p-6 sm:p-7">
             <div className="pb-4 mb-5 hairline-b">
-              <p className="kicker mb-1">Kaydedilen Duraklar</p>
               <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
-                <Heart className="w-5 h-5 text-primary-400" strokeWidth={1.9} />
+                <Heart className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />
                 <span>Favori Mekanlar</span>
               </h2>
             </div>
@@ -369,20 +323,20 @@ export default async function ProfilPage({
                       className="glass-card group flex items-center justify-between p-3.5"
                     >
                       <div className="min-w-0">
-                        <div className="font-serif text-base text-white group-hover:text-primary-300 transition-colors truncate">
+                        <div className="font-serif text-base text-white group-hover:text-white transition-colors truncate">
                           {place.name}
                         </div>
                         <div className="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
                           <MapPin className="w-3 h-3 text-secondary-300 shrink-0" />
                           <span>{place.district || 'İstanbul'}</span>
                           <span>•</span>
-                          <span className="text-gold-300 font-semibold inline-flex items-center gap-0.5">
+                          <span className="text-secondary-300 font-semibold inline-flex items-center gap-0.5">
                             <Star className="w-3 h-3 fill-current" />
                             {ratingText(place.average_rating)}
                           </span>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-primary-400 shrink-0 ml-2 group-hover:translate-x-0.5 transition-transform" />
+                      <ArrowRight className="w-4 h-4 text-secondary-300 shrink-0 ml-2 group-hover:translate-x-0.5 transition-transform" />
                     </Link>
                   </li>
                 ))}
@@ -399,9 +353,8 @@ export default async function ProfilPage({
         {/* FOTOĞRAFLAR */}
         <section className="glass-panel p-6 sm:p-7">
           <div className="pb-4 mb-5 hairline-b">
-            <p className="kicker mb-1">Kaşif Kadrajı</p>
             <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
-              <Camera className="w-5 h-5 text-gold-300" strokeWidth={1.9} />
+              <Camera className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />
               <span>Fotoğraflar</span>
             </h2>
           </div>
@@ -420,9 +373,9 @@ export default async function ProfilPage({
                     <div className="p-3">
                       <Link
                         href={`/mekan/${place?.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-gray-100 hover:text-primary-300 transition-colors line-clamp-1"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-gray-100 hover:text-white transition-colors line-clamp-1"
                       >
-                        <MapPin className="w-3 h-3 text-primary-400 shrink-0" />
+                        <MapPin className="w-3 h-3 text-secondary-300 shrink-0" />
                         <span>{place?.name || 'Bilinmeyen Mekan'}</span>
                       </Link>
                       {photo.caption && (
@@ -444,7 +397,6 @@ export default async function ProfilPage({
         {/* YORUMLAR */}
         <section className="glass-panel p-6 sm:p-7">
           <div className="pb-4 mb-5 hairline-b">
-            <p className="kicker mb-1">Deneyim Notları</p>
             <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />
               <span>Yorumlar</span>
@@ -460,9 +412,9 @@ export default async function ProfilPage({
                     <div className="flex items-center justify-between gap-2">
                       <Link
                         href={`/mekan/${place?.id}`}
-                        className="font-serif text-base sm:text-lg text-white hover:text-primary-300 transition-colors inline-flex items-center gap-1.5"
+                        className="font-serif text-base sm:text-lg text-white hover:text-white transition-colors inline-flex items-center gap-1.5"
                       >
-                        <MapPin className="w-4 h-4 text-primary-400 shrink-0" />
+                        <MapPin className="w-4 h-4 text-secondary-300 shrink-0" />
                         <span>{place?.name || 'Bilinmeyen Mekan'}</span>
                       </Link>
                       <span className="text-xs text-gray-400 shrink-0">
@@ -476,7 +428,7 @@ export default async function ProfilPage({
                           key={star}
                           className={`w-3.5 h-3.5 ${
                             star <= review.rating
-                              ? 'text-gold-400 fill-gold-400'
+                              ? 'text-secondary-300 fill-gold-400'
                               : 'text-gray-700'
                           }`}
                         />

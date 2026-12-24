@@ -1,5 +1,5 @@
 // JSON-LD yapılandırılmış veri (structured data) üretici
-// Google zengin sonuçlarında (Rich Snippets) mekanların ⭐ puanlarla görünmesini sağlar
+// Google zengin sonuçlarında (Rich Snippets) mekanların puanlarla görünmesini sağlar
 
 import { SITE_URL } from '@/lib/site'
 

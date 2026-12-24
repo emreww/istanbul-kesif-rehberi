@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { AuditEntry, AuditAction } from '@/lib/admin/audit'
 import { RoleBadge } from '@/components/admin/RoleBadge'
@@ -26,15 +27,15 @@ const ACTION_LABEL: Record<AuditAction, string> = {
   export_csv: 'CSV dışa aktarıldı',
 }
 
-const ACTION_ICON: Record<string, string> = {
-  approve_place: '✅', reject_place: '❌', delete_place: '🗑️',
-  bulk_approve_places: '✅', bulk_reject_places: '❌',
-  delete_review: '🗑️', bulk_delete_reviews: '🗑️',
-  delete_photo: '🗑️', bulk_delete_photos: '🗑️',
-  ban_user: '⛔', unban_user: '🔓', delete_user: '🗑️',
-  approve_ownership: '✅', reject_ownership: '❌',
-  close_report: '📁', reopen_report: '🔄', delete_report: '🗑️',
-  bulk_close_reports: '📁', export_csv: '📥',
+const ACTION_ICON: Record<string, IconName> = {
+  approve_place: 'success', reject_place: 'error', delete_place: 'trash',
+  bulk_approve_places: 'success', bulk_reject_places: 'error',
+  delete_review: 'trash', bulk_delete_reviews: 'trash',
+  delete_photo: 'trash', bulk_delete_photos: 'trash',
+  ban_user: 'ban', unban_user: 'unlock', delete_user: 'trash',
+  approve_ownership: 'success', reject_ownership: 'error',
+  close_report: 'archive', reopen_report: 'refresh', delete_report: 'trash',
+  bulk_close_reports: 'archive', export_csv: 'download',
 }
 
 function timeAgo(iso: string): string {
@@ -58,7 +59,7 @@ export function AuditLogTab({
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            📋 İşlem Geçmişi
+            <Icon name="list" /> İşlem Geçmişi
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-gray-300 font-semibold">
               {entries.length} kayıt
             </span>
@@ -71,7 +72,7 @@ export function AuditLogTab({
           type="button" onClick={onRefresh} disabled={loading}
           className="px-4 py-2 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-gray-200 hover:bg-white/15 transition cursor-pointer disabled:opacity-50"
         >
-          🔄 Yenile
+          <Icon name="refresh" /> Yenile
         </button>
       </div>
 
@@ -81,7 +82,7 @@ export function AuditLogTab({
         </div>
       ) : entries.length === 0 ? (
         <div className="text-center py-16 rounded-3xl border border-dashed border-white/10 bg-white/[0.02]">
-          <div className="text-5xl mb-3 opacity-80">📋</div>
+          <div className="text-5xl mb-3 opacity-80"><Icon name="list" /></div>
           <h4 className="text-base font-bold text-gray-200">Henüz işlem yok</h4>
           <p className="text-sm text-gray-500 mt-1">Panel üzerinden yapılan ilk işlem burada görünecek.</p>
         </div>
@@ -98,7 +99,7 @@ export function AuditLogTab({
                 className="relative flex gap-3"
               >
                 <div className="shrink-0 w-11 h-11 rounded-xl bg-slate-900 border border-white/10 flex items-center justify-center text-lg relative z-10 shadow-md">
-                  {ACTION_ICON[e.action] ?? '•'}
+                  <Icon name={ACTION_ICON[e.action] ?? 'list'} />
                 </div>
                 <div className="flex-1 bg-white/[0.03] hover:bg-white/[0.05] rounded-xl p-3 border border-white/5 transition">
                   <div className="flex items-start justify-between gap-2 flex-wrap">

@@ -25,7 +25,7 @@ export default function RoutePlannerPage() {
       <button
         type="button"
         onClick={() => setIsSidebarOpen((prev) => !prev)}
-        className="hidden md:flex my-auto -ml-3 z-30 h-11 w-7 bg-[var(--color-ink-900)] text-gray-300 hover:text-primary-300 rounded-r-xl border border-white/15 items-center justify-center shadow-lg transition shrink-0 cursor-pointer"
+        className="hidden md:flex my-auto -ml-3 z-30 h-11 w-7 bg-[var(--color-ink-900)] text-gray-300 hover:text-white rounded-r-xl border border-white/15 items-center justify-center shadow-lg transition shrink-0 cursor-pointer"
         title={isSidebarOpen ? 'Paneli Gizle' : 'Paneli Göster'}
         aria-label={isSidebarOpen ? 'Paneli Gizle' : 'Paneli Göster'}
       >
@@ -37,7 +37,7 @@ export default function RoutePlannerPage() {
         <div ref={mapContainerRef} className="w-full h-full" />
 
         <div className="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5 pointer-events-none">
-          <div className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-gray-100 border border-white/15 shadow-lg flex items-center gap-2 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
+          <div className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-100 border border-white/15 shadow-lg flex items-center gap-2 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
             <span
               className={`w-2 h-2 rounded-full ${
                 selectedCategoryId ? 'bg-secondary-400 animate-pulse' : 'bg-gray-500'
@@ -46,26 +46,26 @@ export default function RoutePlannerPage() {
             <span>
               {selectedCategoryId
                 ? `${categoryPlaces.length} Mekan (${selectedCategoryObj?.name || 'Kategori'})`
-                : 'Kategori Seçilmedi'}
+                : 'Kategori seçilmedi'}
             </span>
           </div>
 
           {isRoutingLoading && (
-            <div className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-primary-300 border border-primary-400/35 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-primary-400" />
+            <div className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-secondary-300 border border-secondary-400/35 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-secondary-300" />
               <span>Rota Hesaplanıyor...</span>
             </div>
           )}
 
           {!isRoutingLoading && routeResult?.approximate && (
-            <div className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-gold-200 border border-gold-400/35 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
-              <TriangleAlert className="w-3.5 h-3.5 text-gold-300" />
+            <div className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-secondary-300 border border-white/15 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
+              <TriangleAlert className="w-3.5 h-3.5 text-secondary-300" />
               <span>Yol verisine ulaşılamadı, kuş uçuşu gösteriliyor</span>
             </div>
           )}
 
           {!isRoutingLoading && routeResult && !routeResult.approximate && routeResult.mode === 'transit' && (
-            <div className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-secondary-200 border border-secondary-400/35 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
+            <div className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-secondary-200 border border-secondary-400/35 shadow-lg flex items-center gap-1.5 pointer-events-auto bg-[var(--color-ink-950)]/90 backdrop-blur-md">
               <TrainFront className="w-3.5 h-3.5 text-secondary-300" />
               <span>Toplu taşıma süresi tahminidir</span>
             </div>

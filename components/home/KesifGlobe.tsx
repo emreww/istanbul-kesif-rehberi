@@ -13,6 +13,8 @@ type Props = {
   style?: CSSProperties
   /** true ise sinematik açılış animasyonu oynar (uzaktan Türkiye'ye iniş + pin düşüşü) */
   intro?: boolean
+  /** ilk kare çizilince çağrılır; açılış için kalan süreyi (sn) döndürebilir */
+  onReady?: () => number | void
   /** intro bittiğinde bir kez çağrılır */
   onDone?: () => void
 }
@@ -25,6 +27,9 @@ const T_APPROACH1 = 4.0 // kamera Türkiye üzerinde
 const T_DROP0 = 3.85 // pin düşmeye başlar
 const T_IMPACT = 4.7 // pin yere çarpar
 const T_END = 5.9 // animasyon biter
+/** 5,9 sn'lik kurgu, kurulumdan arta kalan süreye sığacak şekilde hızlandırılır (sn) */
+const INTRO_MIN = 1.8
+const INTRO_MAX = 2.8
 
 const PALETTE = [0xffc857, 0x4cc9f0, 0x2ec4b6, 0xff7b54, 0xb5838d]
 
@@ -32,6 +37,7 @@ const TURKEY = { lat: 39.1, lon: 34.2 }
 const ISTANBUL = { lat: 41.01, lon: 28.97 }
 const DELTA = 0.72
 const DETAIL = 52 // Akıcı performans için ideal üçgen yoğunluğu (~56 bin üçgen)
+const INTRO_DETAIL = 36 // Açılışta kurulum süresini yarıya indirir
 
 const TR_BOUNDS = { minLat: 34.0, maxLat: 44.0, minLon: 24.0, maxLon: 46.0 }
 
@@ -346,7 +352,8 @@ function createScene(
   world: WorldData,
   intro: boolean,
   reduce: boolean,
-  done: () => void
+  done: () => void,
+  onReady: () => number | void
 ) {
   const textures: THREE.Texture[] = []
   const dotTex = softDot(0.35)
@@ -361,7 +368,7 @@ function createScene(
     antialias: true,
     powerPreference: 'high-performance',
   })
-  const pr = Math.min(window.devicePixelRatio || 1, 2)
+  const pr = Math.min(window.devicePixelRatio || 1, intro ? 1.5 : 2)
   renderer.setPixelRatio(pr)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -457,7 +464,7 @@ function createScene(
   const elevAt = (v: THREE.Vector3) =>
     elevFrom(cover(latOf(v), lonOf(v)), mountainNoise(v))
 
-  let base: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, DETAIL)
+  let base: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, intro ? INTRO_DETAIL : DETAIL)
   base.deleteAttribute('normal')
   base.deleteAttribute('uv')
   base = mergeVertices(base, 1e-5)
@@ -1293,13 +1300,21 @@ function createScene(
   let raf = 0
   let visible = true
   let finished = false
+  let ready = false
+  let speed = 1
   const clock = new THREE.Clock()
   const frame = () => {
     raf = requestAnimationFrame(frame)
-    const t = clock.getElapsedTime()
-    if (!visible) return
+    const t = clock.getElapsedTime() * speed
+    if (!visible || document.hidden) return
     update(t)
     composer.render()
+    if (!ready) {
+      ready = true
+      const left = onReady()
+      if (intro) speed = T_END / clamp(left ?? INTRO_MAX, INTRO_MIN, INTRO_MAX)
+      clock.start()
+    }
 
     if (intro && !finished && t >= T_END) {
       finished = true
@@ -1337,13 +1352,15 @@ function createScene(
 /* ------------------------------------------------------------------ */
 /*  Bileşen                                                            */
 /* ------------------------------------------------------------------ */
-export default function KesifGlobe({ className = '', style, intro = false, onDone }: Props) {
+export default function KesifGlobe({ className = '', style, intro = false, onDone, onReady }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const onDoneRef = useRef(onDone)
+  const onReadyRef = useRef(onReady)
 
   useEffect(() => {
     onDoneRef.current = onDone
-  }, [onDone])
+    onReadyRef.current = onReady
+  }, [onDone, onReady])
 
   useEffect(() => {
     const el = mountRef.current
@@ -1355,7 +1372,7 @@ export default function KesifGlobe({ className = '', style, intro = false, onDon
     buildWorldData()
       .then((world) => {
         if (disposed) return
-        teardown = createScene(el, world, intro, reduce, () => onDoneRef.current?.())
+        teardown = createScene(el, world, intro, reduce, () => onDoneRef.current?.(), () => onReadyRef.current?.())
       })
       .catch(() => {
         if (!disposed) onDoneRef.current?.()

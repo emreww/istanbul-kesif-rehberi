@@ -52,7 +52,7 @@ export function UsersTab({ panel }: { panel: AdminPanel }) {
                   <td className="p-4 text-right">
                     <button type="button" onClick={() => handleDeleteUser(profile.id)} disabled={deletingUserId === profile.id}
                       className="px-3 py-1.5 bg-rose-500/15 text-rose-300 border border-rose-500/30 rounded-full text-xs font-semibold hover:bg-rose-500/25 transition disabled:opacity-50 cursor-pointer whitespace-nowrap">
-                      {deletingUserId === profile.id ? 'Siliniyor...' : '🗑️ Sil'}
+                      {deletingUserId === profile.id ? 'Siliniyor...' : 'Sil'}
                     </button>
                   </td>
                   <td className="p-4 text-right">
@@ -74,7 +74,7 @@ export function UsersTab({ panel }: { panel: AdminPanel }) {
           </table>
         </div>
       ) : (
-        <EmptyState icon="👥" title="Kullanıcı Yok" description="Kullanıcı bulunamadı." />
+        <EmptyState icon="users" title="Kullanıcı Yok" description="Kullanıcı bulunamadı." />
       )}
     </motion.div>
   )

@@ -1,5 +1,7 @@
 'use client'
 
+import { guidePlaceCount } from '@/lib/places'
+import { ScenePauser } from '@/components/home/ScenePauser'
 import { ratingText, ratingSuffix } from '@/lib/rating'
 import { useState, useEffect, useMemo, useRef, useCallback, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -15,7 +17,6 @@ import {
   Star,
   MapPin,
   Trash2,
-  Lock,
   Copy,
   Check,
   X,
@@ -31,7 +32,6 @@ interface WheelItem {
   address: string
   average_rating: number
   category_name?: string
-  category_icon?: string
 }
 
 /* Boğaz Gecesi uyumlu canlı çark dilim renkleri */
@@ -49,6 +49,9 @@ const RENKLER = [
   '#db2777', // Gül Kurusu
   '#2563eb', // Kraliyet Mavisi
 ]
+
+/** Sunucu ve tarayıcı trigonometride son basamakta ayrışır; yuvarlamak hydration uyarısını önler */
+const round3 = (n: number) => Math.round(n * 1000) / 1000
 
 const SPIN_DURATION_MS = 5000
 
@@ -68,7 +71,8 @@ function FortuneCompassScene() {
   ]
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden select-none">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden select-none opacity-60 [mask-image:linear-gradient(to_bottom,transparent_25%,black_45%)]">
+      <ScenePauser />
       {/* Derin gece mavisi + mercan & turkuaz ambient parlama */}
       <div
         className="absolute inset-0"
@@ -111,10 +115,10 @@ function FortuneCompassScene() {
               return (
                 <line
                   key={deg}
-                  x1={400 + r1 * Math.cos(rad)}
-                  y1={400 + r1 * Math.sin(rad)}
-                  x2={400 + r2 * Math.cos(rad)}
-                  y2={400 + r2 * Math.sin(rad)}
+                  x1={round3(400 + r1 * Math.cos(rad))}
+                  y1={round3(400 + r1 * Math.sin(rad))}
+                  x2={round3(400 + r2 * Math.cos(rad))}
+                  y2={round3(400 + r2 * Math.sin(rad))}
                   stroke={isMajor ? 'var(--color-gold-300)' : 'var(--color-secondary-300)'}
                   strokeWidth={isMajor ? '1.6' : '0.8'}
                 />
@@ -224,8 +228,10 @@ class WheelSoundFX {
 const soundFX = new WheelSoundFX()
 
 function launchConfetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const count = window.innerWidth < 768 ? 24 : 60
   const colors = ['#ff6b4a', '#2cc4b8', '#ffc53d', '#ff9a85', '#5fdccf', '#fde68a']
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < count; i++) {
     const el = document.createElement('div')
     el.style.position = 'fixed'
     el.style.top = '40%'
@@ -253,7 +259,7 @@ function launchConfetti() {
         },
       ],
       {
-        duration: 1400 + Math.random() * 600,
+        duration: 900 + Math.random() * 500,
         easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
       }
     ).onfinish = () => el.remove()
@@ -292,12 +298,12 @@ export default function CarkPage() {
   const handleShare = async () => {
     if (!selectedItem) return
     const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/mekan/${selectedItem.id}` : ''
-    const shareText = `İstanbul Keşif Çarkı bugün bize burayı seçti: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}! Sen de çevir ve keşfet:`
+    const shareText = `İstanbul Keşif Rehberi Çarkı bugün bize burayı seçti: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}! Sen de çevir ve keşfet:`
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `İstanbul Keşif Çarkı: ${selectedItem.name}`,
+          title: `İstanbul Keşif Rehberi Çarkı: ${selectedItem.name}`,
           text: shareText,
           url: shareUrl,
         })
@@ -312,7 +318,7 @@ export default function CarkPage() {
   const copyToClipboard = () => {
     if (!selectedItem) return
     const shareUrl = `${window.location.origin}/mekan/${selectedItem.id}`
-    const text = `İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}\n${shareUrl}`
+    const text = `İstanbul Keşif Rehberi Çarkı Şanslı Mekan: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}\n${shareUrl}`
     navigator.clipboard.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2500)
@@ -331,7 +337,7 @@ export default function CarkPage() {
           .from('wheel_slots')
           .select(`
             id,
-            places ( id, name, address, average_rating, categories(name, icon) )
+            places ( id, name, address, average_rating, categories(name, slug) )
           `)
           .eq('user_id', user.id)
           .order('created_at', { ascending: true })
@@ -344,7 +350,7 @@ export default function CarkPage() {
             name: string
             address: string
             average_rating: number
-            categories?: { name?: string; icon?: string } | { name?: string; icon?: string }[]
+            categories?: { name?: string; slug?: string } | { name?: string; slug?: string }[]
           } | null
           if (p) {
             const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories
@@ -354,7 +360,6 @@ export default function CarkPage() {
               address: p.address,
               average_rating: p.average_rating,
               category_name: cat?.name || undefined,
-              category_icon: cat?.icon || undefined,
             })
           }
         })
@@ -406,21 +411,16 @@ export default function CarkPage() {
   }, [wheelItems, isSpinning, rotation])
 
   const removeItem = async (placeId: string) => {
-    if (!user) return
-    await supabase.from('wheel_slots').delete().eq('user_id', user.id).eq('place_id', placeId)
+    if (user) await supabase.from('wheel_slots').delete().eq('user_id', user.id).eq('place_id', placeId)
     setWheelItems((prev) => prev.filter((item) => item.id !== placeId))
     router.refresh()
   }
 
+  // Ziyaretçi de deneyebilir; çark yalnızca üyede veritabanına yazılır
   const createRandomWheel = async () => {
-    if (!user) return
     setIsRandomLoading(true)
     try {
-      const { count } = await supabase
-        .from('places')
-        .select('id', { count: 'exact', head: true })
-        .not('category_id', 'in', EXCLUDED_FILTER_VALUE)
-        .eq('status', 'approved')
+      const { count } = await guidePlaceCount(supabase)
 
       const totalCount = count ?? 0
       if (totalCount < 2) return
@@ -438,7 +438,7 @@ export default function CarkPage() {
             .from('places')
             .select(`
               id, name, address, average_rating,
-              categories ( name, icon )
+              categories ( name, slug )
             `)
             .not('category_id', 'in', EXCLUDED_FILTER_VALUE)
             .eq('status', 'approved')
@@ -452,6 +452,7 @@ export default function CarkPage() {
         .filter((item): item is NonNullable<typeof item> => item !== null)
 
       if (randomPlaces.length >= 2) {
+        if (user) {
         await supabase.from('wheel_slots').delete().eq('user_id', user.id)
         const slots = randomPlaces.map((place, index) => ({
           user_id: user.id,
@@ -460,6 +461,7 @@ export default function CarkPage() {
           position: index,
         }))
         await supabase.from('wheel_slots').insert(slots)
+        }
 
         const items: WheelItem[] = randomPlaces.map((p) => {
           const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories
@@ -467,9 +469,8 @@ export default function CarkPage() {
             id: p.id,
             name: p.name,
             address: p.address,
-            average_rating: p.average_rating || 5,
+            average_rating: p.average_rating,
             category_name: cat?.name,
-            category_icon: cat?.icon,
           }
         })
 
@@ -483,6 +484,15 @@ export default function CarkPage() {
     }
   }
 
+  // Ziyaretçiyi boş çarkla karşılama
+  const guestFilledRef = useRef(false)
+  useEffect(() => {
+    if (loadingUser || user || guestFilledRef.current) return
+    guestFilledRef.current = true
+    void createRandomWheel()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadingUser, user])
+
   const renderWheelSegments = () => {
     if (wheelItems.length === 0) return null
 
@@ -491,13 +501,13 @@ export default function CarkPage() {
       const endAngle = startAngle + sliceAngle
       const largeArc = sliceAngle > 180 ? 1 : 0
 
-      const x1 = center + radius * Math.cos((startAngle * Math.PI) / 180)
-      const y1 = center + radius * Math.sin((startAngle * Math.PI) / 180)
-      const x2 = center + radius * Math.cos((endAngle * Math.PI) / 180)
-      const y2 = center + radius * Math.sin((endAngle * Math.PI) / 180)
+      const x1 = round3(center + radius * Math.cos((startAngle * Math.PI) / 180))
+      const y1 = round3(center + radius * Math.sin((startAngle * Math.PI) / 180))
+      const x2 = round3(center + radius * Math.cos((endAngle * Math.PI) / 180))
+      const y2 = round3(center + radius * Math.sin((endAngle * Math.PI) / 180))
 
-      const pinX = center + (radius - 8) * Math.cos((startAngle * Math.PI) / 180)
-      const pinY = center + (radius - 8) * Math.sin((startAngle * Math.PI) / 180)
+      const pinX = round3(center + (radius - 8) * Math.cos((startAngle * Math.PI) / 180))
+      const pinY = round3(center + (radius - 8) * Math.sin((startAngle * Math.PI) / 180))
 
       const pathData = [
         `M ${center} ${center}`,
@@ -534,8 +544,8 @@ export default function CarkPage() {
     return wheelItems.map((item, index) => {
       const midAngle = index * sliceAngle + sliceAngle / 2
       const labelRadius = radius * 0.62
-      const x = center + labelRadius * Math.cos((midAngle * Math.PI) / 180)
-      const y = center + labelRadius * Math.sin((midAngle * Math.PI) / 180)
+      const x = round3(center + labelRadius * Math.cos((midAngle * Math.PI) / 180))
+      const y = round3(center + labelRadius * Math.sin((midAngle * Math.PI) / 180))
 
       const displayName = item.name.length > 14 ? item.name.substring(0, 13) + '..' : item.name
 
@@ -565,8 +575,8 @@ export default function CarkPage() {
     return (
       <div className="relative flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] gap-4 bg-[var(--color-ink-950)]">
         <FortuneCompassScene />
-        <div className="relative z-10 w-12 h-12 rounded-full border-4 border-primary-500/20 border-t-primary-500 animate-spin" />
-        <p className="relative z-10 text-gray-300 font-medium text-sm">Pusula kalibre ediliyor...</p>
+        <div className="relative z-10 w-12 h-12 rounded-full border-4 border-secondary-400/20 border-t-primary-500 animate-spin" />
+        <p className="relative z-10 text-gray-300 font-medium text-sm">Çark hazırlanıyor</p>
       </div>
     )
   }
@@ -578,22 +588,27 @@ export default function CarkPage() {
       <div className="relative z-10 max-w-6xl mx-auto px-4 pt-10">
         {/* ÜST BAŞLIK ALANI */}
         <div className="text-center mb-10 animate-[var(--animate-page-enter)]">
-          <p className="kicker mb-2.5 justify-center">Kararsız Kalanlara Özel</p>
           <h1 className="display text-4xl sm:text-5xl md:text-6xl text-white">
-            İstanbul <span className="gradient-text-orange">Keşif Çarkı</span>
+            Kararsızsan çarkı çevir
           </h1>
           <p className="text-sm sm:text-base text-gray-300 mt-3 max-w-xl mx-auto leading-relaxed">
-            Nereye gideceğine karar veremiyor musun? Pusulanı çevir, akşamki durağını İstanbul belirlesin.
+            Pusulayı döndür, sıradaki durağını İstanbul seçsin.
           </p>
         </div>
 
-        {user ? (
+        {!user && (
+          <p className="mx-auto mb-8 max-w-xl text-center text-sm text-slate-200">
+            Giriş yapmadan deneyebilirsin.{' '}
+            <Link href="/giris" className="font-semibold underline underline-offset-4 hover:text-white">Giriş yap</Link>{' '}
+            ki çarkın kaydedilsin.
+          </p>
+        )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* SOL / MERKEZ KOLON: ÇARK VE DÖNDÜRME ALANI */}
             <div className="lg:col-span-7 flex flex-col items-center">
               <div className="relative flex items-center justify-center p-4">
                 {/* Dış Pusula Bezel Halkası */}
-                <div className="relative w-80 h-80 sm:w-96 sm:h-96 md:w-[420px] md:h-[420px] rounded-full p-3.5 bg-gradient-to-tr from-[var(--color-ink-950)] via-[var(--color-ink-800)] to-[var(--color-ink-950)] border-2 border-primary-400/40 shadow-[0_0_60px_rgba(255,107,74,0.22),inset_0_0_24px_rgba(44,196,184,0.12)] flex items-center justify-center">
+                <div className="relative w-80 h-80 sm:w-96 sm:h-96 md:w-[420px] md:h-[420px] rounded-full p-3.5 bg-gradient-to-tr from-[var(--color-ink-950)] via-[var(--color-ink-800)] to-[var(--color-ink-950)] border-2 border-secondary-400/40 shadow-[0_0_60px_rgba(255,107,74,0.22),inset_0_0_24px_rgba(44,196,184,0.12)] flex items-center justify-center">
                   {/* Çevreleyen Turkuaz & Altın Kesikli Halka */}
                   <div className="absolute inset-1.5 rounded-full border border-dashed border-secondary-400/45 pointer-events-none" />
 
@@ -728,12 +743,11 @@ export default function CarkPage() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.92 }}
                     transition={{ type: 'spring', damping: 22, stiffness: 300 }}
-                    className="mt-7 w-full max-w-md glass-panel p-6 sm:p-7 border border-primary-400/50 shadow-[0_0_50px_rgba(255,107,74,0.25)] text-center relative overflow-hidden"
+                    className="mt-7 w-full max-w-md glass-panel p-6 sm:p-7 border border-secondary-400/50 shadow-[0_0_50px_rgba(255,107,74,0.25)] text-center relative overflow-hidden"
                   >
-                    <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary-500/20 rounded-full blur-2xl pointer-events-none" />
+                    <div className="absolute -top-12 -right-12 w-32 h-32 bg-secondary-500/20 rounded-full blur-2xl pointer-events-none" />
                     <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-secondary-500/15 rounded-full blur-2xl pointer-events-none" />
 
-                    <p className="kicker mb-2 justify-center">Günün Şanslı Durağı</p>
 
                     <h2 className="font-serif text-2xl sm:text-3xl text-white">
                       {selectedItem.name}
@@ -741,19 +755,20 @@ export default function CarkPage() {
 
                     <div className="text-gray-300 text-xs sm:text-sm mt-2 flex flex-wrap items-center justify-center gap-2">
                       <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-primary-400" />
-                        {selectedItem.address}
+                        <MapPin className="w-3.5 h-3.5 text-secondary-300" />
+                        {selectedItem.address || 'İstanbul'}
                       </span>
-                      <span className="text-gray-600">•</span>
+                      {Number(selectedItem.average_rating) > 0 && (
                       <span className="inline-flex items-center gap-1 text-gold-300 font-semibold">
                         <Star className="w-3.5 h-3.5 fill-current" />
                         {ratingText(selectedItem.average_rating)}
                       </span>
+                      )}
                       {selectedItem.category_name && (
                         <>
-                          <span className="text-gray-600">•</span>
+                          <span className="text-gray-400">•</span>
                           <span className="text-secondary-300 font-medium">
-                            {selectedItem.category_icon} {selectedItem.category_name}
+                            {selectedItem.category_name}
                           </span>
                         </>
                       )}
@@ -792,7 +807,7 @@ export default function CarkPage() {
                     >
                       <div className="flex items-center justify-between pb-3 hairline-b">
                         <h3 className="font-serif text-lg text-white flex items-center gap-2">
-                          <Share2 className="w-4 h-4 text-primary-400" />
+                          <Share2 className="w-4 h-4 text-secondary-300" />
                           <span>Çark Sonucunu Paylaş</span>
                         </h3>
                         <button
@@ -804,18 +819,17 @@ export default function CarkPage() {
                         </button>
                       </div>
 
-                      <div className="p-4 rounded-xl bg-gradient-to-br from-primary-500/15 via-[var(--color-ink-900)] to-secondary-500/15 border border-primary-400/30 text-left">
-                        <p className="kicker mb-1">İstanbul Keşif Çarkı</p>
+                      <div className="p-4 rounded-xl bg-gradient-to-br from-primary-500/15 via-[var(--color-ink-900)] to-secondary-500/15 border border-secondary-400/30 text-left">
                         <div className="font-serif text-xl text-white">{selectedItem.name}</div>
                         <div className="text-xs text-gray-300 mt-1 flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-primary-400 shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-secondary-300 shrink-0" />
                           <span className="truncate">{selectedItem.address}</span>
                           <span>•</span>
-                          <span className="text-gold-300 font-semibold shrink-0">
-                            {ratingText(selectedItem.average_rating)}{Number(selectedItem.average_rating) > 0 && ' ★'}
+                          <span className="text-secondary-300 font-semibold shrink-0">
+                            {ratingText(selectedItem.average_rating)}
                           </span>
                         </div>
-                        <div className="mt-3 text-[11px] text-gray-400 hairline pt-2 flex items-center justify-between">
+                        <div className="mt-3 text-xs text-gray-400 hairline pt-2 flex items-center justify-between">
                           <span>kesifistanbul.com.tr</span>
                           <span className="text-secondary-300">Günün Şanslı Durağı</span>
                         </div>
@@ -824,7 +838,7 @@ export default function CarkPage() {
                       <div className="grid grid-cols-2 gap-2.5 pt-1">
                         <a
                           href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                            `İstanbul Keşif Çarkı bugün bize burayı seçti: *${selectedItem.name}* (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}!\n\nSen de dene: ${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
+                            `İstanbul Keşif Rehberi Çarkı bugün bize burayı seçti: *${selectedItem.name}* (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}!\n\nSen de dene: ${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -836,7 +850,7 @@ export default function CarkPage() {
                           href={`https://t.me/share/url?url=${encodeURIComponent(
                             `${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
                           )}&text=${encodeURIComponent(
-                            `İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name}${ratingSuffix(selectedItem.average_rating)}`
+                            `İstanbul Keşif Rehberi Çarkı Şanslı Mekan: ${selectedItem.name}${ratingSuffix(selectedItem.average_rating)}`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -862,7 +876,7 @@ export default function CarkPage() {
                 <div className="flex items-center justify-between hairline-b pb-3.5">
                   <div>
                     <h3 className="font-serif text-xl text-white flex items-center gap-2">
-                      <ListChecks className="w-5 h-5 text-primary-400" strokeWidth={1.9} />
+                      <ListChecks className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />
                       <span>Çarktaki Mekanlar</span>
                     </h3>
                     <p className="text-xs text-gray-400 mt-0.5">Çevirme listesindeki duraklar</p>
@@ -887,18 +901,17 @@ export default function CarkPage() {
                           <div className="min-w-0">
                             <div className="font-semibold text-sm text-gray-100 truncate">{item.name}</div>
                             <div className="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
-                              <span className="truncate">{item.address}</span>
-                              <span>•</span>
-                              <span className="text-gold-300 font-medium shrink-0">
-                                {ratingText(item.average_rating)}{Number(item.average_rating) > 0 && ' ★'}
-                              </span>
+                              <span className="truncate">{item.address || item.category_name || 'İstanbul'}</span>
+                              {Number(item.average_rating) > 0 && (
+                                <span className="shrink-0 font-medium text-gold-300">{ratingText(item.average_rating)}</span>
+                              )}
                             </div>
                           </div>
                         </div>
                         <button
                           onClick={() => removeItem(item.id)}
                           aria-label={`${item.name} mekanını çarktan kaldır`}
-                          className="text-xs text-gray-400 hover:text-primary-300 hover:bg-primary-500/15 p-2 rounded-lg transition shrink-0 ml-2 cursor-pointer"
+                          className="text-xs text-gray-400 hover:text-white hover:bg-primary-500/15 p-2 rounded-lg transition shrink-0 ml-2 cursor-pointer"
                           title="Çarktan Kaldır"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -908,7 +921,7 @@ export default function CarkPage() {
                   </div>
                 ) : (
                   <div className="text-center py-10 px-4 space-y-3">
-                    <div className="w-12 h-12 mx-auto rounded-2xl bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400">
+                    <div className="w-12 h-12 mx-auto rounded-2xl bg-secondary-500/15 border border-secondary-400/30 flex items-center justify-center text-secondary-300">
                       <Compass className="w-6 h-6" strokeWidth={1.8} />
                     </div>
                     <p className="font-serif text-lg text-white">Çarkında henüz mekan yok</p>
@@ -921,7 +934,7 @@ export default function CarkPage() {
                 <div className="pt-3 hairline flex items-center justify-between">
                   <Link
                     href="/kesfet"
-                    className="link-underline text-xs text-primary-400 hover:text-primary-300 font-semibold inline-flex items-center gap-1.5"
+                    className="link-underline text-xs text-secondary-300 hover:text-white font-semibold inline-flex items-center gap-1.5"
                   >
                     <Search className="w-3.5 h-3.5" />
                     <span>Yeni Mekanlar Keşfet ve Ekle</span>
@@ -930,22 +943,6 @@ export default function CarkPage() {
               </div>
             </div>
           </div>
-        ) : (
-          <div className="text-center glass-panel max-w-md mx-auto p-8 sm:p-10">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400 mb-4">
-              <Lock className="w-5 h-5" strokeWidth={1.9} />
-            </div>
-            <p className="kicker mb-2 justify-center">Üyelere Özel</p>
-            <h3 className="font-serif text-2xl text-white mb-2">Giriş Yapmalısın</h3>
-            <p className="text-sm text-gray-400 mb-6 leading-relaxed">
-              Kendi keşif çarkını oluşturmak ve mekan eklemek için hesabına giriş yapman gerekiyor.
-            </p>
-            <Link href="/giris" className="btn-primary inline-flex">
-              <span>Giriş Yap</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        )}
       </div>
     </div>
   )

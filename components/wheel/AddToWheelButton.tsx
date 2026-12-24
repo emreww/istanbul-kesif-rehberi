@@ -1,4 +1,5 @@
 'use client'
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -30,8 +31,6 @@ export default function AddToWheelButton({ placeId }: { placeId: string }) {
     fetchData()
   }, [placeId, supabase])
 
-  if (loadingUser) return null
-
   const toggleWheel = async () => {
     if (!user) {
       router.push('/giris')
@@ -56,15 +55,13 @@ export default function AddToWheelButton({ placeId }: { placeId: string }) {
   return (
     <button
       onClick={toggleWheel}
-      disabled={loading}
-      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition duration-200 shadow-md ${
-        isAdded
-          ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 border border-amber-300 shadow-amber-500/30 scale-105'
-          : 'bg-slate-900/90 hover:bg-amber-500/20 text-amber-200 hover:text-white border border-amber-500/40 backdrop-blur-md'
-      } ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
+      disabled={loading || loadingUser}
+      type="button"
+      aria-pressed={isAdded}
+      className="action-chip"
     >
-      <span>🎡</span>
-      <span>{loading ? 'İşleniyor...' : isAdded ? 'Çarkta Ekli' : 'Çarkıma Ekle'}</span>
+      <span><Icon name="wheel" /></span>
+      <span>{isAdded ? 'Çarkta Ekli' : 'Çarkıma ekle'}</span>
     </button>
   )
 }

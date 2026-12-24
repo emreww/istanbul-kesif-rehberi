@@ -1,4 +1,5 @@
 'use client'
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -30,8 +31,6 @@ export default function FavoriteButton({ placeId }: { placeId: string }) {
     fetchData()
   }, [placeId, supabase])
 
-  if (loadingUser) return null
-
   const toggleFavorite = async () => {
     if (!user) {
       router.push('/giris')
@@ -52,15 +51,13 @@ export default function FavoriteButton({ placeId }: { placeId: string }) {
   return (
     <button
       onClick={toggleFavorite}
-      disabled={loading}
-      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition duration-200 shadow-md ${
-        isFavorite
-          ? 'bg-rose-500 hover:bg-rose-600 text-white border border-rose-400 shadow-rose-500/30 scale-105'
-          : 'bg-slate-900/90 hover:bg-rose-500/20 text-rose-200 hover:text-white border border-rose-500/40 backdrop-blur-md'
-      } ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
+      disabled={loading || loadingUser}
+      type="button"
+      aria-pressed={isFavorite}
+      className="action-chip"
     >
-      <span>{isFavorite ? '❤️' : '🤍'}</span>
-      <span>{loading ? 'İşleniyor...' : isFavorite ? 'Favorilerde' : 'Favorilere Ekle'}</span>
+      <Icon name="heart" className={isFavorite ? 'fill-current text-primary-400' : ''} />
+      <span>{isFavorite ? 'Favorilerde' : 'Favorilere ekle'}</span>
     </button>
   )
 }

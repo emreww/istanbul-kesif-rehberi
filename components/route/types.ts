@@ -7,7 +7,6 @@ export interface Place {
   average_rating: number
   category_id?: number | null
   category_name?: string
-  category_icon?: string | null
   distanceFromUser?: number
   district?: string
 }
@@ -16,7 +15,6 @@ export interface CategoryItem {
   id: number
   name: string
   slug?: string
-  icon?: string | null
 }
 
 export interface RouteStop {

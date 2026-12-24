@@ -1,5 +1,6 @@
 'use client'
 
+import { ScenePauser } from '@/components/home/ScenePauser'
 import { useState, useId, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
@@ -40,6 +41,7 @@ function KayitIstanbulShowcase() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+      <ScenePauser />
       {/* Gökyüzü: İznik turkuazı ve gün batımı mercanı geçişi */}
       <div
         className="absolute inset-0"
@@ -75,17 +77,6 @@ function KayitIstanbulShowcase() {
         />
       ))}
 
-      {/* Süzülen martılar */}
-      <div className="scene-gull" style={{ top: '20%', '--dur': '32s', '--delay': '-12s' } as CSSProperties}>
-        <div className="bob">
-          <Gull width={44} />
-        </div>
-      </div>
-      <div className="scene-gull opacity-80" style={{ top: '31%', '--dur': '42s', '--delay': '-28s' } as CSSProperties}>
-        <div className="bob-slow">
-          <Gull width={28} delay={0.35} />
-        </div>
-      </div>
 
       {/* Kız Kulesi arkasında batan güneş */}
       <div
@@ -278,7 +269,7 @@ export default function KayitPage() {
     <div className="relative min-h-[calc(100vh-4rem)] w-full bg-[var(--color-ink-950)] text-gray-100 overflow-x-hidden">
       <section className="relative z-10 w-full min-h-[calc(100vh-4rem)] grid grid-cols-1 lg:grid-cols-12">
         {/* SOL YARI: CANLI KIZ KULESİ & BOĞAZ KÖPRÜSÜ SAHNESİ */}
-        <div className="relative lg:col-span-6 min-h-[420px] lg:min-h-full flex flex-col justify-between overflow-hidden bg-[var(--color-ink-900)] border-b lg:border-b-0 lg:border-r border-white/10">
+        <div className="relative order-2 lg:order-1 lg:col-span-6 min-h-[420px] lg:min-h-full flex flex-col justify-between overflow-hidden bg-[var(--color-ink-900)] border-b lg:border-b-0 lg:border-r border-white/10">
           <KayitIstanbulShowcase />
 
           <div className="relative z-10 p-6 sm:p-10 flex items-center justify-between gap-4">
@@ -286,17 +277,13 @@ export default function KayitPage() {
               <Sparkles className="w-3.5 h-3.5 text-secondary-300" strokeWidth={2} />
               <span>Ücretsiz Kaşif Hesabı</span>
             </div>
-            <span className="hidden sm:inline-block text-xs font-medium text-primary-200 bg-[var(--color-ink-950)]/75 border border-primary-400/25 rounded-full px-3.5 py-1.5 backdrop-blur-md">
-              Boğaz Gecesi
-            </span>
           </div>
 
           <div className="relative z-10 p-6 sm:p-10 space-y-5">
             <div className="max-w-xl">
-              <p className="kicker mb-3">Aramıza Katıl</p>
               <h2 className="display text-4xl sm:text-5xl text-white leading-[1.08]">
                 Şehrin gizli duraklarını{' '}
-                <span className="gradient-text-orange italic pr-1">birlikte</span>{' '}
+                birlikte{' '}
                 keşfedelim.
               </h2>
               <p className="text-gray-200/90 text-sm sm:text-base leading-relaxed mt-3">
@@ -306,7 +293,7 @@ export default function KayitPage() {
 
             <div className="stagger grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
               <div className="glass-card p-4">
-                <div className="w-8 h-8 rounded-lg bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400 mb-2.5">
+                <div className="w-8 h-8 rounded-lg bg-secondary-500/15 border border-secondary-400/30 flex items-center justify-center text-secondary-300 mb-2.5">
                   <MapPin className="w-4 h-4" strokeWidth={1.9} />
                 </div>
                 <h3 className="text-sm font-semibold text-white">Mekan Öner</h3>
@@ -326,7 +313,7 @@ export default function KayitPage() {
               </div>
 
               <div className="glass-card p-4">
-                <div className="w-8 h-8 rounded-lg bg-gold-500/15 border border-gold-400/30 flex items-center justify-center text-gold-400 mb-2.5">
+                <div className="w-8 h-8 rounded-lg bg-secondary-500/15 border border-white/15 flex items-center justify-center text-secondary-300 mb-2.5">
                   <Compass className="w-4 h-4" strokeWidth={1.9} />
                 </div>
                 <h3 className="text-sm font-semibold text-white">Şans Çarkı</h3>
@@ -339,10 +326,10 @@ export default function KayitPage() {
         </div>
 
         {/* SAĞ YARI: KAYIT FORMU */}
-        <div className="lg:col-span-6 bg-[var(--color-ink-950)]/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-10">
-          <div className="text-xs text-gray-500 flex items-center justify-between hairline-b pb-3">
+        <div className="order-1 lg:order-2 lg:col-span-6 bg-[var(--color-ink-950)]/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-10">
+          <div className="text-xs text-gray-400 flex items-center justify-between hairline-b pb-3">
             <span className="font-medium text-gray-400">kesifistanbul.com.tr</span>
-            <span className="text-primary-400 font-semibold">Yeni Hesap</span>
+            <span className="text-secondary-300 font-semibold">Yeni Hesap</span>
           </div>
 
           <div className="my-auto py-6 w-full max-w-md mx-auto animate-[var(--animate-page-enter)]">
@@ -354,7 +341,7 @@ export default function KayitPage() {
                 <h2 className="font-serif text-2xl sm:text-3xl text-white">Son Bir Adım Kaldı!</h2>
                 <div className="bg-[var(--color-ink-900)] border border-white/10 rounded-xl p-4 text-left space-y-2">
                   <p className="text-sm text-gray-200">
-                    <span className="font-semibold text-primary-400">{email}</span> adresine bir doğrulama e-postası gönderdik.
+                    <span className="font-semibold text-secondary-300">{email}</span> adresine bir doğrulama e-postası gönderdik.
                   </p>
                   <p className="text-xs text-gray-400 leading-relaxed">
                     Lütfen gelen kutunu aç ve hesabını aktifleştirmek için e-postadaki onay bağlantısına tıklayın.
@@ -374,7 +361,7 @@ export default function KayitPage() {
                   <button
                     type="button"
                     onClick={() => setMailGonderildi(false)}
-                    className="inline-flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-primary-300 transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>E-posta adresini değiştir</span>
@@ -384,7 +371,7 @@ export default function KayitPage() {
             ) : (
               <div>
                 <div className="mb-6">
-                  <div className="w-11 h-11 rounded-xl bg-primary-500/15 border border-primary-400/30 flex items-center justify-center text-primary-400 mb-4">
+                  <div className="w-11 h-11 rounded-xl bg-secondary-500/15 border border-secondary-400/30 flex items-center justify-center text-secondary-300 mb-4">
                     <UserPlus className="w-5 h-5" strokeWidth={1.8} />
                   </div>
                   <h1 className="font-serif text-3xl sm:text-4xl text-white">Hesap Oluştur</h1>
@@ -406,7 +393,7 @@ export default function KayitPage() {
                       Kullanıcı Adı
                     </label>
                     <div className="relative">
-                      <User className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
+                      <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
                       <input
                         type="text"
                         value={kullaniciAdi}
@@ -423,7 +410,7 @@ export default function KayitPage() {
                       E-posta
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
+                      <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
                       <input
                         type="email"
                         value={email}
@@ -440,7 +427,7 @@ export default function KayitPage() {
                       Şifre
                     </label>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
+                      <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
                       <input
                         type={sifreGoster ? 'text' : 'password'}
                         value={sifre}
@@ -453,7 +440,7 @@ export default function KayitPage() {
                         type="button"
                         onClick={() => setSifreGoster((prev) => !prev)}
                         aria-label={sifreGoster ? 'Şifreyi gizle' : 'Şifreyi göster'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-primary-300 transition-colors cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-white transition-colors cursor-pointer"
                       >
                         {sifreGoster ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -471,7 +458,7 @@ export default function KayitPage() {
                             {g.kontrol ? (
                               <Check className="w-3.5 h-3.5 text-secondary-300 shrink-0" />
                             ) : (
-                              <X className="w-3.5 h-3.5 text-primary-400 shrink-0" />
+                              <X className="w-3.5 h-3.5 text-secondary-300 shrink-0" />
                             )}
                             <span>{g.metin}</span>
                           </div>
@@ -485,7 +472,7 @@ export default function KayitPage() {
                       Şifre Tekrar
                     </label>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
+                      <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.8} />
                       <input
                         type={sifreGoster ? 'text' : 'password'}
                         value={sifreTekrar}
@@ -496,7 +483,7 @@ export default function KayitPage() {
                       />
                     </div>
                     {sifreTekrar.length > 0 && (
-                      <p className={`text-xs font-medium mt-1.5 flex items-center gap-1 ${sifreEslesiyor ? 'text-secondary-300' : 'text-primary-400'}`}>
+                      <p className={`text-xs font-medium mt-1.5 flex items-center gap-1 ${sifreEslesiyor ? 'text-secondary-300' : 'text-secondary-300'}`}>
                         {sifreEslesiyor ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
                         <span>{sifreEslesiyor ? 'Şifreler eşleşiyor' : 'Şifreler eşleşmiyor'}</span>
                       </p>
@@ -513,10 +500,10 @@ export default function KayitPage() {
                         required
                       />
                       <span>
-                        <Link href="/kullanim-kosullari" target="_blank" className="text-primary-400 hover:underline">
+                        <Link href="/kullanim-kosullari" target="_blank" className="text-secondary-300 hover:underline">
                           Üyelik ve Kullanım Koşulları
                         </Link>
-                        'nı okudum, kabul ediyorum. <span className="text-primary-400">*</span>
+                        'nı okudum, kabul ediyorum. <span className="text-secondary-300">*</span>
                       </span>
                     </label>
 
@@ -529,10 +516,10 @@ export default function KayitPage() {
                         required
                       />
                       <span>
-                        <Link href="/kvkk" target="_blank" className="text-primary-400 hover:underline">
+                        <Link href="/kvkk" target="_blank" className="text-secondary-300 hover:underline">
                           KVKK Aydınlatma Metni
                         </Link>
-                        'ni okudum ve anladım. <span className="text-primary-400">*</span>
+                        'ni okudum ve anladım. <span className="text-secondary-300">*</span>
                       </span>
                     </label>
 
@@ -561,7 +548,7 @@ export default function KayitPage() {
 
                 <div className="mt-6 pt-5 hairline text-center text-xs text-gray-400">
                   Zaten hesabın var mı?{' '}
-                  <Link href="/giris" className="link-underline font-semibold text-primary-400 hover:text-primary-300">
+                  <Link href="/giris" className="link-underline font-semibold text-secondary-300 hover:text-white">
                     Giriş yap
                   </Link>
                 </div>
@@ -569,7 +556,7 @@ export default function KayitPage() {
             )}
           </div>
 
-          <div className="text-xs text-gray-500 hairline pt-3">
+          <div className="text-xs text-gray-400 hairline pt-3">
             Verilerin KVKK kapsamında güvenle korunmaktadır.
           </div>
         </div>

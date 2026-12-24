@@ -1,5 +1,8 @@
 'use client'
 
+import { quietTiles } from '@/lib/tiles'
+import { PIN_SVG } from '@/lib/mapPin'
+import { Icon } from '@/components/ui/Icon'
 import { ratingText } from '@/lib/rating'
 import { useEffect, useRef, useState, useCallback } from 'react'
 
@@ -62,12 +65,7 @@ export default function MapView({ places }: MapViewProps) {
         markerZoomAnimation: true,
       })
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 19,
-        keepBuffer: 4,
-        updateWhenZooming: false,
-      }).addTo(map)
+      quietTiles(L, { keepBuffer: 4, updateWhenZooming: false }).addTo(map)
 
       L.control.zoom({ position: 'bottomright' }).addTo(map)
 
@@ -161,7 +159,6 @@ export default function MapView({ places }: MapViewProps) {
 
     marker.bindPopup(`
       <div style="font-family: sans-serif; color: #0f172a; padding: 4px; text-align: center;">
-        <span style="font-size: 16px;">📍</span>
         <h4 style="margin:2px 0 0 0; font-size:13px; font-weight:800; color:#2563eb;">ŞU ANKİ KONUMUNUZ</h4>
       </div>
     `)
@@ -220,15 +217,14 @@ export default function MapView({ places }: MapViewProps) {
       bounds.push([place.latitude, place.longitude])
 
       const category = Array.isArray(place.categories) ? place.categories[0] : place.categories
-      const iconEmoji = category?.icon || '📍'
 
       const customPinIcon = L.divIcon({
         className: 'custom-unselected-pin',
         html: `
           <div style="
             background: #1e293b;
-            border: 2px solid #f97316;
-            color: #f97316;
+            border: 2px solid #ff6b4a;
+            color: #ff6b4a;
             width: 28px;
             height: 28px;
             border-radius: 50%;
@@ -239,7 +235,7 @@ export default function MapView({ places }: MapViewProps) {
             box-shadow: 0 4px 10px rgba(0,0,0,0.5);
             cursor: pointer;
             transition: transform 0.2s;
-          ">${iconEmoji}</div>
+          ">${PIN_SVG}</div>
         `,
         iconSize: [28, 28],
         iconAnchor: [14, 14],
@@ -249,16 +245,16 @@ export default function MapView({ places }: MapViewProps) {
 
       marker.bindPopup(`
         <div style="font-family: sans-serif; color: #0f172a; padding: 4px; min-width: 170px;">
-          <div style="font-size: 10px; font-weight: 800; color: #f97316; text-transform: uppercase;">${escapeHtml(category?.name || 'MEKAN')}</div>
+          <div style="font-size: 10px; font-weight: 800; color: #ff6b4a; text-transform: uppercase;">${escapeHtml(category?.name || 'MEKAN')}</div>
           <h4 style="margin:2px 0 4px 0; font-size:14px; font-weight:700;">${escapeHtml(place.name)}</h4>
           <p style="margin:0 0 8px 0; font-size:12px; color:#64748b;">
-            ${escapeHtml(place.district || '')} • ⭐ ${ratingText(place.average_rating)} ${place.total_reviews ? `(${place.total_reviews} yorum)` : ''}
+            ${escapeHtml(place.district || '')} ${Number(place.average_rating) > 0 ? `• ${ratingText(place.average_rating)} puan` : ''} ${place.total_reviews ? `(${place.total_reviews} yorum)` : ''}
           </p>
           <a href="/mekan/${place.id}" style="
             display: block;
             text-align: center;
-            background: #f97316;
-            color: white;
+            background: #ff6b4a;
+            color: #0a2447;
             text-decoration: none;
             padding: 6px 10px;
             border-radius: 6px;
@@ -298,8 +294,8 @@ export default function MapView({ places }: MapViewProps) {
           disabled={isLocating}
           className="pointer-events-auto py-1.5 px-3 rounded-full text-xs font-semibold bg-gray-900/80 backdrop-blur-md text-gray-200 border border-white/10 hover:bg-white/10 transition shadow-lg flex items-center gap-1.5"
         >
-          <span>📍</span>
-          {isLocating ? 'Konum Alınıyor...' : userLocation ? 'Konumun Aktif ✓' : 'Konumumu Bul'}
+          <Icon name="pin" />
+          {isLocating ? 'Konum Alınıyor...' : userLocation ? 'Konumun Aktif' : 'Konumumu Bul'}
         </button>
       </div>
     </div>

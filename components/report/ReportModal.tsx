@@ -144,9 +144,9 @@ export default function ReportModal({ targetType, targetId }: ReportModalProps) 
         type="button"
         onClick={handleOpenModal}
         disabled={authChecking}
-        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900/90 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-semibold hover:bg-rose-500/20 hover:text-white transition duration-200 shadow-md backdrop-blur-md hover:scale-105 cursor-pointer disabled:opacity-60"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-control px-3 text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-60"
       >
-        <svg className="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-4 h-4 " fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -154,7 +154,7 @@ export default function ReportModal({ targetType, targetId }: ReportModalProps) 
             d="M3 21v-4m0 0V5a2 2 0 0 1 2-2h10l-2 4h2l-2 4h2l-2 4H5v6H3z"
           />
         </svg>
-        <span>Raporla / Bildir</span>
+        <span>Raporla</span>
       </button>
 
       {isOpen &&
@@ -185,7 +185,7 @@ export default function ReportModal({ targetType, targetId }: ReportModalProps) 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition disabled:opacity-60 cursor-pointer"
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-primary-500 hover:bg-primary-400 text-ink-950 font-semibold text-sm transition disabled:opacity-60 cursor-pointer"
                   >
                     {loading ? 'Gönderiliyor...' : 'Gönder'}
                   </button>

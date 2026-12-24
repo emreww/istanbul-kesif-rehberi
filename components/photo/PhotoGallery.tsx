@@ -1,4 +1,5 @@
 'use client'
+import { Icon } from '@/components/ui/Icon'
 import { useState, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { createClient } from '@/lib/supabase/client'
@@ -96,7 +97,7 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
 
       if (insertError) throw insertError
 
-      addNotification('Fotoğraf yüklendi! 📸', 'success')
+      addNotification('Fotoğraf yüklendi!', 'success')
       setCaption('')
       setFile(null)
       setSuccess('Fotoğraf yüklendi!')
@@ -151,7 +152,7 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
       return
     }
 
-    addNotification('Fotoğraf silindi 🗑️', 'info')
+    addNotification('Fotoğraf silindi', 'info')
     setPhotos(prev => prev.filter(p => p.id !== photoToDelete.id))
     if (selectedPhotoIndex !== null && photos[selectedPhotoIndex]?.id === photoToDelete.id) {
       closeLightbox()
@@ -164,13 +165,16 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
     return <LoadingSpinner size="md" className="py-8" />
   }
 
+  // Fotoğraf yokken ziyaretçiye boş bölüm gösterme
+  if (!user && photos.length === 0) return null
+
   const selectedPhoto = selectedPhotoIndex !== null ? photos[selectedPhotoIndex] : null
 
   return (
     <>
-      <section className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-6 md:p-8 mt-8">
-        <h2 className="text-2xl font-bold mb-6 text-gray-100 flex items-center gap-2">
-          📸 Fotoğraflar
+      <section className="card-static p-6 md:p-8">
+        <h2 className="font-serif text-2xl mb-6 text-gray-100 flex items-center gap-2">
+          <Icon name="camera" /> Fotoğraflar
           <span className="text-sm font-normal text-gray-400">({photos.length})</span>
         </h2>
 
@@ -199,12 +203,7 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
               </button>
             </div>
           </form>
-        ) : (
-          <div className="mb-8 bg-white/5 border border-white/10 rounded-xl p-4 text-center">
-            <p className="text-gray-300">Fotoğraf yüklemek için giriş yapmalısınız.</p>
-            <a href="/giris" className="text-primary-400 hover:underline">Giriş Yap</a>
-          </div>
-        )}
+        ) : null}
 
         {/* Galeri */}
         {photos.length > 0 ? (
@@ -213,18 +212,18 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
               const owner = Array.isArray(photo.profiles) ? photo.profiles[0] : photo.profiles
               return (
                 <div key={photo.id} className="group cursor-pointer">
-                  <div onClick={() => openLightbox(index)} className="aspect-square overflow-hidden rounded-lg">
+                  <button type="button" onClick={() => openLightbox(index)} aria-label="Fotoğrafı büyüt" className="block w-full aspect-square overflow-hidden rounded-control">
                     <img
                       src={photo.url}
                       alt={photo.caption || 'Fotoğraf'}
                       className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
                     />
-                  </div>
+                  </button>
                   <div className="p-3">
                     {photo.caption && <p className="text-gray-200 text-sm mb-1">{photo.caption}</p>}
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-gray-400">
-                        👤 {owner?.username || 'Anonim'}
+                        <Icon name="user" /> {owner?.username || 'Anonim'}
                       </span>
                       {owner?.username === user?.user_metadata?.username && (
                         <button
@@ -316,22 +315,28 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
           )}
 
           <button
+            type="button"
+            aria-label="Önceki fotoğraf"
             onClick={prevPhoto}
             className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition z-20"
           >
-            ❮
+            <Icon name="left" />
           </button>
           <button
+            type="button"
+            aria-label="Sonraki fotoğraf"
             onClick={nextPhoto}
             className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition z-20"
           >
-            ❯
+            <Icon name="right" />
           </button>
           <button
+            type="button"
+            aria-label="Kapat"
             onClick={closeLightbox}
             className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition z-20"
           >
-            ✕
+            <Icon name="x" />
           </button>
         </div>,
         document.body
