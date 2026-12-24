@@ -69,8 +69,6 @@ export default async function HomePage() {
     categoriesRes,
     popularPlacesRes,
     totalPlacesRes,
-    totalReviewsRes,
-    totalUsersRes,
   ] = await Promise.all([
     supabase
       .from('categories')
@@ -87,15 +85,11 @@ export default async function HomePage() {
       .order('total_reviews', { ascending: false })
       .limit(6),
     supabase.from('places').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
-    supabase.from('reviews').select('id', { count: 'exact', head: true }),
-    supabase.from('profiles').select('id', { count: 'exact', head: true }),
   ])
 
   const categories = categoriesRes.data || []
   const popularPlaces = popularPlacesRes.data || []
   const totalPlacesCount = totalPlacesRes.count || 0
-  const totalReviewsCount = totalReviewsRes.count || 0
-  const totalUsersCount = totalUsersRes.count || 0
 
   return (
     <div className="relative min-h-screen bg-gradient-to-b from-[#0a2447] via-[#0e3560] to-[#0c2c52] text-slate-100 pb-20 selection:bg-primary-400 selection:text-slate-950">
@@ -147,7 +141,7 @@ export default async function HomePage() {
                     </Link>
 
                     <Link
-                      href="/rota"
+                      href="/route"
                       className="inline-flex items-center gap-2.5 min-h-12 rounded-xl bg-white/10 border border-white/30 backdrop-blur-sm text-white font-medium text-sm px-6 py-3.5 hover:bg-white/20 hover:-translate-y-0.5 transition-all duration-200"
                     >
                       <Route className="w-4 h-4 text-white" strokeWidth={1.8} />
@@ -201,7 +195,7 @@ export default async function HomePage() {
 
         {/* İSTATİSTİK KARTLARI */}
         <section className="max-w-7xl mx-auto px-4 mt-16">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <div className="rounded-2xl bg-white/[0.07] border border-white/15 backdrop-blur-sm p-6 hover:bg-white/[0.11] hover:-translate-y-0.5 transition-all duration-200">
               <div className="font-serif text-3xl md:text-4xl text-white">
                 {totalPlacesCount.toLocaleString('tr-TR')}+
@@ -215,24 +209,6 @@ export default async function HomePage() {
               <div className="font-serif text-3xl md:text-4xl text-gold-300">39</div>
               <div className="text-xs text-slate-300 mt-2 uppercase tracking-wider font-medium">
                 İstanbul İlçesi
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-white/[0.07] border border-white/15 backdrop-blur-sm p-6 hover:bg-white/[0.11] hover:-translate-y-0.5 transition-all duration-200">
-              <div className="font-serif text-3xl md:text-4xl text-secondary-300">
-                {totalReviewsCount >= 50 ? totalReviewsCount : 50}
-              </div>
-              <div className="text-xs text-slate-300 mt-2 uppercase tracking-wider font-medium">
-                Kullanıcı Yorumu
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-white/[0.07] border border-white/15 backdrop-blur-sm p-6 hover:bg-white/[0.11] hover:-translate-y-0.5 transition-all duration-200">
-              <div className="font-serif text-3xl md:text-4xl text-primary-300">
-                {totalUsersCount >= 10 ? `${totalUsersCount.toLocaleString('tr-TR')}+` : 60}
-              </div>
-              <div className="text-xs text-slate-300 mt-2 uppercase tracking-wider font-medium">
-                Aktif Kullanıcı
               </div>
             </div>
           </div>

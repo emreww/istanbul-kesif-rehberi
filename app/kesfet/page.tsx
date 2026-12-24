@@ -316,7 +316,7 @@ export default async function KesfetPage({
       category_id, price_range, latitude, longitude,
       categories ( name, icon )
     `,
-      { count: 'planned' }
+      { count: 'exact' }
     )
     .eq('status', 'approved')
 

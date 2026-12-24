@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     ? `https://${forwardedHost}`
     : process.env.NEXT_PUBLIC_SITE_URL || 'https://kesifistanbul.com.tr'
 
-  const defaultRedirect = type === 'recovery' ? '/sifre-guncelle' : '/'
+  const defaultRedirect = type === 'recovery' ? '/password-reset' : '/'
   const nextPath = getSafeNextPath(rawNext, defaultRedirect)
 
   if (code || (tokenHash && type)) {
@@ -65,7 +65,7 @@ export async function GET(request: Request) {
 
   // Şifre sıfırlama akışında kullanıcı maildeki 6 haneli kodla devam edebilsin
   if (type === 'recovery' || nextPath.includes('sifre') || nextPath.includes('reset')) {
-    return NextResponse.redirect(`${siteUrl}/sifre-guncelle`)
+    return NextResponse.redirect(`${siteUrl}/password-reset`)
   }
 
   return NextResponse.redirect(`${siteUrl}/giris?hata=dogrulama-basarisiz`)

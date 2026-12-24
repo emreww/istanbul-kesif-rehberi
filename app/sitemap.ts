@@ -1,11 +1,12 @@
 import { MetadataRoute } from 'next'
 import { createClient } from '@/lib/supabase/server'
+import { SITE_URL } from '@/lib/site'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient()
 
   // Base URL
-  const baseUrl = 'https://istanbulkesifrehberi.com' // Varsayılan URL (kendinize göre değiştirin)
+  const baseUrl = SITE_URL
 
   // Statik sayfalar
   const routes: MetadataRoute.Sitemap = [
@@ -27,6 +28,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    ...['/kvkk', '/kullanim-kosullari', '/gizlilik', '/cerez'].map((path) => ({
+      url: `${baseUrl}${path}`,
+      changeFrequency: 'yearly' as const,
+      priority: 0.2,
+    })),
   ]
 
   try {

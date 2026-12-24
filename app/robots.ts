@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
 
 const DISALLOWED_PATHS = [
   '/admin/',
@@ -35,6 +36,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED_PATHS,
       },
     ],
-    sitemap: 'https://kesifistanbul.com.tr/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

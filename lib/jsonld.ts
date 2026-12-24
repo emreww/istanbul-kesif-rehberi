@@ -1,6 +1,8 @@
 // JSON-LD yapılandırılmış veri (structured data) üretici
 // Google zengin sonuçlarında (Rich Snippets) mekanların ⭐ puanlarla görünmesini sağlar
 
+import { SITE_URL } from '@/lib/site'
+
 interface PlaceJsonLdProps {
   name: string
   description?: string
@@ -35,7 +37,7 @@ export function generatePlaceJsonLd({
     '@type': 'LocalBusiness',
     name,
     description: description || `${name} - İstanbul ${district || ''} bölgesinde bulunan mekan.`,
-    url: `https://istanbulkesifrehberi.com/mekan/${placeId}`,
+    url: `${SITE_URL}/mekan/${placeId}`,
     address: {
       '@type': 'PostalAddress',
       addressLocality: district || 'İstanbul',
