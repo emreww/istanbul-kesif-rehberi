@@ -115,7 +115,14 @@ export default async function ProfilPage({
   const supabase = await createClient()
 
   const [profil, favorites, review, badge, earnbadge, photo] = await Promise.all([
-    supabase.from('profiles').select('*').eq('id', userId).single(),
+    // Sütunlar açıkça yazılır: `profiles` üzerinde sütun bazlı SELECT izni var, '*' hata verir
+    supabase
+      .from('profiles')
+      .select(
+        'id, username, avatar_url, bio, total_reviews, total_photos, total_ratings, total_favorites, total_followers, total_following, instagram, twitter, tiktok, website, created_at'
+      )
+      .eq('id', userId)
+      .single(),
     supabase
       .from('favorites')
       .select('places ( id, name, district, average_rating )')

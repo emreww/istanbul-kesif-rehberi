@@ -626,7 +626,7 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
           supabase.from('places').select('*').order('created_at', { ascending: false }).limit(200),
           supabase.from('places').select('*').eq('status', 'pending').order('created_at', { ascending: false }),
           supabase.from('places').select('id', { count: 'exact', head: true }),
-          supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(100),
+          supabase.from('profiles').select('id, username, created_at, total_reviews, is_admin, is_banned, ban_reason').order('created_at', { ascending: false }).limit(100),
           supabase.from('profiles').select('id', { count: 'exact', head: true }),
           supabase.from('reviews').select('id, rating, comment, created_at, user_id, place_id').order('created_at', { ascending: false }).limit(100),
           supabase.from('reviews').select('id', { count: 'exact', head: true }),
