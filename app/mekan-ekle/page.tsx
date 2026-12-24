@@ -1,14 +1,16 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import PlaceForm from '@/components/place/PlaceForm'
 import { ChevronLeft, MapPinPlus } from 'lucide-react'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Mekan Ekle | İstanbul Keşif Rehberi',
+export const metadata = pageMetadata({
+  title: 'Mekan Ekle',
   description: "Yeni bir mekan önererek İstanbul Keşif Rehberi'ne katkıda bulunun.",
-}
+  path: '/mekan-ekle',
+  index: false,
+})
 
 export default async function MekanEklePage() {
   const supabase = await createClient()

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import type { CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import MapView from '@/components/map/MapView'
@@ -28,10 +27,37 @@ import { EXCLUDED_FILTER_VALUE, EXCLUDED_SET } from '@/lib/categories'
 import { ILCELER } from '@/lib/districts'
 import { ratingText } from '@/lib/rating'
 import { searchPatterns } from '@/lib/search'
+import { pageMetadata } from '@/lib/seo'
+import { createPublicClient } from '@/lib/supabase/public'
 
-export const metadata: Metadata = {
-  title: 'Keşfet | İstanbul Keşif Rehberi',
-  description: "İstanbul'daki mekanları filtreleyin, arayın ve keşfedin.",
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
+}): Promise<Metadata> {
+  const { kategori, ilce } = (await searchParams) ?? {}
+  const district = typeof ilce === 'string' && ILCELER.includes(ilce) ? ilce : undefined
+
+  let category: string | undefined
+  if (typeof kategori === 'string' && kategori) {
+    const { data } = await createPublicClient().from('categories').select('name').eq('slug', kategori).maybeSingle()
+    category = data?.name
+  }
+
+  // Yalnızca kategori ve ilçe ayrı sayfa sayılır; sıralama, sayfa ve diğer filtreler canonical'a girmez
+  const params = new URLSearchParams()
+  if (category) params.set('kategori', kategori as string)
+  if (district) params.set('ilce', district)
+  const query = params.toString()
+
+  const subject = [district, category].filter(Boolean).join(' ')
+  return pageMetadata({
+    title: subject ? `${subject} Mekanları` : 'Keşfet',
+    description: subject
+      ? `İstanbul ${subject} mekanlarını haritada ve listede keşfet, puanları karşılaştır.`
+      : "İstanbul'un restoran, kafe, müze, park ve tarihi mekanlarını ilçe ve kategoriye göre keşfet.",
+    path: query ? `/kesfet?${query}` : '/kesfet',
+  })
 }
 
 const PAGE_SIZE = 12

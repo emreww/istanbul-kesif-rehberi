@@ -1,5 +1,5 @@
-import type { Metadata } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { unstable_cache } from 'next/cache'
+import { createPublicClient } from '@/lib/supabase/public'
 import Link from 'next/link'
 import {
   Compass,
@@ -12,11 +12,10 @@ import {
   Coffee,
   Landmark,
   Trees,
-  ShoppingBag,
   Columns3,
   Martini,
-  Palette,
-  TowerControl,
+  MoonStar,
+  Binoculars,
   Building2,
   type LucideIcon,
 } from 'lucide-react'
@@ -29,23 +28,23 @@ import { LANDMARKS } from '@/lib/landmarks'
 import FeaturedPlacesGrid, { type FeaturedPlace } from '@/components/home/FeaturedPlacesGrid'
 import { IstanbulScene } from '@/components/home/IstanbulScene'
 import IstanbulStrip from '@/components/ui/IstanbulStrip'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'İstanbul Keşif Rehberi | Mekan Keşfet, Puanla, Yorumla',
-  description:
-    "İstanbul'daki restoran, kafe, müze, park ve tarihi mekanları keşfedin. Topluluk puanlarıyla şehrin en özel duraklarını bulun.",
-}
+  description: "İstanbul'daki restoran, kafe, müze, park ve tarihi mekanları keşfedin. Topluluk puanlarıyla şehrin en özel duraklarını bulun.",
+  path: '/',
+})
 
 const CATEGORY_ICON_MAP: Record<string, LucideIcon> = {
-  restoran: Utensils,
-  kafe: Coffee,
-  muze: Landmark,
-  park: Trees,
-  alisveris: ShoppingBag,
   'tarihi-yer': Columns3,
-  'gece-hayati': Martini,
-  'sanat-galerisi': Palette,
-  kule: TowerControl,
+  muze: Landmark,
+  'dini-yapi': MoonStar,
+  'seyir-terasi': Binoculars,
+  park: Trees,
+  kafe: Coffee,
+  restoran: Utensils,
+  bar: Martini,
 }
 
 function getCategoryIcon(slug?: string): LucideIcon {
@@ -53,48 +52,72 @@ function getCategoryIcon(slug?: string): LucideIcon {
   return CATEGORY_ICON_MAP[slug.toLowerCase()] || Compass
 }
 
+// Hepsinde mekan bulunan kategoriler; sıra ana sayfadaki sıradır
 const EXPLORE_CATEGORY_SLUGS = [
   'tarihi-yer',
   'muze',
-  'kule',
+  'dini-yapi',
+  'seyir-terasi',
   'park',
   'kafe',
   'restoran',
-  'sanat-galerisi',
-  'gece-hayati',
+  'bar',
 ]
 
+// Oturumdan bağımsız veriler 10 dakika saklanır. Hata olursa sonuç saklanmasın diye fırlatılır.
+const getHomeData = unstable_cache(
+  async () => {
+    const supabase = createPublicClient()
+
+    const [
+      categoriesRes,
+      landmarksRes,
+      totalPlacesRes,
+      tourRes,
+    ] = await Promise.all([
+      supabase
+        .from('categories')
+        .select('id, name, slug')
+        .in('slug', EXPLORE_CATEGORY_SLUGS)
+        .order('id')
+        .limit(8),
+      supabase
+        .from('places')
+        .select('id, name, district, average_rating, total_reviews')
+        .eq('status', 'approved')
+        .in('id', LANDMARKS.map((landmark) => landmark.id)),
+      supabase.from('places').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
+      supabase
+        .from('audio_tours')
+        .select('title, slug, description, district, estimated_duration_min, distance_km, tour_stops(audio_url)')
+        .eq('is_published', true)
+        .order('is_featured', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ])
+
+    const failed = [categoriesRes, landmarksRes, totalPlacesRes, tourRes].find((res) => res.error)
+    if (failed?.error) throw new Error(`Ana sayfa verisi alınamadı: ${failed.error.message}`)
+
+    return {
+      categoriesRes: { data: categoriesRes.data },
+      landmarksRes: { data: landmarksRes.data },
+      totalPlacesRes: { count: totalPlacesRes.count },
+      tourRes: { data: tourRes.data },
+    }
+  },
+  ['home-data'],
+  { revalidate: 600 }
+)
+
+// Veri önbellekte; sayfa derlemede veritabanına bağımlı kalmasın ve gün batımı saati güncel olsun
+export const dynamic = 'force-dynamic'
+
 export default async function HomePage() {
-  const supabase = await createClient()
-
-  const [
-    categoriesRes,
-    landmarksRes,
-    totalPlacesRes,
-    tourRes,
-  ] = await Promise.all([
-    supabase
-      .from('categories')
-      .select('*')
-      .in('slug', EXPLORE_CATEGORY_SLUGS)
-      .order('id')
-      .limit(8),
-    supabase
-      .from('places')
-      .select('id, name, district, average_rating, total_reviews')
-      .eq('status', 'approved')
-      .in('id', LANDMARKS.map((landmark) => landmark.id)),
-    supabase.from('places').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
-    supabase
-      .from('audio_tours')
-      .select('title, slug, description, district, estimated_duration_min, distance_km, tour_stops(audio_url)')
-      .eq('is_published', true)
-      .order('is_featured', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ])
-
-  const categories = categoriesRes.data || []
+  const { categoriesRes, landmarksRes, totalPlacesRes, tourRes } = await getHomeData()
+  const categories = (categoriesRes.data ?? []).sort(
+    (a, b) => EXPLORE_CATEGORY_SLUGS.indexOf(a.slug) - EXPLORE_CATEGORY_SLUGS.indexOf(b.slug)
+  )
   const landmarkRows = new Map((landmarksRes.data ?? []).map((row) => [row.id, row]))
   const landmarks: FeaturedPlace[] = LANDMARKS.flatMap((landmark) => {
     const row = landmarkRows.get(landmark.id)
@@ -110,10 +133,14 @@ export default async function HomePage() {
   return (
     <div className="relative min-h-screen bg-gradient-to-b from-[#0a2447] via-[#0e3560] to-[#0c2c52] text-slate-100 pb-20 selection:bg-primary-400 selection:text-slate-950">
       {/* Hero altında Boğaz mavisi üzerinde turkuaz & mercan ışık hüzmeleri */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute top-1/3 -left-40 h-[520px] w-[520px] rounded-full bg-secondary-500/20 blur-[130px]" />
-        <div className="absolute bottom-0 right-0 h-[440px] w-[440px] rounded-full bg-primary-500/15 blur-[130px]" />
-      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            'radial-gradient(circle 420px at 4% 58%, rgba(20, 168, 159, 0.18), transparent), radial-gradient(circle 380px at 92% 88%, rgba(255, 107, 74, 0.13), transparent)',
+        }}
+      />
 
       <AnimatedBackground />
 

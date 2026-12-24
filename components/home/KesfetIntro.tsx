@@ -1,10 +1,29 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import KesifGlobe from '@/components/home/KesifGlobe'
 
 type Phase = 'play' | 'fade' | 'gone'
+
+const SEEN_KEY = 'kesfet-intro'
+
+// Gizli modda ya da depolama kapalıyken erişim hata fırlatabilir
+function introSeen() {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function markIntroSeen() {
+  try {
+    sessionStorage.setItem(SEEN_KEY, '1')
+  } catch {}
+}
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 /**
  * /kesfet açılırken oynayan sinematik dünya animasyonu.
@@ -20,12 +39,16 @@ export default function KesfetIntro({ skip = false }: { skip?: boolean }) {
     setPhase((p) => (p === 'play' ? 'fade' : p))
   }, [])
 
-  // Hareket azaltma tercihi varsa hiç oynatma
+  // Oturumda bir kez oynar; hareket azaltma tercihi varsa hiç. Boyamadan önce karar verilir.
+  useIsomorphicLayoutEffect(() => {
+    if (skip) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || introSeen()) setPhase('gone')
+  }, [skip])
+
+  // Yalnızca gerçekten oynayıp bitince (ya da atlanınca) görüldü sayılır
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setPhase('gone')
-    }
-  }, [])
+    if (phase === 'fade') markIntroSeen()
+  }, [phase])
 
   // Oynarken sayfa kaymasın; yedek olarak 12 sn sonra her halükarda kapat
   useEffect(() => {

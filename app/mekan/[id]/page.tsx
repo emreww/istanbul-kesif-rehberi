@@ -23,6 +23,7 @@ import {
   ArrowUpRight,
   ChevronLeft,
 } from 'lucide-react'
+import { pageMetadata } from '@/lib/seo'
 
 function InstagramIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
@@ -52,21 +53,19 @@ export async function generateMetadata({
   const supabase = await createClient()
   const { data: place } = await supabase
     .from('places')
-    .select('name, description, district')
+    .select('name, description, district, image_url')
     .eq('id', id)
     .single()
 
-  return {
-    title: place?.name ? `${place.name} | İstanbul Keşif Rehberi` : 'Mekan | İstanbul Keşif Rehberi',
+  const name = place?.name || 'Mekan'
+  return pageMetadata({
+    title: place?.district ? `${name}, ${place.district}` : name,
     description:
       place?.description ||
-      `${place?.name || 'Mekan'} - İstanbul ${place?.district || ''} bölgesinde. Yorumlar, fotoğraflar ve detaylı bilgi.`,
-    openGraph: {
-      title: place?.name ? `${place.name} | İstanbul Keşif Rehberi` : undefined,
-      description: place?.description || undefined,
-      type: 'website',
-    },
-  }
+      `${name} - İstanbul ${place?.district || ''} bölgesinde. Yorumlar, fotoğraflar ve detaylı bilgi.`,
+    path: `/mekan/${id}`,
+    image: place?.image_url,
+  })
 }
 
 function formatPriceRange(price: number | null) {

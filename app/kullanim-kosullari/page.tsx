@@ -1,10 +1,11 @@
-import type { Metadata } from 'next'
 import { H, LegalPage, List, Mail } from '@/components/legal/LegalPage'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Üyelik ve Kullanım Koşulları | İstanbul Keşif Rehberi',
+export const metadata = pageMetadata({
+  title: 'Üyelik ve Kullanım Koşulları',
   description: 'kesifistanbul.com.tr üyelik ve kullanım koşulları.',
-}
+  path: '/kullanim-kosullari',
+})
 
 export default function KullanimKosullariPage() {
   return (

@@ -1,10 +1,11 @@
-import type { Metadata } from 'next'
 import { H, LegalPage, List, Mail, Table } from '@/components/legal/LegalPage'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'KVKK Aydınlatma Metni | İstanbul Keşif Rehberi',
+export const metadata = pageMetadata({
+  title: 'KVKK Aydınlatma Metni',
   description: 'Kişisel verilerinizin 6698 sayılı Kanun kapsamında nasıl işlendiğine ilişkin aydınlatma metni.',
-}
+  path: '/kvkk',
+})
 
 export default function KvkkPage() {
   return (

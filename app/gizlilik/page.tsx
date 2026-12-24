@@ -1,11 +1,12 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LegalPage, List, Mail } from '@/components/legal/LegalPage'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Gizlilik Politikası | İstanbul Keşif Rehberi',
+export const metadata = pageMetadata({
+  title: 'Gizlilik Politikası',
   description: 'Keşif İstanbul’un hangi verileri neden topladığını ve haklarınızı özetleyen gizlilik politikası.',
-}
+  path: '/gizlilik',
+})
 
 export default function GizlilikPage() {
   return (

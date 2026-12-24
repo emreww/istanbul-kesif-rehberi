@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer'
 import { SITE_URL } from '@/lib/site'
 import RealtimeNotifications from '@/components/notifications/RealtimeNotifications'
 import BanCheck from '@/components/auth/BanCheck'
+import { SITE_NAME } from '@/lib/seo'
 
 const display = Libre_Bodoni({
   subsets: ['latin', 'latin-ext'],
@@ -21,15 +22,15 @@ const body = Public_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'İstanbul Keşif Rehberi',
+  title: SITE_NAME,
   description: "İstanbul'daki mekanları keşfet, puanla, yorumla",
   openGraph: {
     type: 'website',
     locale: 'tr_TR',
-    siteName: 'İstanbul Keşif Rehberi',
-    images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'İstanbul Keşif Rehberi' }],
+    siteName: SITE_NAME,
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: SITE_NAME }],
   },
-  twitter: { card: 'summary' },
+  twitter: { card: 'summary_large_image' },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,

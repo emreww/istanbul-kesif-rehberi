@@ -5,7 +5,6 @@ import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import {
-  Headphones,
   Play,
   Pause,
   SkipBack,
@@ -15,10 +14,8 @@ import {
   FileText,
   Radio,
   Loader2,
-  MapPin,
   ChevronUp,
   ChevronDown,
-  ExternalLink,
 } from 'lucide-react'
 
 interface TourData {
@@ -601,4 +598,4 @@ export default function AudioTourDetailPage() {
       </div>
     </div>
   )
-}9
+}

@@ -1,9 +1,31 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ratingText } from '@/lib/rating'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import AnimatedBackground from '@/components/ui/AnimatedBackground'
 import AnimatedSection from '@/components/ui/AnimatedSection'
+import { createPublicClient } from '@/lib/supabase/public'
+import { pageMetadata } from '@/lib/seo'
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const { data: list } = await createPublicClient()
+    .from('user_lists')
+    .select('name')
+    .eq('id', id)
+    .eq('is_public', true)
+    .maybeSingle()
+
+  return pageMetadata({
+    title: list?.name ? `${list.name} listesi` : 'Mekan Listesi',
+    description: list?.name
+      ? `${list.name}: İstanbul mekanlarından oluşan liste.`
+      : 'İstanbul mekanlarından oluşan liste.',
+    path: `/listeler/${id}`,
+    index: Boolean(list),
+  })
+}
 
 export default async function ListeDetayPage({
   params,

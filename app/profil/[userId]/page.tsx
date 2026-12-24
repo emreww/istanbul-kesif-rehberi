@@ -17,10 +17,23 @@ import {
   Lock,
   CheckCircle2,
 } from 'lucide-react'
+import { createPublicClient } from '@/lib/supabase/public'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Kaşif Profili | İstanbul Keşif Rehberi',
-  description: 'Kaşifin rozetleri, favori mekanları, fotoğrafları ve İstanbul deneyimleri.',
+export async function generateMetadata({ params }: { params: Promise<{ userId: string }> }): Promise<Metadata> {
+  const { userId } = await params
+  const { data: profile } = await createPublicClient()
+    .from('profiles')
+    .select('username')
+    .eq('id', userId)
+    .maybeSingle()
+
+  return pageMetadata({
+    title: profile?.username ? `${profile.username} profili` : 'Kaşif Profili',
+    description: 'Kaşifin rozetleri, favori mekanları, fotoğrafları ve İstanbul deneyimleri.',
+    path: `/profil/${userId}`,
+    index: false,
+  })
 }
 
 /* Yükselen Mercan, Turkuaz ve Altın Işık Tozları (Sıfır JS · Saf CSS) */

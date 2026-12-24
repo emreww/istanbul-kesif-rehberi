@@ -15,7 +15,6 @@ export async function GET(request: Request) {
 
   // Filtreler (varsa)
   const ilce = searchParams.get('ilce')
-  const kategori = searchParams.get('kategori')
   const q = searchParams.get('q')
 
   let query = supabase

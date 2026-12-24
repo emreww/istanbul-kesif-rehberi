@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
@@ -11,11 +10,13 @@ import {
   Calendar,
   RotateCcw,
 } from 'lucide-react'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Listeler | İstanbul Keşif Rehberi',
+export const metadata = pageMetadata({
+  title: 'Listeler',
   description: 'Kullanıcıların oluşturduğu mekan listelerini keşfet, arayarak filtrele.',
-}
+  path: '/listeler',
+})
 
 const SIRALAMA_SECENEKLERI = [
   { value: 'populer', label: 'En Popüler' },

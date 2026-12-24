@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { useNotificationStore } from '@/store/notifications'
+import { ILCELER } from '@/lib/districts'
 
 const OZELLIKLER = [
   { value: 'wifi', label: 'Wi-Fi' },
@@ -18,16 +19,6 @@ const OZELLIKLER = [
   { value: 'rezervasyon', label: 'Rezervasyon' },
   { value: 'paket-servis', label: 'Paket Servis' },
   { value: 'vegan-secenek', label: 'Vegan Seçenek' },
-]
-
-const ILCELER = [
-  'Adalar', 'Arnavutköy', 'Ataşehir', 'Avcılar', 'Bağcılar', 'Bahçelievler',
-  'Bakırköy', 'Başakşehir', 'Bayrampaşa', 'Beşiktaş', 'Beykoz', 'Beylikdüzü',
-  'Beyoğlu', 'Büyükçekmece', 'Çatalca', 'Çekmeköy', 'Esenler', 'Esenyurt',
-  'Eyüpsultan', 'Fatih', 'Gaziosmanpaşa', 'Güngören', 'Kadıköy', 'Kağıthane',
-  'Kartal', 'Küçükçekmece', 'Maltepe', 'Pendik', 'Sancaktepe', 'Sarıyer',
-  'Silivri', 'Sultanbeyli', 'Sultangazi', 'Şile', 'Şişli', 'Tuzla',
-  'Ümraniye', 'Üsküdar', 'Zeytinburnu'
 ]
 
 interface Category {

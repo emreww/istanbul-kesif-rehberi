@@ -117,9 +117,7 @@ type WorldData = {
   neighborRings: [number, number][][]
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function rasterizeFeatures(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   features: any[],
   w: number,
   h: number,

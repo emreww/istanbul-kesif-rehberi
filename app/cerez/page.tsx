@@ -1,10 +1,11 @@
-import type { Metadata } from 'next'
 import { H, LegalPage, Mail, Table } from '@/components/legal/LegalPage'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Çerez Politikası | İstanbul Keşif Rehberi',
+export const metadata = pageMetadata({
+  title: 'Çerez Politikası',
   description: 'kesifistanbul.com.tr üzerinde kullanılan çerezler ve bunları yönetme yolları.',
-}
+  path: '/cerez',
+})
 
 export default function CerezPage() {
   return (

@@ -1,13 +1,14 @@
-import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { Award, CheckCircle2, Lock, Sparkles, ArrowRight, Compass } from 'lucide-react'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Rozetler | İstanbul Keşif Rehberi',
+export const metadata = pageMetadata({
+  title: 'Rozetler',
   description: 'İstanbul semtlerini keşfettikçe ve deneyimlerini paylaştıkça kazandığın rozetler.',
-}
+  path: '/rozetler',
+})
 
 /* Yükselen Mercan, Turkuaz ve Altın Işık Tozları (Sıfır JS · Saf CSS) */
 function GoldenEmbers({ count = 20 }: { count?: number }) {
