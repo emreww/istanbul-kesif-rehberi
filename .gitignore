@@ -48,3 +48,6 @@ next-env.d.ts
 /skills-lock.json
 /.clinerules
 /.npmrc
+
+# Overture ham verisi (yüzlerce MB); scripts/overture/indir.sh yeniden indirir
+/scripts/overture/veri/

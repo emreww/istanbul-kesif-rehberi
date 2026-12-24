@@ -76,7 +76,7 @@ export default function Footer() {
         <div className="hairline mt-10 pt-6 flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-400">
           <p>© {new Date().getFullYear()} İstanbul Keşif Rehberi</p>
           <p>
-            Harita verisi{' '}
+            Harita ve mekan verisi{' '}
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
@@ -84,6 +84,15 @@ export default function Footer() {
               className="underline underline-offset-2 hover:text-white"
             >
               © OpenStreetMap katkıcıları
+            </a>
+            {', '}
+            <a
+              href="https://overturemaps.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-white"
+            >
+              Overture Maps Foundation
             </a>
           </p>
         </div>

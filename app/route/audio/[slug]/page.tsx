@@ -333,7 +333,7 @@ export default function AudioTourDetailPage() {
     if (!('mediaSession' in navigator) || !currentStop || !tour) return
     navigator.mediaSession.metadata = new MediaMetadata({
       title: `${currentStop.stop_order}. ${currentStop.title}`,
-      artist: 'Keşif İstanbul Sesli Rehber',
+      artist: 'İstanbul Keşif Rehberi',
       album: tour.title,
       artwork: tour.cover_image_url ? [{ src: tour.cover_image_url, sizes: '512x512', type: 'image/jpeg' }] : [],
     })

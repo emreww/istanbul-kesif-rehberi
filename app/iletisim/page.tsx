@@ -30,14 +30,10 @@ export default function IletisimPage() {
 
       <InfoSection title="Künye">
         <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[10rem_1fr]">
-          <dt className="font-semibold text-white">İşletmeci</dt>
-          <dd>[DOLDURULACAK]</dd>
-          <dt className="font-semibold text-white">Adres</dt>
-          <dd>[DOLDURULACAK]</dd>
-          <dt className="font-semibold text-white">Telefon</dt>
-          <dd>[DOLDURULACAK]</dd>
-          <dt className="font-semibold text-white">Sosyal medya</dt>
-          <dd>[DOLDURULACAK]</dd>
+          <dt className="font-semibold text-white">Proje sahibi</dt>
+          <dd>Yiğit Emre Odabaş (bireysel proje sahibi ve geliştirici)</dd>
+          <dt className="font-semibold text-white">Web sitesi</dt>
+          <dd>kesifistanbul.com.tr</dd>
         </dl>
       </InfoSection>
     </InfoPage>

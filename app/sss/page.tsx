@@ -18,7 +18,7 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'Mekan bilgileri ne kadar güncel?',
-    a: 'Kayıtlar OpenStreetMap’e ve üye katkılarına dayanır, bu yüzden değişmiş olabilir. Çalışma saatlerini gitmeden önce mekandan doğrulamanı öneririz.',
+    a: 'Kayıtlar OpenStreetMap ve Overture Maps açık verilerine ve üye katkılarına dayanır, bu yüzden değişmiş olabilir. Çalışma saatlerini gitmeden önce mekandan doğrulamanı öneririz.',
   },
   {
     q: 'Bir mekanda neden puan yok?',
