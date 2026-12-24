@@ -22,6 +22,7 @@ import {
   Search,
   ListChecks,
 } from 'lucide-react'
+import { EXCLUDED_FILTER_VALUE } from '@/lib/categories'
 
 interface WheelItem {
   id: string
@@ -46,15 +47,6 @@ const RENKLER = [
   '#059669', // Zümrüt Yeşili
   '#db2777', // Gül Kurusu
   '#2563eb', // Kraliyet Mavisi
-]
-
-const excludedCategoryIds = [
-  5, 9, 10, 11, 14, 16, 18, 19, 20, 22, 24, 26, 28, 29, 32, 33, 34, 36, 38,
-  40, 41, 43, 45, 48, 51, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 66, 67, 68,
-  69, 70, 72, 73, 74, 75, 77, 78, 79, 80, 82, 87, 88, 89, 91, 92, 94, 98, 99,
-  100, 101, 102, 103, 104,
-  37, 49, 52, 53, 71, 86, 90, 105, 106, 107, 114, 115, 117, 118, 121, 122,
-  123, 124, 125, 128, 129, 131, 132, 133, 135, 137,
 ]
 
 const SPIN_DURATION_MS = 5000
@@ -426,7 +418,7 @@ export default function CarkPage() {
       const { count } = await supabase
         .from('places')
         .select('id', { count: 'exact', head: true })
-        .not('category_id', 'in', `(${excludedCategoryIds.join(',')})`)
+        .not('category_id', 'in', EXCLUDED_FILTER_VALUE)
         .eq('status', 'approved')
 
       const totalCount = count ?? 0
@@ -447,7 +439,7 @@ export default function CarkPage() {
               id, name, address, average_rating,
               categories ( name, icon )
             `)
-            .not('category_id', 'in', `(${excludedCategoryIds.join(',')})`)
+            .not('category_id', 'in', EXCLUDED_FILTER_VALUE)
             .eq('status', 'approved')
             .range(offset, offset)
             .single()

@@ -24,6 +24,7 @@ import {
   ArrowRight,
   RotateCcw,
 } from 'lucide-react'
+import { EXCLUDED_FILTER_VALUE, EXCLUDED_SET } from '@/lib/categories'
 
 export const metadata: Metadata = {
   title: 'Keşfet | İstanbul Keşif Rehberi',
@@ -31,18 +32,6 @@ export const metadata: Metadata = {
 }
 
 const PAGE_SIZE = 12
-
-const EXCLUDED_CATEGORY_IDS = [
-  5, 9, 10, 11, 14, 16, 18, 19, 20, 22, 24, 26, 28, 29, 32, 33, 34, 36, 38,
-  40, 41, 43, 45, 48, 51, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 66, 67, 68,
-  69, 70, 72, 73, 74, 75, 77, 78, 79, 80, 82, 87, 88, 89, 91, 92, 94, 98, 99,
-  100, 101, 102, 103, 104,
-  37, 49, 52, 53, 71, 86, 90, 105, 106, 107, 114, 115, 117, 118, 121, 122,
-  123, 124, 125, 128, 129, 131, 132, 133, 135, 137,
-]
-
-const EXCLUDED_SET = new Set(EXCLUDED_CATEGORY_IDS)
-const EXCLUDED_FILTER_VALUE = `(${EXCLUDED_CATEGORY_IDS.join(',')})`
 
 const OZELLIKLER = [
   { value: 'wifi', label: 'Wi-Fi' },
@@ -322,6 +311,9 @@ export default async function KesfetPage({
 
   if (selectedCategoryId) {
     placesQuery = placesQuery.eq('category_id', selectedCategoryId)
+  } else if (!q) {
+    // Kategori ya da arama yoksa rehber dışı ve kategorisiz kayıtlar listelenmez
+    placesQuery = placesQuery.not('category_id', 'in', EXCLUDED_FILTER_VALUE)
   }
   if (ilce) {
     placesQuery = placesQuery.eq('district', ilce)

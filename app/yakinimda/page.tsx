@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Compass,
 } from 'lucide-react'
+import { EXCLUDED_FILTER_VALUE } from '@/lib/categories'
 
 interface NearbyPlace {
   id: string
@@ -167,6 +168,8 @@ export default function YakinimdaPage() {
 
     if (kategori) {
       query = query.eq('category_id', Number(kategori))
+    } else {
+      query = query.filter('category_id', 'not.in', EXCLUDED_FILTER_VALUE)
     }
 
     if (fiyat) {
