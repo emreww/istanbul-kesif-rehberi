@@ -14,14 +14,13 @@ export default function BanCheck() {
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('is_banned, ban_reason')
+        .select('is_banned')
         .eq('id', user.id)
         .single()
 
       if (profile?.is_banned) {
         await supabase.auth.signOut()
-        const reason = profile.ban_reason || 'Belirtilmemiş'
-        router.push(`/giris?ban=1&reason=${encodeURIComponent(reason)}`)
+        router.push('/giris?ban=1')
         router.refresh()
       }
     }
@@ -35,12 +34,11 @@ export default function BanCheck() {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'profiles' },
         (payload) => {
-          const { id: currentUserId, is_banned, ban_reason } = payload.new
+          const { id: currentUserId, is_banned } = payload.new
           supabase.auth.getUser().then(({ data: { user } }) => {
             if (user && user.id === currentUserId && is_banned) {
               supabase.auth.signOut()
-              const reason = ban_reason || 'Belirtilmemiş'
-              router.push(`/giris?ban=1&reason=${encodeURIComponent(reason)}`)
+              router.push('/giris?ban=1')
               router.refresh()
             }
           })

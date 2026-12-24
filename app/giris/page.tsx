@@ -216,11 +216,11 @@ export default function GirisPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    const reason = params.get('reason')
     const kayit = params.get('kayit')
 
-    if (reason) {
-      setHata(`Hesabınız engellenmiştir. Sebep: ${reason}`)
+    // Metin adresten alınmaz: aksi hâlde bağlantıyla sahte uyarı gösterilebilir
+    if (params.get('ban') === '1') {
+      setHata('Hesabınız engellenmiştir. Sebebini görmek için giriş yapmayı deneyebilirsiniz.')
     } else if (kayit === 'basarili') {
       setBilgi('Kayıt başarılı! Lütfen hesabınızı doğrulamak için e-postanızı kontrol edin.')
     }

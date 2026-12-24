@@ -40,6 +40,7 @@ export default function SohbetPage() {
     canMessageRef.current = canMessage
   }, [canMessage])
 
+  // Kanal adı veritabanındaki realtime.messages politikasıyla eşleşmeli (supabase/sql/05)
   const getChannelName = (userIdA: string, userIdB: string) => {
     const sorted = [userIdA, userIdB].sort()
     return `chat-${sorted[0]}-${sorted[1]}`
@@ -131,13 +132,10 @@ export default function SohbetPage() {
   useEffect(() => {
     if (!currentUser || !receiverId) return
 
-    const channelName = getChannelName(currentUser.id, receiverId)
-    const channel = supabase
-      .channel(channelName, {
-        config: {
-          broadcast: { ack: false },
-        },
-      })
+    // Mesajlar ve okundu bilgisi yalnızca postgres_changes ile gelir: her olay RLS'ten geçer,
+    // mesaj içeriği hiçbir yayın kanalına yazılmaz.
+    const messagesChannel = supabase
+      .channel(`messages-${currentUser.id}-${receiverId}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages' },
@@ -149,12 +147,7 @@ export default function SohbetPage() {
           ) {
             appendMessageUnique(msg)
             if (msg.receiver_id === currentUser.id) {
-              void supabase.from('messages').update({ is_read: true }).eq('id', msg.id)
-              void channel.send({
-                type: 'broadcast',
-                event: 'read_receipt',
-                payload: { readerId: currentUser.id, receiverId },
-              })
+              void supabase.from('messages').update({ is_read: true }).eq('id', msg.id).then()
             }
           }
         }
@@ -169,23 +162,17 @@ export default function SohbetPage() {
           )
         }
       )
-      .on('broadcast', { event: 'new_message' }, ({ payload }) => {
-        const msg = payload?.message
-        if (!msg) return
-        if (
-          (msg.sender_id === currentUser.id && msg.receiver_id === receiverId) ||
-          (msg.sender_id === receiverId && msg.receiver_id === currentUser.id)
-        ) {
-          appendMessageUnique(msg)
-          if (msg.receiver_id === currentUser.id && msg.id) {
-            void supabase.from('messages').update({ is_read: true }).eq('id', msg.id)
-            void channel.send({
-              type: 'broadcast',
-              event: 'read_receipt',
-              payload: { readerId: currentUser.id, receiverId },
-            })
-          }
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.error('Chat realtime durumu:', status)
         }
+      })
+
+    // "Yazıyor..." bilgisi: yalnızca iki tarafın katılabildiği özel kanal
+    let active = true
+    const typingChannel = supabase
+      .channel(getChannelName(currentUser.id, receiverId), {
+        config: { private: true, broadcast: { ack: false } },
       })
       .on('broadcast', { event: 'typing' }, ({ payload }) => {
         if (!canMessageRef.current) return
@@ -195,24 +182,14 @@ export default function SohbetPage() {
           typingTimeoutRef.current = setTimeout(() => setIsTyping(false), 3000)
         }
       })
-      .on('broadcast', { event: 'read_receipt' }, ({ payload }) => {
-        if (payload.readerId === receiverId) {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.sender_id === currentUser.id && m.receiver_id === receiverId
-                ? { ...m, is_read: true }
-                : m
-            )
-          )
-        }
-      })
-      .subscribe((status) => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          console.error('Chat realtime durumu:', status)
-        }
-      })
 
-    channelRef.current = channel
+    // Özel kanala katılmadan önce oturum belirteci Realtime'a verilmeli
+    void supabase.realtime.setAuth().then(() => {
+      if (!active) return
+      typingChannel.subscribe((status) => {
+        channelRef.current = status === 'SUBSCRIBED' ? typingChannel : null
+      })
+    })
 
     const fetchMessages = async () => {
       const { data, error } = await supabase
@@ -230,27 +207,21 @@ export default function SohbetPage() {
 
       setMessages(data ?? [])
 
-      const { data: updatedMessages } = await supabase
+      await supabase
         .from('messages')
         .update({ is_read: true })
         .eq('receiver_id', currentUser.id)
         .eq('sender_id', receiverId)
         .eq('is_read', false)
-        .select('id')
-
-      if (updatedMessages && updatedMessages.length > 0) {
-        void channel.send({
-          type: 'broadcast',
-          event: 'read_receipt',
-          payload: { readerId: currentUser.id, receiverId },
-        })
-      }
     }
 
     void fetchMessages()
 
     return () => {
-      void supabase.removeChannel(channel)
+      active = false
+      channelRef.current = null
+      void supabase.removeChannel(messagesChannel)
+      void supabase.removeChannel(typingChannel)
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
     }
   }, [supabase, currentUser, receiverId])
@@ -299,29 +270,9 @@ export default function SohbetPage() {
 
     if (insertedMsg) {
       appendMessageUnique(insertedMsg)
-      void channelRef.current?.send({
-        type: 'broadcast',
-        event: 'new_message',
-        payload: { message: insertedMsg },
-      })
     }
 
-    if (receiverId && receiverId !== currentUser.id) {
-      const senderName =
-        currentUser.user_metadata?.username || currentUser.email || 'Bir kullanıcı'
-
-      const { error: notifError } = await supabase.from('notifications').insert({
-        user_id: receiverId,
-        message: `${senderName} sana yeni bir mesaj gönderdi: "${content.slice(0, 60)}${content.length > 60 ? '...' : ''}"`,
-        type: 'info',
-        read: false,
-      })
-
-      if (notifError) {
-        console.error('Mesaj bildirimi eklenemedi:', notifError.message)
-      }
-    }
-
+    // Alıcıya bildirimi veritabanı tetikleyicisi ekler (supabase/sql/05)
     setNewMessage('')
     setSending(false)
   }

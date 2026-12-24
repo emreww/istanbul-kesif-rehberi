@@ -259,21 +259,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
 
     if (liked) addNotification('Beğendin 👍', 'success')
 
-    if (liked && targetReview && targetReview.user_id) {
-      const { data: updatedReview } = await supabase
-        .from('reviews')
-        .select('like_count')
-        .eq('id', reviewId)
-        .single()
-      const newLikeCount = updatedReview?.like_count || 1
-      await supabase.from('notifications').insert({
-        user_id: targetReview.user_id,
-        message: `Yorumunuz ${newLikeCount} kişi tarafından beğenildi 👍`,
-        type: 'success',
-        group_key: `like-${reviewId}`,
-      })
-    }
-
+    // Yorum sahibine bildirimi veritabanı tetikleyicisi ekler (supabase/sql/05)
     await fetchReviews()
   }
 
