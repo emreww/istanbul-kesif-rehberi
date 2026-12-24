@@ -1,5 +1,6 @@
 'use client'
 
+import { ratingText, ratingSuffix } from '@/lib/rating'
 import { useState, useEffect, useMemo, useRef, useCallback, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -291,7 +292,7 @@ export default function CarkPage() {
   const handleShare = async () => {
     if (!selectedItem) return
     const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/mekan/${selectedItem.id}` : ''
-    const shareText = `İstanbul Keşif Çarkı bugün bize burayı seçti: ${selectedItem.name} (${selectedItem.address}) — ${Number(selectedItem.average_rating).toFixed(1)} puan! Sen de çevir ve keşfet:`
+    const shareText = `İstanbul Keşif Çarkı bugün bize burayı seçti: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}! Sen de çevir ve keşfet:`
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
@@ -311,7 +312,7 @@ export default function CarkPage() {
   const copyToClipboard = () => {
     if (!selectedItem) return
     const shareUrl = `${window.location.origin}/mekan/${selectedItem.id}`
-    const text = `İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name} (${selectedItem.address}) — ${Number(selectedItem.average_rating).toFixed(1)} puan\n${shareUrl}`
+    const text = `İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}\n${shareUrl}`
     navigator.clipboard.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2500)
@@ -746,7 +747,7 @@ export default function CarkPage() {
                       <span className="text-gray-600">•</span>
                       <span className="inline-flex items-center gap-1 text-gold-300 font-semibold">
                         <Star className="w-3.5 h-3.5 fill-current" />
-                        {Number(selectedItem.average_rating).toFixed(1)}
+                        {ratingText(selectedItem.average_rating)}
                       </span>
                       {selectedItem.category_name && (
                         <>
@@ -811,7 +812,7 @@ export default function CarkPage() {
                           <span className="truncate">{selectedItem.address}</span>
                           <span>•</span>
                           <span className="text-gold-300 font-semibold shrink-0">
-                            {Number(selectedItem.average_rating).toFixed(1)} ★
+                            {ratingText(selectedItem.average_rating)}{Number(selectedItem.average_rating) > 0 && ' ★'}
                           </span>
                         </div>
                         <div className="mt-3 text-[11px] text-gray-400 hairline pt-2 flex items-center justify-between">
@@ -823,7 +824,7 @@ export default function CarkPage() {
                       <div className="grid grid-cols-2 gap-2.5 pt-1">
                         <a
                           href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                            `İstanbul Keşif Çarkı bugün bize burayı seçti: *${selectedItem.name}* (${selectedItem.address}) — ${Number(selectedItem.average_rating).toFixed(1)} puan!\n\nSen de dene: ${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
+                            `İstanbul Keşif Çarkı bugün bize burayı seçti: *${selectedItem.name}* (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}!\n\nSen de dene: ${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -835,7 +836,7 @@ export default function CarkPage() {
                           href={`https://t.me/share/url?url=${encodeURIComponent(
                             `${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
                           )}&text=${encodeURIComponent(
-                            `İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name} — ${Number(selectedItem.average_rating).toFixed(1)} puan`
+                            `İstanbul Keşif Çarkı Şanslı Mekan: ${selectedItem.name}${ratingSuffix(selectedItem.average_rating)}`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -889,7 +890,7 @@ export default function CarkPage() {
                               <span className="truncate">{item.address}</span>
                               <span>•</span>
                               <span className="text-gold-300 font-medium shrink-0">
-                                {Number(item.average_rating).toFixed(1)} ★
+                                {ratingText(item.average_rating)}{Number(item.average_rating) > 0 && ' ★'}
                               </span>
                             </div>
                           </div>

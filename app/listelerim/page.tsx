@@ -1,5 +1,6 @@
 'use client'
 
+import { ratingText } from '@/lib/rating'
 import { useState, useEffect, useMemo, useCallback, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -472,7 +473,7 @@ export default function ListelerimPage() {
                                 <span>•</span>
                                 <span className="text-gold-300 font-semibold inline-flex items-center gap-0.5">
                                   <Star className="w-3 h-3 fill-current" />
-                                  {Number(place.average_rating).toFixed(1)}
+                                  {ratingText(place.average_rating)}
                                 </span>
                               </div>
                             </div>

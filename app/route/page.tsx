@@ -1,5 +1,6 @@
 'use client'
 
+import { ratingText } from '@/lib/rating'
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -82,16 +83,6 @@ interface RouteResult {
 /* Sabitler                                                            */
 /* ------------------------------------------------------------------ */
 
-const ISTANBUL_DISTRICTS = [
-  'Adalar', 'Arnavutköy', 'Ataşehir', 'Avcılar', 'Bağcılar', 'Bahçelievler',
-  'Bakırköy', 'Başakşehir', 'Bayrampaşa', 'Beşiktaş', 'Beykoz', 'Beylikdüzü',
-  'Beyoğlu', 'Büyükçekmece', 'Çatalca', 'Çekmeköy', 'Esenler', 'Esenyurt',
-  'Eyüpsultan', 'Fatih', 'Gaziosmanpaşa', 'Güngören', 'Kadıköy', 'Kağıthane',
-  'Kartal', 'Küçükçekmece', 'Maltepe', 'Pendik', 'Sancaktepe', 'Sarıyer',
-  'Silivri', 'Sultanbeyli', 'Sultangazi', 'Şile', 'Şişli', 'Tuzla',
-  'Ümraniye', 'Üsküdar', 'Zeytinburnu',
-]
-
 const ROUTING_BASE: Record<TravelMode, string> = {
   driving: process.env.NEXT_PUBLIC_ROUTING_CAR_URL ?? 'https://routing.openstreetmap.de/routed-car',
   walking: process.env.NEXT_PUBLIC_ROUTING_FOOT_URL ?? 'https://routing.openstreetmap.de/routed-foot',
@@ -155,17 +146,6 @@ function escapeHtml(value: string): string {
     }
     return map[c]
   })
-}
-
-function extractDistrict(address?: string): string {
-  if (!address) return 'Diğer'
-  const lower = address.toLocaleLowerCase('tr-TR')
-  for (const d of ISTANBUL_DISTRICTS) {
-    if (lower.includes(d.toLocaleLowerCase('tr-TR'))) {
-      return d
-    }
-  }
-  return 'Diğer'
 }
 
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -448,15 +428,7 @@ export default function RoutePlannerPage() {
 
       try {
         setLoadingPlaces(true)
-        const { data, error } = await supabase
-          .from('places')
-          .select('id, name, address, latitude, longitude, average_rating, category_id')
-          .eq('status', 'approved')
-          .eq('category_id', selectedCategoryId)
-          .not('latitude', 'is', null)
-          .not('longitude', 'is', null)
-          .order('average_rating', { ascending: false })
-          .limit(5000)
+        const { data, error } = await supabase.rpc('places_by_category', { category: selectedCategoryId })
 
         if (error) {
           console.error('Kategori mekanları çekilemedi:', error.message)
@@ -464,7 +436,7 @@ export default function RoutePlannerPage() {
           return
         }
 
-        const mapped: Place[] = (data ?? [])
+        const mapped: Place[] = ((data ?? []) as any[])
           .filter((item: any) => typeof item.latitude === 'number' && typeof item.longitude === 'number')
           .map((item: any) => ({
             id: String(item.id),
@@ -476,7 +448,7 @@ export default function RoutePlannerPage() {
             category_id: Number(item.category_id),
             category_name: selectedCategoryObj?.name,
             category_icon: selectedCategoryObj?.icon ?? null,
-            district: extractDistrict(item.address),
+            district: item.district || 'Diğer',
           }))
 
         const byDistrict = new Map<string, Place[]>()
@@ -788,7 +760,7 @@ export default function RoutePlannerPage() {
       marker.bindPopup(`
         <div style="font-family: sans-serif; color: #0b0f19; padding: 4px; min-width: 175px;">
           <h4 style="margin:0 0 4px 0; font-size:14px; font-weight:700;">${escapeHtml(place.name)}</h4>
-          <p style="margin:0 0 8px 0; font-size:12px; color:#475569;">${escapeHtml(place.address || '')}${distText} • ★ ${Number(place.average_rating).toFixed(1)}</p>
+          <p style="margin:0 0 8px 0; font-size:12px; color:#475569;">${escapeHtml(place.address || '')}${distText} • ★ ${ratingText(place.average_rating)}</p>
           <button data-place-id="${escapeHtml(place.id)}" class="js-add-stop-btn" style="
             background: #ff6b4a;
             color: #ffffff;
@@ -1492,7 +1464,7 @@ export default function RoutePlannerPage() {
                                 <p className="text-[11px] text-gray-400 truncate flex items-center gap-1 mt-0.5">
                                   <Star className="w-3 h-3 text-gold-400 fill-gold-400 inline shrink-0" />
                                   <span className="text-gold-300 font-medium">
-                                    {Number(place.average_rating).toFixed(1)}
+                                    {ratingText(place.average_rating)}
                                   </span>
                                   {place.district && place.district !== 'Diğer' ? (
                                     <span>• {place.district}</span>

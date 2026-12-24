@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ratingText } from '@/lib/rating'
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -269,7 +270,7 @@ export default async function MekanDetayPage({
                 <div className="inline-flex items-center gap-1.5 bg-gold-500/15 border border-gold-400/35 px-4 py-2 rounded-2xl shadow-[0_8px_24px_rgba(255,197,61,0.12)]">
                   <Star className="w-5 h-5 text-gold-400 fill-gold-400" />
                   <span className="font-serif text-2xl sm:text-3xl font-bold text-gold-300">
-                    {Number(place.average_rating).toFixed(1)}
+                    {ratingText(place.average_rating)}
                   </span>
                 </div>
                 <div className="text-xs font-medium text-gray-400">

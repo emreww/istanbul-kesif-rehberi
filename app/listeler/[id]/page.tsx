@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ratingText } from '@/lib/rating'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import AnimatedBackground from '@/components/ui/AnimatedBackground'
@@ -108,7 +109,7 @@ export default async function ListeDetayPage({
                     <div className="flex items-center gap-2 mt-4 pt-3 border-t border-white/5">
                       <span className="text-yellow-400">★</span>
                       <span className="text-gray-200 font-semibold">
-                        {Number(place.average_rating || 0).toFixed(1)}
+                        {ratingText(place.average_rating)}
                       </span>
                       <span className="text-gray-400 text-sm">
                         ({place.total_reviews || 0} yorum)

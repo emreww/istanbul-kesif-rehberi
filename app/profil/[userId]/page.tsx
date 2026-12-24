@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ratingText } from '@/lib/rating'
 import type { CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
@@ -364,7 +365,7 @@ export default async function ProfilPage({
                           <span>•</span>
                           <span className="text-gold-300 font-semibold inline-flex items-center gap-0.5">
                             <Star className="w-3 h-3 fill-current" />
-                            {Number(place.average_rating).toFixed(1)}
+                            {ratingText(place.average_rating)}
                           </span>
                         </div>
                       </div>

@@ -25,6 +25,9 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { EXCLUDED_FILTER_VALUE, EXCLUDED_SET } from '@/lib/categories'
+import { ILCELER } from '@/lib/districts'
+import { ratingText } from '@/lib/rating'
+import { searchPatterns } from '@/lib/search'
 
 export const metadata: Metadata = {
   title: 'Keşfet | İstanbul Keşif Rehberi',
@@ -57,15 +60,6 @@ const SIRALAMA_SECENEKLERI = [
   { value: 'en-cok-fotograf', label: 'En Çok Fotoğraf' },
 ]
 
-const ILCELER = [
-  'Adalar', 'Arnavutköy', 'Ataşehir', 'Avcılar', 'Bağcılar', 'Bahçelievler',
-  'Bakırköy', 'Başakşehir', 'Bayrampaşa', 'Beşiktaş', 'Beykoz', 'Beylikdüzü',
-  'Beyoğlu', 'Büyükçekmece', 'Çatalca', 'Çekmeköy', 'Esenler', 'Esenyurt',
-  'Eyüpsultan', 'Fatih', 'Gaziosmanpaşa', 'Güngören', 'Kadıköy', 'Kağıthane',
-  'Kartal', 'Küçükçekmece', 'Maltepe', 'Pendik', 'Sancaktepe', 'Sarıyer',
-  'Silivri', 'Sultanbeyli', 'Sultangazi', 'Şile', 'Şişli', 'Tuzla',
-  'Ümraniye', 'Üsküdar', 'Zeytinburnu',
-]
 
 /* İstiklal Caddesi Nostaljik Tramvay Sayfa Ayırıcı (Sıfır JS · Saf SVG + CSS) */
 function IstiklalTramDivider() {
@@ -318,8 +312,8 @@ export default async function KesfetPage({
   if (ilce) {
     placesQuery = placesQuery.eq('district', ilce)
   }
-  if (q) {
-    placesQuery = placesQuery.or(`name.ilike.%${q}%,address.ilike.%${q}%`)
+  for (const pattern of q ? searchPatterns(q) : []) {
+    placesQuery = placesQuery.ilike('arama', pattern)
   }
   if (minPuan) {
     placesQuery = placesQuery.gte('average_rating', minPuan)
@@ -479,6 +473,7 @@ export default async function KesfetPage({
     recommendedPlaces = shuffleArray(topRatedData ?? []).slice(0, TARGET_RECOMMENDATIONS)
   }
 
+  const hasRatedPicks = recommendedPlaces.every((place) => Number(place.average_rating) > 0)
   const totalPages = count ? Math.ceil(count / PAGE_SIZE) : 1
   const mapPlaces = (places ?? []).filter(
     (place: any) => place.latitude && place.longitude
@@ -531,7 +526,9 @@ export default async function KesfetPage({
                 <span>
                   {isPersonalizedRecommendations
                     ? 'Sana Özel Öneriler'
-                    : 'En Yüksek Puanlı Mekanlar'}
+                    : hasRatedPicks
+                      ? 'En Yüksek Puanlı Mekanlar'
+                      : 'Keşfedilmeyi Bekleyen Mekanlar'}
                 </span>
               </h2>
             </div>
@@ -564,7 +561,7 @@ export default async function KesfetPage({
                       <div className="flex items-center gap-1.5">
                         <Star className="w-3.5 h-3.5 text-gold-400 fill-gold-400" />
                         <span className="text-gray-100 font-semibold">
-                          {Number(place.average_rating).toFixed(1)}
+                          {ratingText(place.average_rating)}
                         </span>
                         <span className="text-gray-500">
                           ({place.total_reviews || 0} yorum)
@@ -794,7 +791,7 @@ export default async function KesfetPage({
                         <div className="inline-flex items-center gap-1 rounded-full bg-gold-500/15 border border-gold-400/30 px-2.5 py-1">
                           <Star className="w-3.5 h-3.5 text-gold-400 fill-gold-400" />
                           <span className="text-xs font-semibold text-gold-300">
-                            {Number(place.average_rating).toFixed(1)}
+                            {ratingText(place.average_rating)}
                           </span>
                         </div>
                       </div>

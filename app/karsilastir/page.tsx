@@ -1,7 +1,9 @@
 'use client'
 
+import { ratingText } from '@/lib/rating'
 import { useState, useEffect, useMemo, useCallback, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { searchPatterns } from '@/lib/search'
 import Link from 'next/link'
 import {
   Search,
@@ -78,16 +80,15 @@ export default function KarsilastirPage() {
     async (query: string) => {
       const trimmed = query.trim()
       if (trimmed.length < 2) return []
-      const escaped = trimmed.replace(/[%_]/g, '\\$&')
-      const { data } = await supabase
+      let request = supabase
         .from('places')
         .select(`
           id, name, district, average_rating, total_reviews, price_range, features, phone, website, working_hours, category_id,
           categories ( name )
         `)
         .eq('status', 'approved')
-        .or(`name.ilike.%${escaped}%,district.ilike.%${escaped}%`)
-        .limit(5)
+      for (const pattern of searchPatterns(trimmed)) request = request.ilike('arama', pattern)
+      const { data } = await request.limit(5)
 
       return (data ?? []) as Place[]
     },
@@ -233,7 +234,7 @@ export default function KarsilastirPage() {
                     </div>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-gold-300 shrink-0">
                       <Star className="w-3 h-3 fill-current" />
-                      {Number(place.average_rating).toFixed(1)}
+                      {ratingText(place.average_rating)}
                     </span>
                   </button>
                 ))}
@@ -318,7 +319,7 @@ export default function KarsilastirPage() {
                     </div>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-gold-300 shrink-0">
                       <Star className="w-3 h-3 fill-current" />
-                      {Number(place.average_rating).toFixed(1)}
+                      {ratingText(place.average_rating)}
                     </span>
                   </button>
                 ))}

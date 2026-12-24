@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useCallback, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { sanitizeSearch } from '@/lib/search'
 import FollowButton from '@/components/profile/FollowButton'
 import {
   Search,
@@ -147,8 +148,8 @@ export default function KullanicilarPage() {
       )
 
     if (debouncedQ) {
-      const escapedQ = debouncedQ.replace(/[%_]/g, '\\$&')
-      query = query.or(`username.ilike.%${escapedQ}%,bio.ilike.%${escapedQ}%`)
+      const term = sanitizeSearch(debouncedQ)
+      if (term) query = query.or(`username.ilike.%${term}%,bio.ilike.%${term}%`)
     }
 
     switch (siralama) {

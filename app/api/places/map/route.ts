@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { searchPatterns } from '@/lib/search'
 
 // Haritada gösterilecek mekanlar için hafif (sadece koordinat ve temel bilgi) API
 export async function GET(request: Request) {
@@ -28,8 +29,8 @@ export async function GET(request: Request) {
     query = query.eq('district', ilce)
   }
 
-  if (q) {
-    query = query.or(`name.ilike.%${q}%,district.ilike.%${q}%`)
+  for (const pattern of q ? searchPatterns(q) : []) {
+    query = query.ilike('arama', pattern)
   }
 
   const { data, error, count } = await query

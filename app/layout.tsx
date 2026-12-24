@@ -3,6 +3,8 @@ import { Libre_Bodoni, Public_Sans } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import Navbar from '@/components/layout/Navbar'
+import Footer from '@/components/layout/Footer'
+import { SITE_URL } from '@/lib/site'
 import RealtimeNotifications from '@/components/notifications/RealtimeNotifications'
 import BanCheck from '@/components/auth/BanCheck'
 
@@ -18,8 +20,16 @@ const body = Public_Sans({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'İstanbul Keşif Rehberi',
   description: "İstanbul'daki mekanları keşfet, puanla, yorumla",
+  openGraph: {
+    type: 'website',
+    locale: 'tr_TR',
+    siteName: 'İstanbul Keşif Rehberi',
+    images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'İstanbul Keşif Rehberi' }],
+  },
+  twitter: { card: 'summary' },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -51,6 +61,7 @@ export default function RootLayout({
       >
         <Navbar />
         <main className="flex-1 w-full">{children}</main>
+        <Footer />
         <BanCheck />
         <RealtimeNotifications />
         {process.env.NODE_ENV === 'production' && umamiScriptUrl && umamiWebsiteId && (

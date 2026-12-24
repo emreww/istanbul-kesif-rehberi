@@ -1,4 +1,5 @@
 'use client'
+import { ratingText } from '@/lib/rating'
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
@@ -157,7 +158,7 @@ export default function Recommendations() {
               <p className="text-gray-400 text-sm mt-1">{place.district}</p>
               <div className="flex items-center gap-2 mt-2">
                 <span className="text-yellow-400">★</span>
-                <span className="text-gray-200 font-semibold">{Number(place.average_rating).toFixed(1)}</span>
+                <span className="text-gray-200 font-semibold">{ratingText(place.average_rating)}</span>
                 <span className="text-gray-400 text-sm">({place.total_reviews} yorum)</span>
               </div>
             </Link>

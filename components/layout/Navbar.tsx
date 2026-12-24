@@ -185,6 +185,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={active ? 'page' : undefined}
                   className={`relative px-3.5 py-1.5 rounded-full text-sm transition-all duration-200 ${
                     active
                       ? 'bg-primary-400/20 text-gold-300 font-semibold border border-primary-400/40'
@@ -220,6 +221,8 @@ export default function Navbar() {
               >
                 <button
                   type="button"
+                  aria-expanded={dropdownOpen}
+                  aria-label="Hesap menüsü"
                   onClick={() => {
                     clearCloseTimeout()
                     setDropdownOpen((prev) => !prev)

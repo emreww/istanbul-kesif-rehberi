@@ -1,5 +1,5 @@
 'use client'
-import { motion } from 'framer-motion'
+import { motion, MotionConfig } from 'framer-motion'
 import { ReactNode } from 'react'
 
 type Variant = 'up' | 'left' | 'right' | 'zoom'
@@ -23,14 +23,17 @@ export default function AnimatedSection({
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <motion.div
+      className="h-full"
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: "some" }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px 160px 0px" }}
       transition={{ duration: 0.4, delay }}
       variants={variants[variant]}
     >
       {children}
     </motion.div>
+    </MotionConfig>
   )
 }

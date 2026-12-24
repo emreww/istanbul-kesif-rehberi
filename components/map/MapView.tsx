@@ -1,5 +1,6 @@
 'use client'
 
+import { ratingText } from '@/lib/rating'
 import { useEffect, useRef, useState, useCallback } from 'react'
 
 export interface MapPlace {
@@ -13,6 +14,10 @@ export interface MapPlace {
   total_reviews?: number
   categories?: { name: string; icon?: string } | { name: string; icon?: string }[]
 }
+
+/** Mekan adları kullanıcıdan gelir; Leaflet popup'ı ham HTML bastığı için kaçış şart. */
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
 interface MapViewProps {
   places: MapPlace[]
@@ -247,7 +252,7 @@ export default function MapView({ places }: MapViewProps) {
           <div style="font-size: 10px; font-weight: 800; color: #f97316; text-transform: uppercase;">${category?.name || 'MEKAN'}</div>
           <h4 style="margin:2px 0 4px 0; font-size:14px; font-weight:700;">${place.name}</h4>
           <p style="margin:0 0 8px 0; font-size:12px; color:#64748b;">
-            ${place.district || ''} • ⭐ ${Number(place.average_rating || 5).toFixed(1)} ${place.total_reviews ? `(${place.total_reviews} yorum)` : ''}
+            ${place.district || ''} • ⭐ ${ratingText(place.average_rating)} ${place.total_reviews ? `(${place.total_reviews} yorum)` : ''}
           </p>
           <a href="/mekan/${place.id}" style="
             display: block;

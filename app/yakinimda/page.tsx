@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { ratingText } from '@/lib/rating'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { YakinimdaSonarScene } from '@/components/scenes/YakinimdaSonarScene'
@@ -16,7 +17,7 @@ import {
   ExternalLink,
   Compass,
 } from 'lucide-react'
-import { EXCLUDED_FILTER_VALUE } from '@/lib/categories'
+import { EXCLUDED_CATEGORY_IDS } from '@/lib/categories'
 
 interface NearbyPlace {
   id: string
@@ -44,20 +45,6 @@ const RADIUS_OPTIONS = [
   { label: 'Tümü', value: 0 },
 ]
 
-function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371
-  const dLat = ((lat2 - lat1) * Math.PI) / 180
-  const dLon = ((lon2 - lon1) * Math.PI) / 180
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2)
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return R * c
-}
-
 function formatPriceRange(range: number | null): string {
   if (!range || range < 1) return ''
   return '₺'.repeat(Math.min(4, range))
@@ -76,7 +63,7 @@ function estimateWalkTime(km: number): string {
 export default function YakinimdaPage() {
   const supabase = useMemo(() => createClient(), [])
 
-  const [rawPlaces, setRawPlaces] = useState<NearbyPlace[]>([])
+  const [places, setPlaces] = useState<NearbyPlace[]>([])
   const [categories, setCategories] = useState<CategoryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [locationLoading, setLocationLoading] = useState(true)
@@ -85,6 +72,8 @@ export default function YakinimdaPage() {
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null)
 
   const [q, setQ] = useState('')
+  const [debouncedQ, setDebouncedQ] = useState('')
+  const requestRef = useRef(0)
   const [kategori, setKategori] = useState('')
   const [fiyat, setFiyat] = useState('')
   const [minPuan, setMinPuan] = useState('')
@@ -143,95 +132,47 @@ export default function YakinimdaPage() {
     requestLocation(false)
   }, [requestLocation])
 
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQ(q.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [q])
+
   const fetchPlaces = useCallback(async () => {
     if (!userLocation) return
 
     setLoading(true)
     setError('')
 
-    let query = supabase
-      .from('places')
-      .select('id, name, address, average_rating, total_reviews, latitude, longitude, price_range, category_id')
-      .eq('status', 'approved')
-      .not('latitude', 'is', null)
-      .not('longitude', 'is', null)
-
-    if (maxRadius > 0) {
-      const latDelta = (maxRadius * 1.25) / 111
-      const lngDelta = (maxRadius * 1.25) / (111 * Math.cos((userLocation.latitude * Math.PI) / 180))
-      query = query
-        .gte('latitude', userLocation.latitude - latDelta)
-        .lte('latitude', userLocation.latitude + latDelta)
-        .gte('longitude', userLocation.longitude - lngDelta)
-        .lte('longitude', userLocation.longitude + lngDelta)
-    }
-
-    if (kategori) {
-      query = query.eq('category_id', Number(kategori))
-    } else {
-      query = query.filter('category_id', 'not.in', EXCLUDED_FILTER_VALUE)
-    }
-
-    if (fiyat) {
-      query = query.eq('price_range', Number(fiyat))
-    }
-
-    if (minPuan) {
-      query = query.gte('average_rating', Number(minPuan))
-    }
-
-    const { data, error: fetchError } = await query
+    const requestId = ++requestRef.current
+    const { data, error: fetchError } = await supabase.rpc('nearby_places', {
+      lat: userLocation.latitude,
+      lng: userLocation.longitude,
+      radius_km: maxRadius,
+      category: kategori ? Number(kategori) : null,
+      // Ad ile aranınca her kayıt bulunabilsin, /kesfet ile aynı davranış
+      excluded: debouncedQ ? [] : EXCLUDED_CATEGORY_IDS,
+      price: fiyat ? Number(fiyat) : null,
+      min_rating: minPuan ? Number(minPuan) : null,
+      search: debouncedQ || null,
+      sort_by: sortBy,
+    })
+    // Geç gelen eski yanıt yeni sonuçların üzerine yazmasın
+    if (requestId !== requestRef.current) return
 
     if (fetchError) {
       setError('Mekanlar yüklenirken bir sorun oluştu.')
-      setLoading(false)
-      return
-    }
-
-    if (data) {
-      const withDistance: NearbyPlace[] = data
-        .map((place: any) => ({
-          ...place,
-          distance_km: calculateDistance(
-            userLocation.latitude,
-            userLocation.longitude,
-            Number(place.latitude),
-            Number(place.longitude)
-          ),
-        }))
-        .filter((place: NearbyPlace) => (maxRadius > 0 ? place.distance_km <= maxRadius : true))
-
-      setRawPlaces(withDistance)
+    } else {
+      setPlaces((data ?? []) as NearbyPlace[])
     }
 
     setLoading(false)
-  }, [supabase, userLocation, kategori, fiyat, minPuan, maxRadius])
+  }, [supabase, userLocation, kategori, fiyat, minPuan, maxRadius, debouncedQ, sortBy])
 
   useEffect(() => {
     if (userLocation) {
       void fetchPlaces()
     }
   }, [userLocation, fetchPlaces])
-
-  const filteredPlaces = useMemo(() => {
-    const search = q.trim().toLocaleLowerCase('tr-TR')
-    const list = search
-      ? rawPlaces.filter(
-          (p) =>
-            p.name.toLocaleLowerCase('tr-TR').includes(search) ||
-            (p.address && p.address.toLocaleLowerCase('tr-TR').includes(search))
-        )
-      : [...rawPlaces]
-
-    list.sort((a, b) => {
-      if (sortBy === 'rating') {
-        return Number(b.average_rating) - Number(a.average_rating) || a.distance_km - b.distance_km
-      }
-      return a.distance_km - b.distance_km
-    })
-
-    return list.slice(0, 30)
-  }, [rawPlaces, q, sortBy])
 
   const hasActiveFilters = Boolean(q || kategori || fiyat || minPuan || maxRadius !== 5)
 
@@ -467,7 +408,7 @@ export default function YakinimdaPage() {
         {!loading && (
           <div className="flex items-center justify-between text-xs text-gray-400 mb-4 px-1">
             <span>
-              <strong className="text-white">{filteredPlaces.length}</strong> mekan bulundu
+              <strong className="text-white">{places.length}</strong> mekan bulundu
               {maxRadius > 0 ? ` (${maxRadius} km çevrede)` : ''}
             </span>
           </div>
@@ -483,9 +424,9 @@ export default function YakinimdaPage() {
               />
             ))}
           </div>
-        ) : filteredPlaces.length > 0 ? (
+        ) : places.length > 0 ? (
           <div className="stagger space-y-4">
-            {filteredPlaces.map((place) => {
+            {places.map((place) => {
               const catName = place.category_id ? categoryMap.get(Number(place.category_id)) : null
               const priceLabel = formatPriceRange(place.price_range)
               const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`
@@ -520,7 +461,7 @@ export default function YakinimdaPage() {
                       <div className="flex items-center gap-3 mt-3 text-xs">
                         <span className="inline-flex items-center gap-1 font-semibold text-gold-300">
                           <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" />
-                          <span>{Number(place.average_rating).toFixed(1)}</span>
+                          <span>{ratingText(place.average_rating)}</span>
                           <span className="text-gray-400 font-normal">
                             ({place.total_reviews || 0} yorum)
                           </span>
