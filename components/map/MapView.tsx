@@ -249,10 +249,10 @@ export default function MapView({ places }: MapViewProps) {
 
       marker.bindPopup(`
         <div style="font-family: sans-serif; color: #0f172a; padding: 4px; min-width: 170px;">
-          <div style="font-size: 10px; font-weight: 800; color: #f97316; text-transform: uppercase;">${category?.name || 'MEKAN'}</div>
-          <h4 style="margin:2px 0 4px 0; font-size:14px; font-weight:700;">${place.name}</h4>
+          <div style="font-size: 10px; font-weight: 800; color: #f97316; text-transform: uppercase;">${escapeHtml(category?.name || 'MEKAN')}</div>
+          <h4 style="margin:2px 0 4px 0; font-size:14px; font-weight:700;">${escapeHtml(place.name)}</h4>
           <p style="margin:0 0 8px 0; font-size:12px; color:#64748b;">
-            ${place.district || ''} • ⭐ ${ratingText(place.average_rating)} ${place.total_reviews ? `(${place.total_reviews} yorum)` : ''}
+            ${escapeHtml(place.district || '')} • ⭐ ${ratingText(place.average_rating)} ${place.total_reviews ? `(${place.total_reviews} yorum)` : ''}
           </p>
           <a href="/mekan/${place.id}" style="
             display: block;
