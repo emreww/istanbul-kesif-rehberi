@@ -196,7 +196,8 @@ export default async function MekanDetayPage({
       {/* JSON-LD Structured Data for Google Rich Results */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        // '<' kaçışlanır: mekan adı/açıklaması '</script>' ile etiketi kapatamasın
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
       {/* Boğaz Gecesi ambient ışık katmanı */}

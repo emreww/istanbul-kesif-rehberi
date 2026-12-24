@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { isAdmin } from '@/lib/admin/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -174,6 +175,10 @@ async function searchDuckDuckGoImage(placeName: string, district?: string | null
 
 export async function GET() {
   try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: 'Yetkisiz' }, { status: 403 })
+    }
+
     const supabase = getSupabaseAdmin()
 
     const [totalRes, checkedRes, foundRes] = await Promise.all([
@@ -194,6 +199,10 @@ export async function GET() {
 
 export async function POST() {
   try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: 'Yetkisiz' }, { status: 403 })
+    }
+
     const supabase = getSupabaseAdmin()
 
     const { data: places, error } = await supabase
