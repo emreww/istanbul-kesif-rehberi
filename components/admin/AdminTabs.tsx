@@ -1613,7 +1613,7 @@ export default function AdminTabs({ currentAdmin }: { currentAdmin: CurrentAdmin
                           priceLabel={formatPrice(place.price_range)}
                           statusBadge={
                             <Badge variant={place.status === 'approved' ? 'success' : place.status === 'rejected' ? 'danger' : 'warning'}>
-                              {place.status === 'approved' ? 'Onaylı' : place.status === 'rejected' ? 'Reddedilmiş' : 'Bekliyor'}
+                              {place.status === 'approved' ? 'Onaylı' : place.status === 'rejected' ? 'Reddedilmiş' : place.status === 'hidden' ? 'Gizli' : 'Bekliyor'}
                             </Badge>
                           }
                           actions={

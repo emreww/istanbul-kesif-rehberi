@@ -324,7 +324,7 @@ export default async function KesfetPage({
     placesQuery = placesQuery.eq('category_id', selectedCategoryId)
   }
   if (ilce) {
-    placesQuery = placesQuery.ilike('address', `%${ilce}%`)
+    placesQuery = placesQuery.eq('district', ilce)
   }
   if (q) {
     placesQuery = placesQuery.or(`name.ilike.%${q}%,address.ilike.%${q}%`)
