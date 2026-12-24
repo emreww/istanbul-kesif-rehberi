@@ -1,37 +1,27 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-
-export interface DailyActivityPoint {
-  date: string        // 'YYYY-MM-DD'
-  shortLabel: string  // '19 Kas'
-  fullLabel: string   // '19 Kasım 2026 Perşembe'
-  total: number
-  places: number
-  reviews: number
-  users: number
-  reports: number
-}
-
-interface ActivityTrendChartProps {
-  data: DailyActivityPoint[]
-  onSelectCategory?: (category: 'places' | 'reviews' | 'users' | 'reports', date: string) => void
-}
-
-type SeriesKey = 'total' | 'places' | 'reviews' | 'users' | 'reports'
+import { useMemo, useState, Fragment } from 'react'
+import type { DailyActivityPoint, SeriesKey } from './types'
+import { Badge } from './ui'
 
 const SERIES_META: Record<
   SeriesKey,
   { label: string; color: string; badgeClass: string }
 > = {
-  total:   { label: 'Toplam',     color: '#fbbf24', badgeClass: 'bg-amber-400/15 text-amber-300 border-amber-400/30' },
-  places:  { label: 'Mekanlar',   color: '#f59e0b', badgeClass: 'bg-amber-500/15 text-amber-200 border-amber-500/30' },
-  reviews: { label: 'Yorumlar',   color: '#38bdf8', badgeClass: 'bg-sky-400/15 text-sky-300 border-sky-400/30' },
-  users:   { label: 'Üyeler',     color: '#34d399', badgeClass: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30' },
-  reports: { label: 'Raporlar',   color: '#fb7185', badgeClass: 'bg-rose-400/15 text-rose-300 border-rose-400/30' },
+  total:   { label: 'Toplam',   color: '#fbbf24', badgeClass: 'bg-amber-400/15 text-amber-300 border-amber-400/30' },
+  places:  { label: 'Mekanlar', color: '#f59e0b', badgeClass: 'bg-amber-500/15 text-amber-200 border-amber-500/30' },
+  reviews: { label: 'Yorumlar', color: '#38bdf8', badgeClass: 'bg-sky-400/15 text-sky-300 border-sky-400/30' },
+  users:   { label: 'Üyeler',   color: '#34d399', badgeClass: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30' },
+  reports: { label: 'Raporlar', color: '#fb7185', badgeClass: 'bg-rose-400/15 text-rose-300 border-rose-400/30' },
 }
 
-export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChartProps) {
+export function ActivityTrendChart({
+  data,
+  onSelectCategory,
+}: {
+  data: DailyActivityPoint[]
+  onSelectCategory?: (category: 'places' | 'reviews' | 'users' | 'reports', date: string) => void
+}) {
   const [activeSeries, setActiveSeries] = useState<SeriesKey>('total')
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
@@ -86,17 +76,16 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
 
   return (
     <div className="glass-panel p-6 rounded-3xl border border-white/10 relative overflow-hidden shadow-xl space-y-5">
-      {/* Üst Başlık ve Özet Metrikler */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h3 className="font-bold text-lg text-white flex items-center gap-2">
               <span>📈</span> Son {data.length || 7} Günlük Aktivite Trendi
             </h3>
-            <span className="inline-flex items-center text-[11px] px-2.5 py-0.5 rounded-full font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">
+            <Badge variant="success">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5" />
               Canlı Trend
-            </span>
+            </Badge>
           </div>
           <p className="text-xs text-gray-400">
             Günlük ortalama: <strong className="text-gray-200">{summary.avg}</strong> • En yoğun gün:{' '}
@@ -106,7 +95,6 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
           </p>
         </div>
 
-        {/* Seri Seçici Butonlar */}
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(SERIES_META) as SeriesKey[]).map((key) => {
             const meta = SERIES_META[key]
@@ -135,7 +123,6 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
         </div>
       </div>
 
-      {/* Grafik + Gün Detay Paneli */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
         <div className="xl:col-span-8 min-w-0">
           <svg
@@ -150,7 +137,6 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
               </linearGradient>
             </defs>
 
-            {/* Yatay Grid ve Y Ekseni Etiketleri */}
             {yTicks.map((tick, idx) => {
               const y = padTop + (idx * plotH) / 2
               return (
@@ -177,7 +163,6 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
               )
             })}
 
-            {/* Dikey Aktif Gün Rehber Çizgisi */}
             {inspectedIndex !== null && points[inspectedIndex] && (
               <line
                 x1={points[inspectedIndex].x}
@@ -189,7 +174,6 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
               />
             )}
 
-            {/* Alan ve Eğri */}
             {areaPath && <path d={areaPath} fill="url(#adminAreaGrad)" className="transition-all duration-300" />}
             {smoothLinePath && (
               <path
@@ -202,7 +186,6 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
               />
             )}
 
-            {/* Noktalar ve Geniş Tıklama/Hover Alanları */}
             {points.map((p) => {
               const isHighlighted = inspectedIndex === p.index
               return (
@@ -212,9 +195,8 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
                   onMouseEnter={() => setHoveredIndex(p.index)}
                   onClick={() => setSelectedIndex(p.index)}
                 >
-                  {/* Dokunma/hover kolaylığı için görünmez geniş hedef */}
                   <rect
-                    x={p.x - plotW / (data.length * 1.6)}
+                    x={p.x - plotW / (Math.max(data.length, 1) * 1.6)}
                     y={padTop}
                     width={Math.max(24, plotW / Math.max(data.length, 1))}
                     height={plotH + padBottom}
@@ -257,7 +239,6 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
           </svg>
         </div>
 
-        {/* Seçili / Hover Edilen Günün Kırılım Kartı */}
         <div className="xl:col-span-4 rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-3">
           {inspectedPoint ? (
             <>
@@ -303,3 +284,5 @@ export function ActivityTrendChart({ data, onSelectCategory }: ActivityTrendChar
     </div>
   )
 }
+
+/* ──────────────────── Main ──────────────────── */
