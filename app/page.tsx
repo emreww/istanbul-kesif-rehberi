@@ -23,15 +23,18 @@ import {
 import AnimatedBackground from '@/components/ui/AnimatedBackground'
 import AnimatedSection from '@/components/ui/AnimatedSection'
 import SearchBar from '@/components/search/SearchBar'
+import { AreaCards, SunsetBand, SunsetSpots, ThemeLists, WeeklyRoute } from '@/components/home/EditorialBlocks'
+import { categoryTone } from '@/lib/categoryStyle'
+import { searchPatterns } from '@/lib/search'
+import { POPULAR_AREAS } from '@/lib/themes'
 import CityNow from '@/components/home/CityNow'
 import { LANDMARKS } from '@/lib/landmarks'
 import FeaturedPlacesGrid, { type FeaturedPlace } from '@/components/home/FeaturedPlacesGrid'
 import { IstanbulScene } from '@/components/home/IstanbulScene'
-import IstanbulStrip from '@/components/ui/IstanbulStrip'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata = pageMetadata({
-  title: 'İstanbul Keşif Rehberi | Mekan Keşfet, Puanla, Yorumla',
+  title: 'Keşif İstanbul | mekan keşfet, puanla, rotanı çiz',
   description: "İstanbul'daki restoran, kafe, müze, park ve tarihi mekanları keşfedin. Topluluk puanlarıyla şehrin en özel duraklarını bulun.",
   path: '/',
 })
@@ -50,6 +53,13 @@ const CATEGORY_ICON_MAP: Record<string, LucideIcon> = {
 function getCategoryIcon(slug?: string): LucideIcon {
   if (!slug) return Building2
   return CATEGORY_ICON_MAP[slug.toLowerCase()] || Compass
+}
+
+/** Dar kartta iki satıra taşan adların kısası */
+const CATEGORY_SHORT_NAME: Record<string, string> = {
+  'dini-yapi': 'Dini yapı',
+  'tarihi-yer': 'Tarihi yer',
+  'seyir-terasi': 'Seyir terası',
 }
 
 // Hepsinde mekan bulunan kategoriler; sıra ana sayfadaki sıradır
@@ -74,6 +84,7 @@ const getHomeData = unstable_cache(
       landmarksRes,
       totalPlacesRes,
       tourRes,
+      ...areaResults
     ] = await Promise.all([
       supabase
         .from('categories')
@@ -94,6 +105,16 @@ const getHomeData = unstable_cache(
         .order('is_featured', { ascending: false })
         .limit(1)
         .maybeSingle(),
+      // Sayılar kartın açtığı Keşfet sonucuyla aynı kurala göre: semtler aranır, ilçeler filtrelenir
+      ...POPULAR_AREAS.map((area) =>
+        area.q
+          ? supabase
+              .from('places')
+              .select('id', { count: 'exact', head: true })
+              .eq('status', 'approved')
+              .ilike('arama', searchPatterns(area.name)[0])
+          : guidePlaceCount(supabase).eq('district', area.name)
+      ),
     ])
 
     const failed = [categoriesRes, landmarksRes, totalPlacesRes, tourRes].find((res) => res.error)
@@ -103,10 +124,12 @@ const getHomeData = unstable_cache(
       categoriesRes: { data: categoriesRes.data },
       landmarksRes: { data: landmarksRes.data },
       totalPlacesRes: { count: totalPlacesRes.count },
+      // Alınamayan sayı kartta gösterilmez
+      areaCounts: areaResults.map((res) => res.count),
       tourRes: { data: tourRes.data },
     }
   },
-  ['home-data-v2'],
+  ['home-data-v3'],
   { revalidate: 600 }
 )
 
@@ -114,7 +137,7 @@ const getHomeData = unstable_cache(
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const { categoriesRes, landmarksRes, totalPlacesRes, tourRes } = await getHomeData()
+  const { categoriesRes, landmarksRes, totalPlacesRes, tourRes, areaCounts } = await getHomeData()
   const categories = (categoriesRes.data ?? []).sort(
     (a, b) => EXPLORE_CATEGORY_SLUGS.indexOf(a.slug) - EXPLORE_CATEGORY_SLUGS.indexOf(b.slug)
   )
@@ -129,16 +152,17 @@ export default async function HomePage() {
     tourStops.length > 0 && tourStops.every((stop) => stop.audio_url && !stop.audio_url.includes('soundhelix.com'))
   const tour = hasRealAudio ? tourRes.data : null
   const totalPlacesCount = totalPlacesRes.count || 0
+  const now = Date.now()
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-[#0a2447] via-[#0e3560] to-[#0c2c52] text-slate-100 pb-20 selection:bg-primary-400 selection:text-slate-950">
-      {/* Hero altında Boğaz mavisi üzerinde turkuaz & mercan ışık hüzmeleri */}
+    <div className="relative min-h-screen bg-gradient-to-b from-[#0a2447] via-[#0e3560] to-[#0c2c52] text-slate-100 pb-12 selection:bg-primary-400 selection:text-slate-950">
+      {/* Hero altında Boğaz mavisi üzerinde mercan ve amber ışık */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
         style={{
           background:
-            'radial-gradient(circle 420px at 4% 58%, rgba(20, 168, 159, 0.18), transparent), radial-gradient(circle 380px at 92% 88%, rgba(255, 107, 74, 0.13), transparent)',
+            'radial-gradient(circle 560px at 0% 40%, rgba(255, 128, 84, 0.22), transparent 72%), radial-gradient(circle 520px at 100% 78%, rgba(255, 190, 96, 0.17), transparent 72%)',
         }}
       />
 
@@ -168,14 +192,17 @@ export default async function HomePage() {
                   <SearchBar />
                 </div>
 
-                <CityNow initialNow={Date.now()} />
+                <div className="space-y-2">
+                  <CityNow initialNow={now} />
+                  <SunsetSpots />
+                </div>
 
                 <div className="flex flex-wrap gap-3">
                   <Link href="/yakinimda" className="action-chip !bg-ink-950/60">
                     <Navigation className="w-4 h-4" strokeWidth={1.9} />
                     Yakınımda
                   </Link>
-                  <Link href="/route" className="action-chip !bg-ink-950/60">
+                  <Link href="/rota" className="action-chip !bg-ink-950/60">
                     <Route className="w-4 h-4" strokeWidth={1.9} />
                     Rota oluştur
                   </Link>
@@ -215,18 +242,18 @@ export default async function HomePage() {
         </section>
 
         {/* SESLİ TUR + SAYILAR */}
-        <section className="max-w-7xl mx-auto px-4 mt-12 md:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <section className="max-w-7xl mx-auto px-4 mt-8 md:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {tour ? (
             <Link
-              href={`/route/audio/${tour.slug}`}
-              className="group col-span-2 lg:row-span-2 flex flex-col sm:flex-row gap-5 rounded-2xl bg-white/[0.07] border border-white/15 p-6 md:p-8 hover:bg-white/[0.11] hover:border-white/30 transition-colors duration-200"
+              href={`/rota/audio/${tour.slug}`}
+              className="group col-span-2 lg:row-span-2 flex flex-col sm:flex-row gap-5 card p-6 md:p-8 "
             >
               <span className="w-14 h-14 shrink-0 rounded-full bg-secondary-300 text-ink-950 flex items-center justify-center group-hover:scale-105 transition-transform">
                 <Headphones className="w-6 h-6" strokeWidth={2} />
               </span>
               <span className="flex flex-col items-start">
                 <span className="text-sm font-medium text-secondary-300">Sesli yürüyüş turu</span>
-                <span className="font-serif text-2xl md:text-3xl text-white leading-tight mt-1">{tour.title}</span>
+                <span className="font-semibold text-2xl md:text-3xl text-white leading-tight mt-1">{tour.title}</span>
                 <span className="text-sm text-slate-300 leading-relaxed mt-3">{tour.description}</span>
                 <span className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-200 mt-4">
                   <span className="inline-flex items-center gap-1.5">
@@ -244,14 +271,14 @@ export default async function HomePage() {
             </Link>
           ) : (
             <Link
-              href="/route"
-              className="group col-span-2 lg:row-span-2 flex flex-col sm:flex-row gap-5 rounded-2xl bg-white/[0.07] border border-white/15 p-6 md:p-8 hover:bg-white/[0.11] hover:border-white/30 transition-colors duration-200"
+              href="/rota"
+              className="group col-span-2 lg:row-span-2 flex flex-col sm:flex-row gap-5 card p-6 md:p-8 "
             >
               <span className="w-14 h-14 shrink-0 rounded-full bg-secondary-300 text-ink-950 flex items-center justify-center group-hover:scale-105 transition-transform">
                 <Route className="w-6 h-6" strokeWidth={2} />
               </span>
               <span className="flex flex-col items-start">
-                <span className="font-serif text-2xl md:text-3xl text-white leading-tight">Kendi İstanbul rotanı çiz</span>
+                <span className="font-semibold text-2xl md:text-3xl text-white leading-tight">Kendi İstanbul rotanı çiz</span>
                 <span className="text-sm text-slate-300 leading-relaxed mt-3">
                   Görmek istediğin durakları seç, haritada sıraya diz. Günün planı yola çıkmadan hazır olsun.
                 </span>
@@ -265,28 +292,27 @@ export default async function HomePage() {
 
           <Link
             href="/kesfet"
-            className="flex flex-col justify-center rounded-2xl bg-white/[0.07] border border-white/15 p-5 md:p-6 lg:col-span-2 hover:bg-white/[0.11] transition-colors duration-200"
+            className="flex flex-col justify-center card p-5 md:p-6 lg:col-span-2"
           >
-            <span className="font-serif text-3xl md:text-4xl text-white">
+            <span className="font-semibold text-3xl md:text-4xl text-white">
               {totalPlacesCount.toLocaleString('tr-TR')}
             </span>
             <span className="text-sm text-slate-300 mt-1">keşfedilecek mekan</span>
           </Link>
           <Link
             href="/yakinimda"
-            className="flex flex-col justify-center rounded-2xl bg-white/[0.07] border border-white/15 p-5 md:p-6 lg:col-span-2 hover:bg-white/[0.11] transition-colors duration-200"
+            className="flex flex-col justify-center card p-5 md:p-6 lg:col-span-2"
           >
-            <span className="font-serif text-3xl md:text-4xl text-white">39 ilçe</span>
+            <span className="font-semibold text-3xl md:text-4xl text-white">39 ilçe</span>
             <span className="text-sm text-slate-300 mt-1">Sana en yakın olandan başla</span>
           </Link>
         </section>
 
         {/* KATEGORİLER */}
-        <section className="max-w-7xl mx-auto px-4 py-16">
-          <AnimatedSection variant="left">
-            <div className="flex items-end justify-between gap-4 mb-8">
+        <section className="max-w-7xl mx-auto px-4 pt-10">
+            <div className="flex items-end justify-between gap-4 mb-5">
               <div>
-                <h2 className="font-serif text-3xl md:text-4xl text-white">Kategoriler</h2>
+                <h2 className="font-semibold text-2xl md:text-3xl text-white">Kategoriler</h2>
                 <p className="text-sm text-slate-300 mt-1.5">
                   İlgi alanına ve aradığın atmosfere göre keşfet
                 </p>
@@ -299,7 +325,6 @@ export default async function HomePage() {
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
               </Link>
             </div>
-          </AnimatedSection>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
             {categories?.map((cat: any, index: number) => {
@@ -308,13 +333,13 @@ export default async function HomePage() {
                 <AnimatedSection key={cat.id} delay={index * 0.04} variant="up">
                   <Link
                     href={`/kesfet?kategori=${cat.slug}`}
-                    className="group flex flex-col items-center text-center rounded-2xl bg-white/[0.07] border border-white/15 p-5 hover:border-white/35 hover:bg-white/[0.12] transition-all duration-200"
+                    className="group flex h-full flex-col items-center text-center card px-2 py-4"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-secondary-400/15 border border-secondary-300/30 flex items-center justify-center text-secondary-300 transition-colors group-hover:bg-secondary-400/30 mb-3">
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-2.5" style={{ background: categoryTone(cat.slug).bg, color: categoryTone(cat.slug).fg }}>
                       <IconComponent className="w-5 h-5" strokeWidth={1.8} />
                     </div>
-                    <span className="font-medium text-sm text-slate-100 group-hover:text-white transition-colors">
-                      {cat.name}
+                    <span className="whitespace-nowrap text-sm font-medium text-slate-100">
+                      {CATEGORY_SHORT_NAME[cat.slug] ?? cat.name}
                     </span>
                   </Link>
                 </AnimatedSection>
@@ -323,12 +348,17 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <WeeklyRoute now={now} />
+        <AreaCards counts={areaCounts} />
+        <ThemeLists />
+        <SunsetBand now={now} />
+
         {/* SİMGE MEKANLAR */}
         {landmarks.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 pb-12">
-          <div className="flex items-end justify-between gap-4 mb-8">
+        <section className="max-w-7xl mx-auto px-4 pt-10">
+          <div className="flex items-end justify-between gap-4 mb-5">
             <div>
-              <h2 className="font-serif text-3xl md:text-4xl text-white">İstanbul’un simgeleri</h2>
+              <h2 className="font-semibold text-2xl md:text-3xl text-white">İstanbul’un simgeleri</h2>
               <p className="text-sm text-slate-300 mt-1.5">Şehre ilk kez gelen de, yıllardır yaşayan da buradan başlasın</p>
             </div>
             <Link
@@ -343,11 +373,6 @@ export default async function HomePage() {
           <FeaturedPlacesGrid places={landmarks} />
         </section>
         )}
-      </div>
-
-      {/* Sayfa sonu: akşam Boğaz'ı */}
-      <div className="relative z-10 -mb-20 mt-6">
-        <IstanbulStrip />
       </div>
     </div>
   )

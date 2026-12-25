@@ -1,6 +1,6 @@
 'use client'
 
-import { guidePlaceCount } from '@/lib/places'
+import { randomPlaces, type RandomPlace } from '@/lib/randomPlaces'
 import { ScenePauser } from '@/components/home/ScenePauser'
 import { ratingText, ratingSuffix } from '@/lib/rating'
 import { useState, useEffect, useMemo, useRef, useCallback, type CSSProperties } from 'react'
@@ -24,7 +24,6 @@ import {
   Search,
   ListChecks,
 } from 'lucide-react'
-import { EXCLUDED_FILTER_VALUE } from '@/lib/categories'
 
 interface WheelItem {
   id: string
@@ -275,6 +274,7 @@ export default function CarkPage() {
   const [rotation, setRotation] = useState(0)
   const [tickerAngle, setTickerAngle] = useState(0)
   const [isRandomLoading, setIsRandomLoading] = useState(false)
+  const [fillError, setFillError] = useState(false)
   const [isShareModalOpen, setIsShareModalOpen] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -298,12 +298,12 @@ export default function CarkPage() {
   const handleShare = async () => {
     if (!selectedItem) return
     const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/mekan/${selectedItem.id}` : ''
-    const shareText = `İstanbul Keşif Rehberi Çarkı bugün bize burayı seçti: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}! Sen de çevir ve keşfet:`
+    const shareText = `Keşif İstanbul çarkı bugün bize burayı seçti: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}! Sen de çevir ve keşfet:`
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `İstanbul Keşif Rehberi Çarkı: ${selectedItem.name}`,
+          title: `Keşif İstanbul çarkı: ${selectedItem.name}`,
           text: shareText,
           url: shareUrl,
         })
@@ -318,7 +318,7 @@ export default function CarkPage() {
   const copyToClipboard = () => {
     if (!selectedItem) return
     const shareUrl = `${window.location.origin}/mekan/${selectedItem.id}`
-    const text = `İstanbul Keşif Rehberi Çarkı Şanslı Mekan: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}\n${shareUrl}`
+    const text = `Keşif İstanbul çarkından çıkan mekan: ${selectedItem.name} (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}\n${shareUrl}`
     navigator.clipboard.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2500)
@@ -417,79 +417,58 @@ export default function CarkPage() {
   }
 
   // Ziyaretçi de deneyebilir; çark yalnızca üyede veritabanına yazılır
-  const createRandomWheel = async () => {
+  const createRandomWheel = async (prefetched?: Promise<RandomPlace[]>) => {
     setIsRandomLoading(true)
+    setFillError(false)
     try {
-      const { count } = await guidePlaceCount(supabase)
+      const [picked, { data: categories }] = await Promise.all([
+        prefetched ?? randomPlaces(supabase, 8),
+        supabase.from('categories').select('id, name'),
+      ])
+      const categoryName = new Map((categories ?? []).map((c) => [c.id, c.name]))
 
-      const totalCount = count ?? 0
-      if (totalCount < 2) return
-
-      const targetCount = Math.min(8, totalCount)
-
-      const randomOffsets = new Set<number>()
-      while (randomOffsets.size < targetCount) {
-        randomOffsets.add(Math.floor(Math.random() * totalCount))
-      }
-
-      const responses = await Promise.all(
-        Array.from(randomOffsets).map((offset) =>
-          supabase
-            .from('places')
-            .select(`
-              id, name, address, average_rating,
-              categories ( name, slug )
-            `)
-            .not('category_id', 'in', EXCLUDED_FILTER_VALUE)
-            .eq('status', 'approved')
-            .range(offset, offset)
-            .single()
-        )
-      )
-
-      const randomPlaces = responses
-        .map((res) => res.data)
-        .filter((item): item is NonNullable<typeof item> => item !== null)
-
-      if (randomPlaces.length >= 2) {
+      if (picked.length >= 2) {
         if (user) {
-        await supabase.from('wheel_slots').delete().eq('user_id', user.id)
-        const slots = randomPlaces.map((place, index) => ({
-          user_id: user.id,
-          place_id: place.id,
-          wheel_name: 'Rastgele Çark',
-          position: index,
-        }))
-        await supabase.from('wheel_slots').insert(slots)
+          await supabase.from('wheel_slots').delete().eq('user_id', user.id)
+          const slots = picked.map((place, index) => ({
+            user_id: user.id,
+            place_id: place.id,
+            wheel_name: 'Rastgele Çark',
+            position: index,
+          }))
+          await supabase.from('wheel_slots').insert(slots)
         }
 
-        const items: WheelItem[] = randomPlaces.map((p) => {
-          const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories
-          return {
-            id: p.id,
-            name: p.name,
-            address: p.address,
-            average_rating: p.average_rating,
-            category_name: cat?.name,
-          }
-        })
+        const items: WheelItem[] = picked.map((p) => ({
+          id: p.id,
+          name: p.name,
+          address: p.address ?? '',
+          average_rating: p.average_rating,
+          category_name: categoryName.get(p.category_id),
+        }))
 
         setWheelItems(items)
         setSelectedItem(null)
       }
-    } catch (e) {
-      console.error(e)
+    } catch {
+      setFillError(true)
     } finally {
       setIsRandomLoading(false)
     }
   }
 
-  // Ziyaretçiyi boş çarkla karşılama
+  // Ziyaretçiyi boş çarkla karşılama: mekanlar oturum kontrolüyle aynı anda istenir
+  const guestPlacesRef = useRef<Promise<RandomPlace[]> | null>(null)
   const guestFilledRef = useRef(false)
   useEffect(() => {
+    if (!guestPlacesRef.current) {
+      guestPlacesRef.current = randomPlaces(supabase, 8)
+      // Üye için kullanılmayan isteğin hatası yutulur; ziyaretçide createRandomWheel yakalar
+      guestPlacesRef.current.catch(() => {})
+    }
     if (loadingUser || user || guestFilledRef.current) return
     guestFilledRef.current = true
-    void createRandomWheel()
+    void createRandomWheel(guestPlacesRef.current)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadingUser, user])
 
@@ -716,24 +695,33 @@ export default function CarkPage() {
                   {isSpinning ? (
                     <>
                       <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                      <span>Pusula Dönüyor...</span>
+                      <span>Pusula dönüyor...</span>
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4" strokeWidth={2.2} />
-                      <span>Çarkı Çevir</span>
+                      <span>Çarkı çevir</span>
                     </>
                   )}
                 </button>
                 <button
-                  onClick={createRandomWheel}
+                  onClick={() => void createRandomWheel()}
                   disabled={isSpinning || isRandomLoading}
                   className="btn-secondary disabled:opacity-50"
                 >
                   <Shuffle className="w-4 h-4 text-secondary-300" strokeWidth={2} />
-                  <span>{isRandomLoading ? 'Dolduruluyor...' : 'Rastgele Doldur'}</span>
+                  <span>{isRandomLoading ? 'Dolduruluyor...' : 'Rastgele doldur'}</span>
                 </button>
               </div>
+
+              {fillError && (
+                <p role="alert" className="mt-4 text-center text-sm text-slate-200">
+                  Mekanlar alınamadı.{' '}
+                  <button type="button" onClick={() => void createRandomWheel()} className="font-semibold text-white underline underline-offset-4">
+                    Tekrar dene
+                  </button>
+                </p>
+              )}
 
               {/* KAZANAN MEKAN KARTI */}
               <AnimatePresence>
@@ -749,7 +737,7 @@ export default function CarkPage() {
                     <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-secondary-500/15 rounded-full blur-2xl pointer-events-none" />
 
 
-                    <h2 className="font-serif text-2xl sm:text-3xl text-white">
+                    <h2 className="font-semibold text-2xl sm:text-3xl text-white">
                       {selectedItem.name}
                     </h2>
 
@@ -775,8 +763,8 @@ export default function CarkPage() {
                     </div>
 
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-                      <Link href={`/mekan/${selectedItem.id}`} className="btn-primary btn-sm">
-                        <span>Mekanı İncele</span>
+                      <Link href={`/mekan/${selectedItem.id}`} className="btn-secondary btn-sm">
+                        <span>Mekanı incele</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                       <button
@@ -788,7 +776,7 @@ export default function CarkPage() {
                       </button>
                       <button onClick={spinWheel} className="btn-secondary btn-sm">
                         <RotateCw className="w-3.5 h-3.5" />
-                        <span>Tekrar Çevir</span>
+                        <span>Tekrar çevir</span>
                       </button>
                     </div>
                   </motion.div>
@@ -806,9 +794,9 @@ export default function CarkPage() {
                       className="glass-panel p-6 max-w-sm w-full shadow-2xl space-y-4 text-center"
                     >
                       <div className="flex items-center justify-between pb-3 hairline-b">
-                        <h3 className="font-serif text-lg text-white flex items-center gap-2">
+                        <h3 className="font-semibold text-lg text-white flex items-center gap-2">
                           <Share2 className="w-4 h-4 text-secondary-300" />
-                          <span>Çark Sonucunu Paylaş</span>
+                          <span>Çark sonucunu paylaş</span>
                         </h3>
                         <button
                           onClick={() => setIsShareModalOpen(false)}
@@ -820,7 +808,7 @@ export default function CarkPage() {
                       </div>
 
                       <div className="p-4 rounded-xl bg-gradient-to-br from-primary-500/15 via-[var(--color-ink-900)] to-secondary-500/15 border border-secondary-400/30 text-left">
-                        <div className="font-serif text-xl text-white">{selectedItem.name}</div>
+                        <div className="font-semibold text-xl text-white">{selectedItem.name}</div>
                         <div className="text-xs text-gray-300 mt-1 flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-secondary-300 shrink-0" />
                           <span className="truncate">{selectedItem.address}</span>
@@ -831,14 +819,14 @@ export default function CarkPage() {
                         </div>
                         <div className="mt-3 text-xs text-gray-400 hairline pt-2 flex items-center justify-between">
                           <span>kesifistanbul.com.tr</span>
-                          <span className="text-secondary-300">Günün Şanslı Durağı</span>
+                          <span className="text-secondary-300">Günün şanslı durağı</span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2.5 pt-1">
                         <a
                           href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                            `İstanbul Keşif Rehberi Çarkı bugün bize burayı seçti: *${selectedItem.name}* (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}!\n\nSen de dene: ${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
+                            `Keşif İstanbul çarkı bugün bize burayı seçti: *${selectedItem.name}* (${selectedItem.address})${ratingSuffix(selectedItem.average_rating)}!\n\nSen de dene: ${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -850,7 +838,7 @@ export default function CarkPage() {
                           href={`https://t.me/share/url?url=${encodeURIComponent(
                             `${typeof window !== 'undefined' ? window.location.origin : ''}/mekan/${selectedItem.id}`
                           )}&text=${encodeURIComponent(
-                            `İstanbul Keşif Rehberi Çarkı Şanslı Mekan: ${selectedItem.name}${ratingSuffix(selectedItem.average_rating)}`
+                            `Keşif İstanbul çarkından çıkan mekan: ${selectedItem.name}${ratingSuffix(selectedItem.average_rating)}`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -862,7 +850,7 @@ export default function CarkPage() {
 
                       <button onClick={copyToClipboard} className="btn-secondary w-full btn-sm">
                         {copied ? <Check className="w-4 h-4 text-secondary-300" /> : <Copy className="w-4 h-4" />}
-                        <span>{copied ? 'Bağlantı Kopyalandı' : 'Metin ve Bağlantıyı Kopyala'}</span>
+                        <span>{copied ? 'Bağlantı kopyalandı' : 'Metin ve bağlantıyı kopyala'}</span>
                       </button>
                     </motion.div>
                   </div>
@@ -875,10 +863,10 @@ export default function CarkPage() {
               <div className="glass-panel p-6 shadow-xl space-y-4">
                 <div className="flex items-center justify-between hairline-b pb-3.5">
                   <div>
-                    <h3 className="font-serif text-xl text-white flex items-center gap-2">
+                    <h2 className="font-semibold text-xl text-white flex items-center gap-2">
                       <ListChecks className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />
-                      <span>Çarktaki Mekanlar</span>
-                    </h3>
+                      <span>Çarktaki mekanlar</span>
+                    </h2>
                     <p className="text-xs text-gray-400 mt-0.5">Çevirme listesindeki duraklar</p>
                   </div>
                   <span className="text-xs px-3 py-1 rounded-full bg-secondary-500/15 border border-secondary-400/30 text-secondary-200 font-semibold">
@@ -912,7 +900,7 @@ export default function CarkPage() {
                           onClick={() => removeItem(item.id)}
                           aria-label={`${item.name} mekanını çarktan kaldır`}
                           className="text-xs text-gray-400 hover:text-white hover:bg-primary-500/15 p-2 rounded-lg transition shrink-0 ml-2 cursor-pointer"
-                          title="Çarktan Kaldır"
+                          title="Çarktan kaldır"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -924,9 +912,9 @@ export default function CarkPage() {
                     <div className="w-12 h-12 mx-auto rounded-2xl bg-secondary-500/15 border border-secondary-400/30 flex items-center justify-center text-secondary-300">
                       <Compass className="w-6 h-6" strokeWidth={1.8} />
                     </div>
-                    <p className="font-serif text-lg text-white">Çarkında henüz mekan yok</p>
+                    <p className="font-semibold text-lg text-white">Çarkında henüz mekan yok</p>
                     <p className="text-xs text-gray-400 leading-relaxed">
-                      Mekan sayfalarından "Çarkıma Ekle" butonuna basabilir veya hemen sol taraftaki "Rastgele Doldur" butonuyla 8 durak ekleyebilirsin.
+                      Mekan sayfalarından "Çarkıma ekle" butonuna basabilir veya hemen sol taraftaki "Rastgele doldur" butonuyla 8 durak ekleyebilirsin.
                     </p>
                   </div>
                 )}
@@ -937,7 +925,7 @@ export default function CarkPage() {
                     className="link-underline text-xs text-secondary-300 hover:text-white font-semibold inline-flex items-center gap-1.5"
                   >
                     <Search className="w-3.5 h-3.5" />
-                    <span>Yeni Mekanlar Keşfet ve Ekle</span>
+                    <span>Yeni mekanlar keşfet ve ekle</span>
                   </Link>
                 </div>
               </div>

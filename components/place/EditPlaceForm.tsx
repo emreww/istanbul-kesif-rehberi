@@ -6,18 +6,18 @@ import { useNotificationStore } from '@/store/notifications'
 
 const OZELLIKLER = [
   { value: 'wifi', label: 'Wi-Fi' },
-  { value: 'cocuk-dostu', label: 'Çocuk Dostu' },
-  { value: 'evcil-hayvan-dostu', label: 'Evcil Hayvan Dostu' },
+  { value: 'cocuk-dostu', label: 'Çocuk dostu' },
+  { value: 'evcil-hayvan-dostu', label: 'Evcil hayvan dostu' },
   { value: 'manzara', label: 'Manzara' },
-  { value: 'alkol-servisi', label: 'Alkol Servisi' },
-  { value: 'vejetaryen', label: 'Vejetaryen Seçenek' },
+  { value: 'alkol-servisi', label: 'Alkol servisi' },
+  { value: 'vejetaryen', label: 'Vejetaryen seçenek' },
   { value: 'otopark', label: 'Otopark' },
-  { value: 'acik-alan', label: 'Açık Alan' },
-  { value: 'deniz-kenari', label: 'Deniz Kenarı' },
-  { value: 'canli-muzik', label: 'Canlı Müzik' },
+  { value: 'acik-alan', label: 'Açık alan' },
+  { value: 'deniz-kenari', label: 'Deniz kenarı' },
+  { value: 'canli-muzik', label: 'Canlı müzik' },
   { value: 'rezervasyon', label: 'Rezervasyon' },
-  { value: 'paket-servis', label: 'Paket Servis' },
-  { value: 'vegan-secenek', label: 'Vegan Seçenek' },
+  { value: 'paket-servis', label: 'Paket servis' },
+  { value: 'vegan-secenek', label: 'Vegan seçenek' },
 ]
 
 interface Place {
@@ -92,12 +92,12 @@ export default function EditPlaceForm({ place }: { place: Place }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-6 md:p-8 space-y-6">
-      <h2 className="text-2xl font-bold text-gray-100">Mekanı Düzenle</h2>
+    <form onSubmit={handleSubmit} className="bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 space-y-6">
+      <h2 className="text-2xl font-bold text-gray-100">Mekanı düzenle</h2>
       {error && <p className="text-red-400 text-sm mb-2">{error}</p>}
 
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-1">Mekan Adı *</label>
+        <label className="block text-sm font-medium text-gray-300 mb-1">Mekan adı *</label>
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="input-field" required />
       </div>
 
@@ -112,7 +112,7 @@ export default function EditPlaceForm({ place }: { place: Place }) {
           <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} className="input-field" placeholder="0xxx xxx xx xx" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-1">Web Sitesi</label>
+          <label className="block text-sm font-medium text-gray-300 mb-1">Web sitesi</label>
           <input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} className="input-field" placeholder="https://..." />
         </div>
       </div>
@@ -123,13 +123,13 @@ export default function EditPlaceForm({ place }: { place: Place }) {
           <input type="text" value={instagram} onChange={(e) => setInstagram(e.target.value)} className="input-field" placeholder="kullaniciadi" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-1">Çalışma Saatleri</label>
+          <label className="block text-sm font-medium text-gray-300 mb-1">Çalışma saatleri</label>
           <input type="text" value={workingHours} onChange={(e) => setWorkingHours(e.target.value)} className="input-field" placeholder="Örn: 09:00 - 22:00" />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-300 mb-1">Fiyat Aralığı</label>
+        <label className="block text-sm font-medium text-gray-300 mb-1">Fiyat aralığı</label>
         <select value={priceRange} onChange={(e) => setPriceRange(e.target.value)} className="input-field">
           <option value="">Seçiniz</option>
           <option value="1">₺</option>

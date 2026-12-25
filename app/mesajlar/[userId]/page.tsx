@@ -288,17 +288,6 @@ export default function SohbetPage() {
 
   return (
     <div className="relative h-[calc(100dvh-64px)] flex flex-col bg-[var(--color-ink-950)] text-gray-100">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.1), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
       <div className="relative z-10 flex flex-col h-full max-w-3xl mx-auto w-full px-4 sm:px-6 py-4">
         {/* SOHBET ÜST ÇUBUĞU */}
         <div className="glass-panel px-4 py-3 flex items-center justify-between gap-3 shrink-0">
@@ -315,7 +304,7 @@ export default function SohbetPage() {
               href={`/profil/${receiverId}`}
               className="flex items-center gap-3 min-w-0 group"
             >
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary-500/30 to-secondary-500/30 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-serif text-lg text-white font-bold overflow-hidden shrink-0 transition-colors">
+              <div className="w-10 h-10 rounded-2xl bg-ink-700 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-semibold text-lg text-white overflow-hidden shrink-0 transition-colors">
                 {receiver?.avatar_url ? (
                   <img
                     src={receiver.avatar_url}
@@ -328,7 +317,7 @@ export default function SohbetPage() {
               </div>
 
               <div className="min-w-0">
-                <h1 className="font-serif text-lg sm:text-xl text-white group-hover:text-white transition-colors truncate">
+                <h1 className="font-semibold text-lg sm:text-xl text-white group-hover:text-white transition-colors truncate">
                   {receiver?.username || 'Sohbet'}
                 </h1>
 
@@ -382,9 +371,9 @@ export default function SohbetPage() {
                   className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[78%] sm:max-w-[72%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-md ${
+                    className={`max-w-[78%] sm:max-w-[72%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${
                       isMine
-                        ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white rounded-br-sm shadow-primary-500/15'
+                        ? 'bg-ink-700 text-white rounded-br-sm'
                         : 'bg-[var(--color-ink-900)] border border-white/10 text-gray-100 rounded-bl-sm'
                     }`}
                   >
@@ -460,7 +449,7 @@ export default function SohbetPage() {
             type="submit"
             aria-label="Mesaj gönder"
             disabled={!canMessage || sending || !newMessage.trim()}
-            className="w-11 h-11 rounded-full bg-primary-500 hover:bg-primary-400 text-ink-950 flex items-center justify-center transition shrink-0 shadow-lg shadow-primary-500/25 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            className="w-11 h-11 rounded-full bg-primary-500 hover:bg-primary-400 text-ink-950 flex items-center justify-center transition shrink-0 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
             <Send className="w-4 h-4" strokeWidth={2.2} />
           </button>

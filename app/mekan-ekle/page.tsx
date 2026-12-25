@@ -6,8 +6,8 @@ import { ChevronLeft, MapPinPlus } from 'lucide-react'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata = pageMetadata({
-  title: 'Mekan Ekle',
-  description: "Yeni bir mekan önererek İstanbul Keşif Rehberi'ne katkıda bulunun.",
+  title: 'Mekan ekle',
+  description: "Yeni bir mekan önererek Keşif İstanbul'a katkıda bulunun.",
   path: '/mekan-ekle',
   index: false,
 })
@@ -23,19 +23,8 @@ export default async function MekanEklePage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.12), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.1), transparent 65%)',
-          }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-8 animate-[var(--animate-page-enter)]">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
+      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-8">
         {/* Geri Dönüş */}
         <div className="mb-6">
           <Link
@@ -43,18 +32,18 @@ export default async function MekanEklePage() {
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-white transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Keşfet'e Dön</span>
+            <span>Keşfet'e dön</span>
           </Link>
         </div>
 
         {/* Üst Başlık */}
         <div className="mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shadow-[0_0_24px_rgba(255,107,74,0.18)] shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shrink-0">
               <MapPinPlus className="w-5 h-5" strokeWidth={2} />
             </div>
             <h1 className="display text-3xl sm:text-5xl text-white">
-              Yeni Mekan Öner
+              Yeni mekan öner
             </h1>
           </div>
           <p className="text-gray-300 text-xs sm:text-sm mt-2.5 max-w-xl leading-relaxed">

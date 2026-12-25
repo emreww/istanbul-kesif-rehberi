@@ -278,21 +278,10 @@ export default function ListelerimPage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 15% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 22%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10">
         {/* ÜST BAŞLIK */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9 animate-[var(--animate-page-enter)]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
           <div>
             <h1 className="display text-4xl sm:text-5xl text-white flex items-center gap-3">
               <span>İstanbul</span>{' '}
@@ -305,7 +294,7 @@ export default function ListelerimPage() {
 
           <Link href="/kesfet" className="btn-primary self-start sm:self-auto">
             <ListPlus className="w-4 h-4" strokeWidth={2} />
-            <span>Mekan Keşfet & Ekle</span>
+            <span>Mekan keşfet & ekle</span>
           </Link>
         </div>
 
@@ -322,7 +311,7 @@ export default function ListelerimPage() {
                       <div className="flex items-center gap-2.5 flex-wrap">
                         <Link
                           href={`/listeler/${list.id}`}
-                          className="font-serif text-2xl text-white hover:text-white transition-colors"
+                          className="font-semibold text-2xl text-white hover:text-white transition-colors"
                         >
                           {list.name}
                         </Link>
@@ -336,7 +325,7 @@ export default function ListelerimPage() {
                           {list.is_public ? (
                             <>
                               <Globe className="w-3 h-3 text-secondary-300" />
-                              <span>Herkese Açık</span>
+                              <span>Herkese açık</span>
                             </>
                           ) : (
                             <>
@@ -369,12 +358,12 @@ export default function ListelerimPage() {
                         {list.is_public ? (
                           <>
                             <Lock className="w-3.5 h-3.5" />
-                            <span>Gizli Yap</span>
+                            <span>Gizli yap</span>
                           </>
                         ) : (
                           <>
                             <Globe className="w-3.5 h-3.5 text-secondary-300" />
-                            <span>Herkese Açık Yap</span>
+                            <span>Herkese açık yap</span>
                           </>
                         )}
                       </button>
@@ -385,13 +374,13 @@ export default function ListelerimPage() {
                         className="btn-sm inline-flex items-center gap-1.5 rounded-full bg-red-950/60 border border-red-500/35 text-red-200 hover:bg-red-900/60 transition cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        <span>Listeyi Sil</span>
+                        <span>Listeyi sil</span>
                       </button>
                     </div>
                   </div>
 
                   {list.user_list_items && list.user_list_items.length > 0 ? (
-                    <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {list.user_list_items.map((item: any) => {
                         const place = Array.isArray(item.places) ? item.places[0] : item.places
                         if (!place) return null
@@ -404,7 +393,7 @@ export default function ListelerimPage() {
                               <div className="flex items-start justify-between gap-2">
                                 <Link
                                   href={`/mekan/${place.id}`}
-                                  className="font-serif text-lg text-white group-hover:text-white transition-colors line-clamp-1"
+                                  className="font-semibold text-lg text-white group-hover:text-white transition-colors line-clamp-1"
                                 >
                                   {place.name}
                                 </Link>
@@ -412,7 +401,7 @@ export default function ListelerimPage() {
                                   type="button"
                                   onClick={() => handleRemoveItem(item.id, list.id)}
                                   aria-label={`${place.name} mekanını listeden çıkar`}
-                                  title="Listeden Çıkar"
+                                  title="Listeden çıkar"
                                   className="text-gray-400 hover:text-white hover:bg-primary-500/15 p-1 rounded-lg transition shrink-0 cursor-pointer"
                                 >
                                   <X className="w-3.5 h-3.5" />
@@ -435,7 +424,7 @@ export default function ListelerimPage() {
                                 href={`/mekan/${place.id}`}
                                 className="inline-flex items-center gap-1 text-xs font-semibold text-secondary-300 hover:text-white"
                               >
-                                <span>Mekana Git</span>
+                                <span>Mekana git</span>
                                 <ArrowRight className="w-3 h-3" />
                               </Link>
                             </div>
@@ -455,14 +444,14 @@ export default function ListelerimPage() {
         ) : (
           <div className="glass-card p-10 text-center max-w-lg mx-auto flex flex-col items-center space-y-3">
             <TurkishTeaEmptyIcon />
-            <h2 className="font-serif text-2xl text-white">Henüz bir listen yok</h2>
+            <h2 className="font-semibold text-2xl text-white">Henüz bir listen yok</h2>
             <p className="text-sm text-gray-400 leading-relaxed">
               Beğendiğin kahvecileri, sahil duraklarını ve akşam yemeği mekanlarını kendi rotanda toplamak için keşfetmeye başla.
             </p>
             <div className="pt-2">
               <Link href="/kesfet" className="btn-primary">
                 <Compass className="w-4 h-4" />
-                <span>Mekanlara Göz At</span>
+                <span>Mekanlara göz at</span>
               </Link>
             </div>
           </div>
@@ -472,14 +461,14 @@ export default function ListelerimPage() {
         {/* ÖNERİLEN TOPLULUK LİSTELERİ */}
         <section>
           <div className="mb-6">
-            <h2 className="font-serif text-2xl sm:text-3xl text-white flex items-center gap-2.5">
+            <h2 className="font-semibold text-2xl sm:text-3xl text-white flex items-center gap-2.5">
               <Sparkles className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />
-              <span>Önerilen Listeler</span>
+              <span>Önerilen listeler</span>
             </h2>
           </div>
 
           {suggestedLists.length > 0 ? (
-            <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
               {suggestedLists.map((list) => {
                 const owner = Array.isArray(list.profiles) ? list.profiles[0] : list.profiles
                 const isLiked = likedListIds.includes(list.id)
@@ -499,12 +488,12 @@ export default function ListelerimPage() {
                         </span>
                       </div>
 
-                      <h3 className="font-serif text-xl text-white group-hover:text-white transition-colors line-clamp-1">
+                      <h3 className="font-semibold text-xl text-white group-hover:text-white transition-colors line-clamp-1">
                         {list.name}
                       </h3>
 
                       <div className="flex items-center gap-2.5 mt-4">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-ink-700 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
                           {owner?.avatar_url ? (
                             <img
                               src={owner.avatar_url}
@@ -516,7 +505,7 @@ export default function ListelerimPage() {
                           )}
                         </div>
                         <span className="text-xs font-medium text-gray-300 truncate">
-                          {owner?.username || 'İstanbul Kaşifi'}
+                          {owner?.username || 'İstanbul kaşifi'}
                         </span>
                       </div>
                     </Link>
@@ -552,7 +541,7 @@ export default function ListelerimPage() {
           ) : (
             <div className="glass-card p-10 text-center max-w-md mx-auto space-y-3">
               <TurkishTeaEmptyIcon />
-              <h3 className="font-serif text-xl text-white">Henüz keşfedilecek liste yok</h3>
+              <h3 className="font-semibold text-xl text-white">Henüz keşfedilecek liste yok</h3>
               <p className="text-xs text-gray-400">
                 Topluluk üyeleri herkese açık listeler paylaştığında burada görünecek.
               </p>

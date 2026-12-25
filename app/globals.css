@@ -21,7 +21,7 @@
   --color-secondary-50: #e8fbf8;
   --color-secondary-100: #c8f5ee;
   --color-secondary-200: #97ebe0;
-  --color-secondary-300: #5fdccf;
+  --color-secondary-300: #7be8dc;
   --color-secondary-400: #2cc4b8;
   --color-secondary-500: #14a89f;
   --color-secondary-600: #0f8782;
@@ -44,9 +44,13 @@
   --color-gray-50: #f8fafc;
   --color-gray-100: #f1f5f9;
   --color-gray-200: #e2e8f0;
-  --color-gray-300: #cbd5e1;
-  --color-gray-400: #a9b7cc;
-  --color-gray-500: #94a3bd;
+  --color-gray-300: #dbe4ef;
+  --color-gray-400: #c0ccdd;
+  --color-gray-500: #aab8cc;
+  /* İkincil metin: lacivert ve kart zemininde rahat okunacak kadar açık */
+  --color-slate-200: #e9eff6;
+  --color-slate-300: #d6e0ec;
+  --color-slate-400: #bcc9da;
   --color-gray-600: #55647f;
   --color-gray-700: #3e4c66;
   --color-gray-800: #27324a;
@@ -61,6 +65,15 @@
   --color-orange-400: var(--color-primary-400);
   --color-orange-500: var(--color-primary-500);
 
+  /* Yüzey basamakları: zemin #0a2447 < bar < kart < kart (hover) */
+  --surface-bar: #143763;
+  --surface-card: #1e477f;
+  --surface-card-hover: #25538f;
+  --edge: rgba(255, 255, 255, 0.12);
+  --edge-strong: rgba(255, 220, 190, 0.42);
+  /* Üst kenardan vuran ince ışık */
+  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
   /* Köşeler: denetim (buton, alan), kart, panel */
   --radius-control: 0.75rem;
   --radius-card: 1rem;
@@ -69,17 +82,17 @@
   --radius-2xl: var(--radius-card);
   --radius-3xl: var(--radius-panel);
 
-  --shadow-card: 0 2px 6px rgba(6, 20, 44, 0.28), 0 4px 12px rgba(6, 20, 44, 0.22);
-  --shadow-card-hover: 0 8px 16px rgba(6, 20, 44, 0.34), 0 12px 28px rgba(6, 20, 44, 0.28), 0 0 0 1px rgba(255, 107, 74, 0.6);
-  --shadow-glow: 0 0 16px rgba(255, 107, 74, 0.32);
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-glow: none;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Süreler: mikro etkileşim 150-250 ms, içerik girişi 300-500 ms */
+  /* Süreler: mikro etkileşim 150-250 ms, içerik girişi 200 ms */
   --dur-press: 150ms;
   --dur-micro: 200ms;
-  --dur-enter: 400ms;
+  --dur-enter: 200ms;
   --default-transition-duration: 200ms;
   --default-transition-timing-function: var(--ease-soft);
 
@@ -138,7 +151,7 @@
 
   body {
     min-height: 100dvh;
-    background: linear-gradient(to bottom, #0a2447, #0e3560, #0c2c52);
+    background: var(--color-ink-950);
     color: var(--color-gray-100);
     font-family: var(--font-body), system-ui, -apple-system, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -174,51 +187,47 @@
 @layer components {
   select { cursor: pointer; }
 
+  /* Yüzeyler: düz zemin, ince çerçeve. Yalnızca .card tıklanabilir ve hover'da aydınlanır. */
   .glass-panel,
-  .glass-card {
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    background-color: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-  }
-  .glass-panel { border-radius: var(--radius-control); }
-  .glass-card {
-    border-radius: var(--radius-card);
-    transition: transform var(--dur-micro) var(--ease-soft), box-shadow var(--dur-micro) var(--ease-soft), border-color var(--dur-micro) var(--ease-soft), background-color var(--dur-micro) var(--ease-soft);
-  }
-
+  .glass-card,
+  .card-static,
   .card {
-    background: rgba(255, 255, 255, 0.07);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 7rem) var(--surface-card);
+    border: 1px solid var(--edge);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    transition: transform var(--dur-micro) var(--ease-soft), box-shadow var(--dur-micro) var(--ease-soft), border-color var(--dur-micro) var(--ease-soft), background-color var(--dur-micro) var(--ease-soft);
+    box-shadow: var(--edge-light);
   }
+  .card { transition: background-color var(--dur-micro) var(--ease-soft), border-color var(--dur-micro) var(--ease-soft), box-shadow var(--dur-micro) var(--ease-soft); }
   @media (hover: hover) {
-    .card:hover,
-    .glass-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-card-hover);
-      border-color: rgba(255, 127, 99, 0.65);
-      background-color: rgba(255, 255, 255, 0.11);
+    .card:hover {
+      background-color: var(--surface-card-hover);
+      border-color: var(--edge-strong);
+      box-shadow: var(--edge-light), 0 10px 28px rgba(4, 14, 32, 0.38), 0 0 22px rgba(255, 160, 100, 0.14);
     }
   }
-  /* Tıklanmayan yüzey: kartla aynı görünüm, hover tepkisi yok */
-  .card-static {
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+  /* Arama ve filtre barları: zeminden bir, karttan yarım basamak ayrı */
+  .bar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0)) var(--surface-bar);
+    border: 1px solid var(--edge);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--edge-light);
   }
-  .card:active,
-  .glass-card:active {
-    transform: translateY(0) scale(0.985);
-    transition-duration: var(--dur-press);
+  /* Sayfa başlığının arkasındaki gün batımı ışığı. Yalnızca gradyan: bulanık katman yok, düzen kaymaz. */
+  .page-glow {
+    background-image:
+      radial-gradient(46rem 22rem at 12% -3rem, rgba(255, 128, 84, 0.22), transparent 72%),
+      radial-gradient(40rem 20rem at 88% -4rem, rgba(255, 190, 96, 0.15), transparent 72%);
+    background-repeat: no-repeat;
+  }
+  /* Ritim kıran sıcak yüzeyler. Beyaz metin her noktada AA kontrastı geçer. */
+  .dusk {
+    background: linear-gradient(105deg, #4a2b66 0%, #7d355f 45%, #a3423f 78%, #a84a30 100%);
+    border: 1px solid rgba(255, 220, 190, 0.22);
+    border-radius: var(--radius-panel);
+    box-shadow: inset 0 1px 0 rgba(255, 235, 215, 0.18);
   }
 
-  /* Butonlar (Android erişilebilirlik standardı min 44x44px dokunma alanı) */
+  /* Butonlar (en az 44x44px dokunma alanı) */
   .btn-primary,
   .btn-secondary,
   .btn-danger,
@@ -227,7 +236,6 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    letter-spacing: 0.04em;
     font-size: 0.875rem;
     font-weight: 600;
     padding: 0.75rem 1.5rem;
@@ -237,19 +245,10 @@
     touch-action: manipulation;
     transition: background-color var(--dur-micro) var(--ease-soft), border-color var(--dur-micro) var(--ease-soft), color var(--dur-micro) var(--ease-soft), text-decoration-color var(--dur-micro) var(--ease-soft), box-shadow var(--dur-micro) var(--ease-soft), transform var(--dur-micro) var(--ease-soft);
   }
-  .btn-primary {
-    background: linear-gradient(90deg, var(--color-primary-400), var(--color-primary-500));
-    color: var(--color-ink-950);
-    box-shadow: 0 8px 22px rgba(255, 107, 74, 0.32);
-  }
-  .btn-primary:hover {
-    background: linear-gradient(90deg, var(--color-primary-300), var(--color-primary-400));
-    box-shadow: 0 10px 26px rgba(255, 107, 74, 0.42);
-  }
+  .btn-primary { background: var(--color-primary-500); color: var(--color-ink-950); }
+  .btn-primary:hover { background: var(--color-primary-400); }
   .btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.28);
     color: #ffffff;
   }
@@ -269,12 +268,6 @@
   .btn-outline:hover { text-decoration-color: currentColor; }
   .btn-sm { padding: 0.5rem 1rem; font-size: 0.75rem; min-height: 40px; }
   .btn-lg { padding: 1rem 2rem; font-size: 0.875rem; min-height: 48px; }
-  @media (hover: hover) {
-    .btn-primary:hover,
-    .btn-secondary:hover,
-    .btn-danger:hover,
-    .btn-outline:hover { transform: translateY(-1px); }
-  }
   .btn-primary:active,
   .btn-secondary:active,
   .btn-danger:active,
@@ -286,7 +279,7 @@
   .input-field {
     width: 100%;
     min-height: 44px;
-    background: rgba(10, 36, 71, 0.72);
+    background-color: rgba(10, 36, 71, 0.72);
     color: var(--color-gray-100);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: var(--radius-control);
@@ -295,9 +288,19 @@
     outline: none;
     transition: border-color var(--dur-micro) var(--ease-soft), box-shadow var(--dur-micro) var(--ease-soft), background-color var(--dur-micro) var(--ease-soft);
   }
+  /* Yerleşik ok kenara yapışıyor; yerine kendi okumuz ve sağda boşluk */
+  select.input-field {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23e2e8f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    text-overflow: ellipsis;
+  }
+  select.input-field option { background-color: var(--color-ink-900); color: #fff; }
   .input-field:focus {
     border-color: var(--color-primary-400);
-    background: rgba(10, 36, 71, 0.9);
+    background-color: rgba(10, 36, 71, 0.9);
     box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.24);
   }
   .input-field::placeholder { color: var(--color-gray-400); }
@@ -1436,21 +1439,3 @@
   }
 }
 
-/* Rozet kazanma anı: madalya bir kez döner, halka dışa açılır */
-.badge-win { animation: badge-win 900ms var(--ease-soft); }
-.badge-win::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  border: 2px solid var(--color-gold-300);
-  animation: badge-ring 900ms var(--ease-soft) both;
-}
-@keyframes badge-win {
-  from { transform: scale(0.6) rotateY(-180deg); }
-  to { transform: none; }
-}
-@keyframes badge-ring {
-  from { transform: scale(0.8); opacity: 1; }
-  to { transform: scale(1.8); opacity: 0; }
-}

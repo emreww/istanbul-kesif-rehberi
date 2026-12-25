@@ -132,7 +132,7 @@ export default function AudioTourDetailPage() {
     void fetchTourData()
   }, [slug, supabase])
 
-  /* 2. Leaflet Haritayı Başlat (Senin app/route/page.tsx ayarlarınla aynı) */
+  /* 2. Leaflet Haritayı Başlat  */
   useEffect(() => {
     let mounted = true
     async function initMap() {
@@ -333,7 +333,7 @@ export default function AudioTourDetailPage() {
     if (!('mediaSession' in navigator) || !currentStop || !tour) return
     navigator.mediaSession.metadata = new MediaMetadata({
       title: `${currentStop.stop_order}. ${currentStop.title}`,
-      artist: 'İstanbul Keşif Rehberi',
+      artist: 'Keşif İstanbul',
       album: tour.title,
       artwork: tour.cover_image_url ? [{ src: tour.cover_image_url, sizes: '512x512', type: 'image/jpeg' }] : [],
     })
@@ -377,7 +377,7 @@ export default function AudioTourDetailPage() {
     return (
       <div className="h-[calc(100dvh-64px)] bg-[var(--color-ink-950)] flex flex-col items-center justify-center text-gray-300 gap-3">
         <p className="text-sm">Rota bulunamadı.</p>
-        <Link href="/route" className="text-xs text-secondary-300 underline">
+        <Link href="/rota" className="text-xs text-secondary-300 underline">
           Tüm sesli rotalara dön
         </Link>
       </div>
@@ -401,7 +401,7 @@ export default function AudioTourDetailPage() {
 
       {/* SOL / ALT KONTROL VE DURAK PANELİ */}
       <div
-        className={`fixed md:relative inset-x-0 bottom-0 z-30 transition-all duration-300 flex flex-col bg-[var(--color-ink-950)]/95 backdrop-blur-xl border-t md:border-t-0 md:border-r border-white/10 shadow-2xl ${
+        className={`fixed md:relative inset-x-0 bottom-0 z-30 transition-all duration-200 flex flex-col bg-[var(--color-ink-950)]/95 border-t md:border-t-0 md:border-r border-white/10 ${
           isPanelOpen ? 'h-[78dvh] md:h-full w-full md:w-[440px]' : 'h-16 md:h-full w-full md:w-[440px]'
         }`}
       >
@@ -416,7 +416,7 @@ export default function AudioTourDetailPage() {
         >
           <div className="flex items-center justify-between mb-2">
             <Link
-              href="/route"
+              href="/rota"
               onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-white transition"
             >
@@ -446,7 +446,7 @@ export default function AudioTourDetailPage() {
               <span className="text-xs font-semibold text-secondary-300">
                 {tour.district} • ~{tour.estimated_duration_min} dk
               </span>
-              <h1 className="font-serif text-lg md:text-xl text-white leading-tight">
+              <h1 className="font-semibold text-lg md:text-xl text-white leading-tight">
                 {tour.title}
               </h1>
             </div>
@@ -466,7 +466,7 @@ export default function AudioTourDetailPage() {
                 onClick={() => setActiveIndex(idx)}
                 className={`p-3 rounded-2xl border transition cursor-pointer ${
                   isCurrent
-                    ? 'bg-secondary-500/15 border-secondary-400/50 shadow-lg shadow-primary-500/10'
+                    ? 'bg-secondary-500/15 border-secondary-400/50'
                     : 'bg-[var(--color-ink-900)]/75 border-white/10 hover:border-white/20'
                 }`}
               >
@@ -475,7 +475,7 @@ export default function AudioTourDetailPage() {
                     <div
                       className={`w-7 h-7 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${
                         isCurrent
-                          ? 'bg-primary-500 text-ink-950'
+                          ? 'bg-white/20 text-white font-semibold'
                           : 'bg-[var(--color-ink-950)] text-gray-300 border border-white/15'
                       }`}
                     >
@@ -506,7 +506,7 @@ export default function AudioTourDetailPage() {
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-300 hover:text-white cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5" />
-                      <span>{showTranscript ? 'Metin Dökümünü Gizle' : 'Ses Kaydı Metnini Oku'}</span>
+                      <span>{showTranscript ? 'Metin dökümünü gizle' : 'Ses kaydı metnini oku'}</span>
                     </button>
                     {showTranscript && (
                       <p className="mt-2 text-xs text-gray-300 leading-relaxed whitespace-pre-line bg-[var(--color-ink-950)]/70 p-3 rounded-xl border border-white/5">
@@ -560,10 +560,10 @@ export default function AudioTourDetailPage() {
               <button
                 type="button"
                 onClick={togglePlay}
-                className="flex-1 py-2.5 px-4 rounded-full bg-primary-500 hover:bg-primary-400 text-ink-950 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-primary-500/25"
+                className="flex-1 py-2.5 px-4 rounded-full bg-primary-500 hover:bg-primary-400 text-ink-950 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                <span>{isPlaying ? 'Duraklat' : 'Dinlemeye Başla'}</span>
+                <span>{isPlaying ? 'Duraklat' : 'Dinlemeye başla'}</span>
               </button>
 
               <button

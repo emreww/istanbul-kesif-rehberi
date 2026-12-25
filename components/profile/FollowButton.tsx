@@ -88,7 +88,7 @@ export default function FollowButton({
       disabled={loading}
       className={`btn ${isFollowing ? 'btn-outline' : 'btn-primary'} ${loading ? 'opacity-50' : ''}`}
     >
-      {loading ? 'İşleniyor...' : isFollowing ? 'Takiptesin' : 'Takip Et'}
+      {loading ? 'İşleniyor...' : isFollowing ? 'Takiptesin' : 'Takip et'}
     </button>
   )
 }

@@ -28,11 +28,12 @@ export default function MoreMenu({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <details ref={ref} className="relative">
-      <summary className="action-chip cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Diğer seçenekler">
+    <details ref={ref} className="relative max-sm:!basis-full">
+      <summary className="action-chip w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Diğer seçenekler">
         <Ellipsis className="h-4 w-4" strokeWidth={2} />
+        <span className="sm:hidden">Diğer seçenekler</span>
       </summary>
-      <div className="absolute right-0 z-30 mt-2 w-72 max-w-[calc(100vw-3rem)] space-y-1 rounded-card border border-white/15 bg-ink-900 p-2 shadow-2xl">
+      <div className="absolute right-0 z-30 mt-2 w-full sm:w-72 space-y-1 rounded-card border border-white/15 bg-ink-900 p-2">
         {children}
       </div>
     </details>

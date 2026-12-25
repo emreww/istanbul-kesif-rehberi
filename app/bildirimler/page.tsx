@@ -43,14 +43,12 @@ function formatRelativeTime(isoDate: string) {
 function EmptyMailboxIllustration() {
   return (
     <div className="relative mx-auto w-44 h-44 flex items-center justify-center select-none">
-      {/* Arka plan yumuşak Boğaz parıltısı */}
-      <div className="absolute inset-4 rounded-full bg-secondary-500/15 blur-2xl animate-pulse" />
       <svg
         viewBox="0 0 200 200"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="relative w-40 h-40 drop-shadow-[0_12px_28px_rgba(255,107,74,0.18)]"
+        className="relative w-40 h-40"
       >
         {/* Zemin gölgesi */}
         <ellipse cx="100" cy="172" rx="52" ry="8" fill="rgba(255,255,255,0.06)" />
@@ -354,7 +352,7 @@ export default function BildirimlerPage() {
 
   if (loadingUser) {
     return (
-      <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)]">
+      <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 space-y-4">
           <div className="h-11 w-56 rounded-2xl bg-[var(--color-ink-900)] border border-white/10 animate-pulse" />
           {[1, 2, 3].map((i) => (
@@ -369,25 +367,14 @@ export default function BildirimlerPage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
       <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-10">
         {/* ÜST BAŞLIK & KONTROLLER */}
         <div className="animate-[var(--animate-page-enter)]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
             <div>
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shadow-[0_0_24px_rgba(255,107,74,0.18)] shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shrink-0">
                   <Bell className="w-5 h-5" strokeWidth={2} />
                 </div>
                 <h1 className="display text-4xl sm:text-5xl text-white">
@@ -409,7 +396,7 @@ export default function BildirimlerPage() {
                     className="btn-secondary btn-sm disabled:opacity-50"
                   >
                     <CheckCheck className="w-3.5 h-3.5 text-secondary-300" />
-                    <span>Tümünü Okundu Yap</span>
+                    <span>Tümünü okundu yap</span>
                   </button>
                 )}
                 <button
@@ -433,7 +420,7 @@ export default function BildirimlerPage() {
                 onClick={() => setFilter('all')}
                 className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-primary-500 text-ink-950 font-semibold shadow-sm'
+                    ? 'bg-white/20 text-white font-semibold'
                     : 'text-gray-300 hover:text-white'
                 }`}
               >
@@ -444,7 +431,7 @@ export default function BildirimlerPage() {
                 onClick={() => setFilter('unread')}
                 className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   filter === 'unread'
-                    ? 'bg-primary-500 text-ink-950 font-semibold shadow-sm'
+                    ? 'bg-white/20 text-white font-semibold'
                     : 'text-gray-300 hover:text-white'
                 }`}
               >
@@ -469,15 +456,15 @@ export default function BildirimlerPage() {
                     exit={{ opacity: 0, x: 24, scale: 0.96 }}
                     transition={{ duration: 0.18 }}
                     onClick={() => void markAsRead(notification)}
-                    className={`group relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer flex items-start gap-3.5 backdrop-blur-md ${
+                    className={`group relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer flex items-start gap-3.5 ${
                       notification.read
                         ? 'bg-[var(--color-ink-900)]/70 border-white/10 hover:border-white/20'
-                        : 'bg-gradient-to-r from-primary-500/[0.13] via-[var(--color-ink-900)] to-[var(--color-ink-900)] border-secondary-400/40 shadow-[0_10px_30px_rgba(255,107,74,0.1)] hover:border-white/35'
+                        : 'bg-ink-800 border-secondary-400/40 hover:border-white/35'
                     }`}
                   >
                     {/* Okunmamış nokta göstergesi */}
                     {!notification.read && (
-                      <span className="absolute top-4 right-4 sm:hidden w-2 h-2 rounded-full bg-primary-400 animate-pulse" />
+                      <span className="absolute top-4 right-4 sm:hidden w-2 h-2 rounded-full bg-primary-400" />
                     )}
 
                     {/* Tür İkonu */}
@@ -490,7 +477,7 @@ export default function BildirimlerPage() {
                     {/* İçerik */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                        <span className="text-xs font-semibold text-gray-400">
                           {style.label}
                         </span>
                         {!notification.read && (
@@ -541,10 +528,10 @@ export default function BildirimlerPage() {
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-500/15 border border-white/15 text-secondary-300 text-xs font-semibold mt-2">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Posta Kutun Tertemiz</span>
+              <span>Posta kutun tertemiz</span>
             </div>
 
-            <h2 className="font-serif text-2xl sm:text-3xl text-white mt-3">
+            <h2 className="font-semibold text-2xl sm:text-3xl text-white mt-3">
               {filter === 'unread' ? 'Okunmamış bildirimin yok' : 'Henüz yeni bir bildirimin yok'}
             </h2>
 
@@ -561,7 +548,7 @@ export default function BildirimlerPage() {
                   onClick={() => setFilter('all')}
                   className="btn-primary"
                 >
-                  Tüm Bildirimleri Göster
+                  Tüm bildirimleri göster
                 </button>
               </div>
             )}

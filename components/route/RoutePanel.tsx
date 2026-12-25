@@ -36,11 +36,11 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
     userLocation, isLocating, startFromUser, setStartFromUser, isRoutingLoading,
     routeResult, handleGetUserLocation, handleAddStop, selectedCategoryObj, categoryPlaces,
     routePoints, handleSortByProximity, handleRemoveStop, handleMoveStop, handleFocusPlace,
-    handleOpenInGoogleMaps, getLegBeforeStop, hasRoute, loadSample, sampleError } = planner
+    handleOpenInGoogleMaps, getLegBeforeStop, hasRoute, loadSample, sampleError, categoriesError, placesError, retryCategories, retryPlaces } = planner
 
   return (
     <div
-      className={`fixed md:relative inset-x-0 bottom-0 z-30 transition-all duration-300 flex flex-col bg-[var(--color-ink-950)]/95 backdrop-blur-xl border-t md:border-t-0 md:border-r border-white/10 shadow-2xl ${
+      className={`fixed md:relative inset-x-0 bottom-0 z-30 transition-all duration-200 flex flex-col bg-[var(--color-ink-950)]/95 border-t md:border-t-0 md:border-r border-white/10 ${
         isSidebarOpen
           ? 'h-[80dvh] md:h-full w-full md:w-[420px] lg:w-[460px]'
           : 'h-14 md:h-full w-full md:w-0 md:overflow-hidden'
@@ -63,8 +63,8 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
               <Compass className="w-4 h-4" strokeWidth={2} />
             </div>
             <div>
-              <h1 className="font-serif text-lg md:text-xl text-white leading-none">
-                Rota Planlayıcı
+              <h1 className="font-semibold text-lg md:text-xl text-white leading-none">
+                Rota planlayıcı
               </h1>
             </div>
             {selectedStops.length > 0 && (
@@ -116,7 +116,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                 onClick={() => setTravelMode(mode)}
                 className={`flex items-center justify-center gap-1.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                   travelMode === mode
-                    ? 'bg-primary-500 text-ink-950 shadow-sm'
+                    ? 'bg-white/20 text-white font-semibold'
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
@@ -138,7 +138,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
               }`}
             >
               <Navigation className="w-3.5 h-3.5" strokeWidth={2} />
-              <span>{isLocating ? 'Konum...' : userLocation ? 'Konum Aktif' : 'Konum Bul'}</span>
+              <span>{isLocating ? 'Konum...' : userLocation ? 'Konum aktif' : 'Konum bul'}</span>
             </button>
 
             {userLocation && (
@@ -153,7 +153,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                 }`}
               >
                 <Flag className="w-3.5 h-3.5" strokeWidth={2} />
-                <span>Konumdan Başla</span>
+                <span>Konumdan başla</span>
               </button>
             )}
 
@@ -164,7 +164,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                 className="py-1.5 px-3 rounded-full text-xs font-semibold bg-secondary-500/15 text-secondary-300 border border-white/15 hover:bg-gold-500/25 transition flex items-center gap-1.5 cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" strokeWidth={2} />
-                <span>Akıllı Sırala</span>
+                <span>Akıllı sırala</span>
               </button>
             )}
           </div>
@@ -177,8 +177,8 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
           {/* Kategori Seçimi ve Kategori İçi Arama */}
           <div className="relative z-10 p-3.5 md:p-4 border-b border-white/10 space-y-2.5">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
-                Kategori Seçin
+              <label className="block text-xs font-semibold text-gray-400 mb-1.5">
+                Kategori seçin
               </label>
               <select
                 value={selectedCategoryId ?? ''}
@@ -201,6 +201,14 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                   </option>
                 ))}
               </select>
+              {categoriesError && (
+                <p role="alert" className="mt-2 text-sm text-slate-200">
+                  Kategoriler yüklenemedi.{' '}
+                  <button type="button" onClick={retryCategories} className="font-semibold text-white underline underline-offset-4">
+                    Tekrar dene
+                  </button>
+                </p>
+              )}
             </div>
 
             {selectedCategoryId && (
@@ -234,7 +242,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
             {!selectedCategoryId ? (
               selectedStops.length === 0 && (
                 <div>
-                  <h2 className="font-serif text-lg text-white">Örnek rotalar</h2>
+                  <h2 className="font-semibold text-lg text-white">Örnek rotalar</h2>
                   <p className="mt-1 text-sm text-slate-300">Birini aç ya da yukarıdan kategori seçip kendi duraklarını ekle.</p>
                   <ul className="mt-3 space-y-2">
                     {SAMPLE_ROUTES.map((sample) => (
@@ -258,6 +266,11 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                   )}
                 </div>
               )
+            ) : placesError ? (
+              <div role="alert" className="card-static p-5 text-center">
+                <p className="text-sm text-slate-200">{selectedCategoryObj?.name} mekanları yüklenemedi.</p>
+                <button type="button" onClick={retryPlaces} className="btn-secondary btn-sm mt-3">Tekrar dene</button>
+              </div>
             ) : loadingPlaces ? (
               <div className="text-center py-8 text-xs text-gray-400 flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 text-secondary-300 animate-spin" />
@@ -280,7 +293,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                     }}
                     className="text-gray-400 hover:text-white transition cursor-pointer"
                   >
-                    Kategoriyi Kapat
+                    Kategoriyi kapat
                   </button>
                 </div>
 
@@ -379,12 +392,12 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                           layout
                           className={`p-2.5 md:p-3 rounded-2xl border transition-all ${
                             activeStopIndex === idx
-                              ? 'bg-secondary-500/15 border-secondary-400/45 shadow-lg shadow-primary-500/10'
+                              ? 'bg-secondary-500/15 border-secondary-400/45'
                               : 'bg-[var(--color-ink-900)]/85 border-white/10'
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
-                            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                            <div className="w-6 h-6 rounded-full bg-ink-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
                               {idx + 1}
                             </div>
 
@@ -471,7 +484,7 @@ export function RoutePanel({ planner }: { planner: RoutePlanner }) {
                 className="btn-primary w-full"
               >
                 <Navigation className="w-4 h-4" strokeWidth={2.2} />
-                <span>Google Maps ile Başlat</span>
+                <span>Google Maps ile başlat</span>
               </button>
             </div>
           )}

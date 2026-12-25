@@ -10,12 +10,14 @@ import PhotoGallery from '@/components/photo/PhotoGallery'
 import OwnershipRequestButton from '@/components/place/OwnershipRequestButton'
 import AddToListButton from '@/components/list/AddToListButton'
 import ReportModal from '@/components/report/ReportModal'
+import PlaceCard from '@/components/place/PlaceCard'
 import PlaceVisual from '@/components/place/PlaceVisual'
 import MiniMap from '@/components/place/MiniMap'
 import ShareButton from '@/components/place/ShareButton'
 import MoreMenu from '@/components/place/MoreMenu'
 import { EXCLUDED_CATEGORY_IDS, EXCLUDED_SET } from '@/lib/categories'
 import { LANDMARKS } from '@/lib/landmarks'
+import { realDescription } from '@/lib/placeFacts'
 import { placeImage } from '@/lib/placeImage'
 import { generatePlaceJsonLd } from '@/lib/jsonld'
 import {
@@ -69,7 +71,7 @@ export async function generateMetadata({
   return pageMetadata({
     title: place?.district ? `${name}, ${place.district}` : name,
     description:
-      place?.description ||
+      realDescription(place?.description) ||
       `${name} - İstanbul ${place?.district || ''} bölgesinde. Yorumlar, fotoğraflar ve detaylı bilgi.`,
     path: `/mekan/${id}`,
     image: placeImage({ id, image_url: place?.image_url })?.src,
@@ -81,7 +83,7 @@ function formatPriceRange(price: number | null) {
   const labels: Record<number, string> = {
     1: '₺ · Ekonomik',
     2: '₺₺ · Orta',
-    3: '₺₺₺ · Üst Segment',
+    3: '₺₺₺ · üst segment',
     4: '₺₺₺₺ · Lüks',
   }
   return labels[price] || '₺'.repeat(price)
@@ -117,7 +119,7 @@ export default async function MekanDetayPage({
   const category = Array.isArray(place.categories) ? place.categories[0] : place.categories
   const categoryName: string | undefined = category?.name
   const cover = placeImage({ id, image_url: place.image_url })
-  const description: string | null = place.description || LANDMARKS.find((item) => item.id === id)?.blurb || null
+  const description: string | null = realDescription(place.description) || LANDMARKS.find((item) => item.id === id)?.blurb || null
   const hasLocation = Number.isFinite(place.latitude) && Number.isFinite(place.longitude)
 
   // Aynı kategoriden en yakınlar; kategorisi olmayan ya da rehber dışı mekanda çevredeki gezilecek yerler
@@ -171,8 +173,8 @@ export default async function MekanDetayPage({
     place.website
       ? {
           key: 'website',
-          label: 'Web Sitesi',
-          value: 'Ziyaret Et',
+          label: 'Web sitesi',
+          value: 'Ziyaret et',
           href: place.website.startsWith('http') ? place.website : `https://${place.website}`,
           external: true,
           icon: <Globe className="w-5 h-5 text-secondary-300" strokeWidth={1.9} />,
@@ -193,7 +195,7 @@ export default async function MekanDetayPage({
     place.working_hours?.trim()
       ? {
           key: 'hours',
-          label: 'Çalışma Saatleri',
+          label: 'Çalışma saatleri',
           value: place.working_hours,
           href: null,
           external: false,
@@ -204,7 +206,7 @@ export default async function MekanDetayPage({
     priceLabel
       ? {
           key: 'price',
-          label: 'Fiyat Aralığı',
+          label: 'Fiyat aralığı',
           value: priceLabel,
           href: null,
           external: false,
@@ -223,7 +225,7 @@ export default async function MekanDetayPage({
   }>
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
       {/* JSON-LD Structured Data for Google Rich Results */}
       <script
         type="application/ld+json"
@@ -241,11 +243,12 @@ export default async function MekanDetayPage({
         </Link>
 
         <section className="card-static">
+          {cover && (
           <figure>
-            <div className={`overflow-hidden rounded-t-card ${cover ? 'aspect-[16/10] sm:aspect-[21/9]' : 'h-44 sm:h-56'}`}>
-              <PlaceVisual src={cover?.src} focus={cover?.focus} alt={place.name} slug={category?.slug} eager large />
+            <div className="overflow-hidden rounded-t-card aspect-[16/10] sm:aspect-[16/9]">
+              <PlaceVisual src={cover.src} focus={cover.focus} alt={place.name} eager />
             </div>
-            {cover?.credit && (
+            {cover.credit && (
               <figcaption className="px-6 sm:px-8 pt-2 text-xs text-slate-300">
                 Fotoğraf:{' '}
                 <a href={cover.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
@@ -254,6 +257,7 @@ export default async function MekanDetayPage({
               </figcaption>
             )}
           </figure>
+          )}
 
           <div className="p-6 sm:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -278,7 +282,7 @@ export default async function MekanDetayPage({
               {place.total_reviews > 0 && (
                 <p className="flex shrink-0 items-center gap-2 text-sm text-slate-300">
                   <Star className="w-6 h-6 text-gold-400 fill-gold-400" />
-                  <span className="font-serif text-3xl text-gold-300">{ratingText(place.average_rating)}</span>
+                  <span className="font-semibold text-3xl text-gold-300">{ratingText(place.average_rating)}</span>
                   {place.total_reviews} değerlendirme
                 </p>
               )}
@@ -300,9 +304,9 @@ export default async function MekanDetayPage({
               </ul>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:gap-2 max-sm:[&>*]:flex-[1_1_40%] max-sm:[&_.action-chip]:whitespace-nowrap max-sm:[&_.action-chip]:px-2">
               {hasLocation && (
-                <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="btn-primary max-sm:!basis-full">
                   <Navigation className="w-4 h-4" strokeWidth={2.2} />
                   Yol tarifi al
                 </a>
@@ -334,7 +338,7 @@ export default async function MekanDetayPage({
 
         {/* İLETİŞİM & PRATİK BİLGİLER */}
         {infoCards.length > 0 && (
-          <section className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {infoCards.map((item) => {
               const content = (
                 <div className="card-static p-5 flex items-center gap-4 h-full group">
@@ -390,25 +394,21 @@ export default async function MekanDetayPage({
 
         {nearby.length > 0 && (
           <section>
-            <h2 className="font-serif text-2xl text-white mb-4">
+            <h2 className="font-semibold text-2xl text-white mb-4">
               {sameCategory ? 'Yakındaki benzer mekanlar' : 'Yakınında görülecek yerler'}
             </h2>
             <ul className="grid gap-4 sm:grid-cols-3">
               {nearby.map((item) => (
                 <li key={item.id}>
-                  <Link href={`/mekan/${item.id}`} className="card group flex h-full flex-col overflow-hidden">
-                    <div className="h-28 overflow-hidden">
-                      <PlaceVisual src={placeImage(item)?.src} focus={placeImage(item)?.focus} alt="" slug={sameCategory ? category?.slug : null} />
-                    </div>
-                    <span className="p-4">
-                      <span className="block font-serif text-lg text-white">{item.name}</span>
-                      <span className="mt-1 block text-sm text-slate-300">
-                        {item.distance_km < 1
-                          ? `${Math.max(10, Math.round(item.distance_km * 100) * 10)} m uzakta`
-                          : `${item.distance_km.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km uzakta`}
-                      </span>
-                    </span>
-                  </Link>
+                  <PlaceCard
+                    place={{ ...item, categories: sameCategory ? category : null }}
+                    heading="h3"
+                    note={
+                      item.distance_km < 1
+                        ? `${Math.max(10, Math.round(item.distance_km * 100) * 10)} m uzakta`
+                        : `${item.distance_km.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km uzakta`
+                    }
+                  />
                 </li>
               ))}
             </ul>

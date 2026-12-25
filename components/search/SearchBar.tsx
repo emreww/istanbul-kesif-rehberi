@@ -123,8 +123,8 @@ export default function SearchBar() {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Mekan, kategori veya ilçe ara"
-          aria-label="Mekan, kategori veya ilçe ara"
+          placeholder="Mekan veya ilçe ara"
+          aria-label="Mekan veya ilçe ara"
           role="combobox"
           aria-expanded={visible}
           aria-controls="arama-onerileri"
@@ -146,7 +146,7 @@ export default function SearchBar() {
           id="arama-onerileri"
           role="listbox"
           aria-label="Arama önerileri"
-          className="absolute left-0 right-0 top-[62px] bg-ink-900 border border-white/20 rounded-2xl shadow-2xl overflow-hidden z-50"
+          className="absolute left-0 right-0 top-[62px] bg-ink-900 border border-white/20 rounded-2xl overflow-hidden z-50"
         >
           {suggestions.map(({ key, label, detail, href, Icon }, index) => (
             <li

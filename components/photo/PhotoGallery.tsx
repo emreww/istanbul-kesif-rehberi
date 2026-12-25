@@ -173,7 +173,7 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
   return (
     <>
       <section className="card-static p-6 md:p-8">
-        <h2 className="font-serif text-2xl mb-6 text-gray-100 flex items-center gap-2">
+        <h2 className="font-semibold text-2xl mb-6 text-gray-100 flex items-center gap-2">
           <Icon name="camera" /> Fotoğraflar
           <span className="text-sm font-normal text-gray-400">({photos.length})</span>
         </h2>
@@ -181,7 +181,7 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
         {/* Yükleme Formu */}
         {user ? (
           <form onSubmit={handleUpload} className="mb-8 bg-white/5 border border-white/10 rounded-xl p-4">
-            <h3 className="font-semibold text-gray-200 mb-3">Fotoğraf Yükle</h3>
+            <h3 className="font-semibold text-gray-200 mb-3">Fotoğraf yükle</h3>
             <div className="space-y-3">
               <input
                 type="file"
@@ -199,7 +199,7 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
               {error && <p className="text-red-400 text-sm">{error}</p>}
               {success && <p className="text-green-400 text-sm">{success}</p>}
               <button type="submit" disabled={uploading} className="btn-primary">
-                {uploading ? 'Yükleniyor...' : 'Fotoğraf Yükle'}
+                {uploading ? 'Yükleniyor...' : 'Fotoğraf yükle'}
               </button>
             </div>
           </form>
@@ -216,7 +216,7 @@ export default function PhotoGallery({ placeId }: { placeId: string }) {
                     <img
                       src={photo.url}
                       alt={photo.caption || 'Fotoğraf'}
-                      className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-200"
                     />
                   </button>
                   <div className="p-3">

@@ -6,7 +6,7 @@ import EditPlaceForm from '@/components/place/EditPlaceForm'
 import { ChevronLeft, Pencil } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Mekanı Düzenle | İstanbul Keşif Rehberi',
+  title: 'Mekanı düzenle | Keşif İstanbul',
   description: 'Mekan bilgilerini, iletişim kanallarını, çalışma saatlerini ve özelliklerini güncelle.',
 }
 
@@ -44,19 +44,8 @@ export default async function MekanDuzenlePage({
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-8 animate-[var(--animate-page-enter)]">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
+      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-8">
         {/* Geri Dönüş */}
         <div className="mb-6">
           <Link
@@ -64,7 +53,7 @@ export default async function MekanDuzenlePage({
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-white transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Mekan Sayfasına Dön</span>
+            <span>Mekan sayfasına dön</span>
           </Link>
         </div>
 

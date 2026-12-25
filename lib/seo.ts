@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-export const SITE_NAME = 'İstanbul Keşif Rehberi'
+export const SITE_NAME = 'Keşif İstanbul'
 
 const OG_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: SITE_NAME }
 

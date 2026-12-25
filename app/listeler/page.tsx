@@ -18,15 +18,15 @@ export const metadata = pageMetadata({
 })
 
 const SIRALAMA_SECENEKLERI = [
-  { value: 'populer', label: 'En Popüler' },
-  { value: 'en-yeni', label: 'En Yeni' },
-  { value: 'en-cok-mekan', label: 'En Çok Mekan' },
+  { value: 'populer', label: 'En popüler' },
+  { value: 'en-yeni', label: 'En yeni' },
+  { value: 'en-cok-mekan', label: 'En çok mekan' },
 ]
 
 /* Boş durum ince belli çay bardağı illüstrasyonu */
 function TurkishTeaEmptyIcon() {
   return (
-    <svg viewBox="0 0 100 124" width="72" aria-hidden="true" className="mx-auto select-none">
+    <svg viewBox="0 0 100 124" width="56" aria-hidden="true" className="select-none">
       <g fill="none" stroke="var(--color-gray-300)" strokeWidth="2" strokeLinecap="round">
         <path d="M40 46 Q33 34 41 22 T40 3" />
         <path d="M50 43 Q58 31 49 19 T51 1" />
@@ -105,24 +105,13 @@ export default async function ListelerPage({
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10">
         {/* BAŞLIK VE AKSİYON */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 animate-[var(--animate-page-enter)]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <h1 className="display text-4xl sm:text-5xl text-white">
-              Keşfedilecek Listeler
+              Keşfedilecek listeler
             </h1>
             <p className="text-gray-300 text-sm sm:text-base mt-2 max-w-xl">
               İstanbul kaşiflerinin oluşturduğu mekan koleksiyonlarını keşfet.
@@ -131,7 +120,7 @@ export default async function ListelerPage({
 
           {lists.length > 0 && <Link href="/listelerim" className="btn-secondary self-start sm:self-auto shrink-0">
             <FolderOpen className="w-4 h-4 text-secondary-300" />
-            <span>Listelerime Git</span>
+            <span>Listelerime git</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>}
         </div>
@@ -143,9 +132,9 @@ export default async function ListelerPage({
             <div className="md:col-span-6">
               <label
                 htmlFor="liste-ara"
-                className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                className="block text-xs font-medium text-gray-300 mb-2"
               >
-                Liste Ara
+                Liste ara
               </label>
               <div className="relative">
                 <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -163,7 +152,7 @@ export default async function ListelerPage({
             <div className="md:col-span-4">
               <label
                 htmlFor="liste-siralama"
-                className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                className="block text-xs font-medium text-gray-300 mb-2"
               >
                 Sıralama
               </label>
@@ -212,14 +201,14 @@ export default async function ListelerPage({
               className="link-underline inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-300 hover:text-white shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Filtreleri Temizle</span>
+              <span>Filtreleri temizle</span>
             </Link>
           </div>
         )}
 
         {/* LİSTE KARTLARI */}
         {lists.length > 0 ? (
-          <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {lists.map((list: any) => {
               const owner = Array.isArray(list.profiles) ? list.profiles[0] : list.profiles
               return (
@@ -241,13 +230,13 @@ export default async function ListelerPage({
                       </span>
                     </div>
 
-                    <h2 className="font-serif text-xl text-white group-hover:text-white transition-colors line-clamp-2 leading-snug">
+                    <h2 className="font-semibold text-xl text-white group-hover:text-white transition-colors line-clamp-2 leading-snug">
                       {list.name}
                     </h2>
 
                     {/* Sahibi */}
                     <div className="flex items-center gap-2.5 mt-4">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-ink-700 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
                         {owner?.avatar_url ? (
                           <img
                             src={owner.avatar_url}
@@ -259,7 +248,7 @@ export default async function ListelerPage({
                         )}
                       </div>
                       <span className="text-xs font-medium text-gray-300 truncate">
-                        {owner?.username || 'İstanbul Kaşifi'}
+                        {owner?.username || 'İstanbul kaşifi'}
                       </span>
                     </div>
                   </div>
@@ -272,7 +261,7 @@ export default async function ListelerPage({
                     </span>
 
                     <span className="inline-flex items-center gap-1 text-gray-300 group-hover:text-white font-medium transition-colors">
-                      <span>Listeyi Gör</span>
+                      <span>Listeyi gör</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </div>
@@ -281,9 +270,9 @@ export default async function ListelerPage({
             })}
           </div>
         ) : (
-          <div className="glass-card p-10 text-center max-w-md mx-auto flex flex-col items-center space-y-3">
+          <div className="card-static p-8 sm:p-10 flex flex-col items-start space-y-3">
             <TurkishTeaEmptyIcon />
-            <h2 className="font-serif text-2xl text-white">
+            <h2 className="font-semibold text-2xl text-white">
               {q ? `"${q}" ile eşleşen liste bulunamadı` : 'Henüz herkese açık liste yok'}
             </h2>
             <p className="text-sm text-gray-400 leading-relaxed">
@@ -299,7 +288,7 @@ export default async function ListelerPage({
             {q && (
               <div className="pt-2">
                 <Link href="/listeler" className="btn-primary">
-                  Tüm Listeleri Göster
+                  Tüm listeleri göster
                 </Link>
               </div>
             )}

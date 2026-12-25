@@ -1,8 +1,10 @@
 import type { TravelMode } from './types'
 
-/** Örnek rotalar veritabanındaki gerçek mekan kayıtlarını kullanır; süre ve mesafe canlı hesaplanır. */
-export const SAMPLE_ROUTES: { title: string; stops: string; mode: TravelMode; placeIds: string[] }[] = [
+/** coverId: ana sayfada kullanılan simge mekan fotoğrafı (lib/landmarks.ts). Örnek rotalar veritabanındaki gerçek mekan kayıtlarını kullanır; süre ve mesafe canlı hesaplanır. */
+export const SAMPLE_ROUTES: { slug: string; title: string; stops: string; mode: TravelMode; placeIds: string[]; coverId: string }[] = [
   {
+    slug: 'tarihi-yarimada',
+    coverId: 'ab96f9d0-f40b-42c9-87c4-cc6363b25a4f',
     title: 'Tarihi yarımada yürüyüşü',
     stops: 'Topkapı Sarayı, Ayasofya, Yerebatan Sarnıcı, Süleymaniye Camii',
     mode: 'walking',
@@ -14,6 +16,8 @@ export const SAMPLE_ROUTES: { title: string; stops: string; mode: TravelMode; pl
     ],
   },
   {
+    slug: 'galatadan-bogaza',
+    coverId: '72340f6a-eb1c-4176-a448-774f8306f883',
     title: 'Galata’dan Boğaz’a',
     stops: 'Galata Kulesi, Yıldız Parkı, Rumeli Hisarı',
     mode: 'driving',
@@ -24,6 +28,8 @@ export const SAMPLE_ROUTES: { title: string; stops: string; mode: TravelMode; pl
     ],
   },
   {
+    slug: 'anadolu-yakasi',
+    coverId: 'af5da1d6-03ae-40b0-8e75-15c106f11a79',
     title: 'Anadolu yakası kıyısı',
     stops: 'Kız Kulesi, Beylerbeyi Sarayı, Anadolu Hisarı',
     mode: 'driving',

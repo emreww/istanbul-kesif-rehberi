@@ -8,7 +8,7 @@ import { resolveRole } from '@/lib/admin/roles'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Yönetim Paneli | İstanbul Keşif Rehberi',
+  title: 'Yönetim Paneli | Keşif İstanbul',
   description: 'Raporları, mekanları, yorumları, fotoğrafları, kullanıcıları ve listeleri yönet.',
   robots: { index: false, follow: false, nocache: true },
 }

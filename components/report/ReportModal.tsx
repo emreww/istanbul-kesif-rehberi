@@ -161,9 +161,9 @@ export default function ReportModal({ targetType, targetId }: ReportModalProps) 
         typeof document !== 'undefined' &&
         createPortal(
           <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/65 backdrop-blur-xs" onClick={handleClose} />
-            <div className="relative bg-slate-900/95 border border-white/15 rounded-2xl p-6 w-full max-w-md shadow-2xl">
-              <h3 className="text-lg font-bold text-gray-100 mb-4">Rapor Gönder</h3>
+            <div className="absolute inset-0 bg-black/65" onClick={handleClose} />
+            <div className="relative bg-slate-900/95 border border-white/15 rounded-2xl p-6 w-full max-w-md">
+              <h3 className="text-lg font-bold text-gray-100 mb-4">Rapor gönder</h3>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>

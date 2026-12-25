@@ -3,7 +3,7 @@ import { getSitemapPlaces, urlEntry, urlSet } from '@/lib/sitemap'
 export const dynamic = 'force-dynamic'
 
 const STATIC_PATHS = [
-  '/', '/kesfet', '/yakinimda', '/route', '/cark', '/karsilastir', '/listeler', '/kullanicilar', '/rozetler',
+  '/', '/kesfet', '/yakinimda', '/rota', '/cark', '/karsilastir', '/listeler', '/kullanicilar', '/rozetler',
   '/hakkimizda', '/iletisim', '/sss', '/kvkk', '/kullanim-kosullari', '/gizlilik', '/cerez',
 ]
 

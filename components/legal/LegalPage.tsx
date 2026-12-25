@@ -68,7 +68,7 @@ export function LegalPage({
 const headingId = (text: ReactNode) => foldTr(String(text)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 export function H({ children }: { children: ReactNode }) {
-  return <h2 id={headingId(children)} className="scroll-mt-20 font-serif text-xl text-white pt-4">{children}</h2>
+  return <h2 id={headingId(children)} className="scroll-mt-20 font-semibold text-xl text-white pt-4">{children}</h2>
 }
 
 export function List({ items, ordered = false }: { items: ReactNode[]; ordered?: boolean }) {

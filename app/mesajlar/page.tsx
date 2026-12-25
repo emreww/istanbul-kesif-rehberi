@@ -129,7 +129,7 @@ export default function MesajlarPage() {
         if (!existing) {
           conversationMap.set(partnerId, {
             userId: partnerId,
-            username: profile?.username || 'İstanbul Kaşifi',
+            username: profile?.username || 'İstanbul kaşifi',
             avatarUrl: profile?.avatar_url || null,
             lastMessage: msg.content,
             createdAt: msg.created_at,
@@ -211,7 +211,7 @@ export default function MesajlarPage() {
 
   if (loading) {
     return (
-      <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)]">
+      <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 space-y-4">
           <div className="h-11 w-52 rounded-2xl bg-[var(--color-ink-900)] border border-white/10 animate-pulse" />
           <div className="glass-panel divide-y divide-white/10 overflow-hidden">
@@ -231,24 +231,13 @@ export default function MesajlarPage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-10 animate-[var(--animate-page-enter)]">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
+      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-10">
         {/* ÜST BAŞLIK */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div>
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shadow-[0_0_24px_rgba(20,168,159,0.16)] shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 shrink-0">
                 <MessageCircle className="w-5 h-5" strokeWidth={2} />
               </div>
               <h1 className="display text-4xl sm:text-5xl text-white">
@@ -262,7 +251,7 @@ export default function MesajlarPage() {
 
           <Link href="/kullanicilar" className="btn-secondary btn-sm self-start sm:self-auto shrink-0">
             <Users className="w-3.5 h-3.5 text-secondary-300" />
-            <span>Kaşiflere Göz At</span>
+            <span>Kaşiflere göz at</span>
           </Link>
         </div>
 
@@ -303,7 +292,7 @@ export default function MesajlarPage() {
                     : 'hover:bg-white/[0.04]'
                 }`}
               >
-                <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-500/30 to-secondary-500/30 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-serif text-lg text-white font-bold overflow-hidden shrink-0 transition-colors">
+                <div className="relative w-12 h-12 rounded-2xl bg-ink-700 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-semibold text-lg text-white overflow-hidden shrink-0 transition-colors">
                   {conv.avatarUrl ? (
                     <img
                       src={conv.avatarUrl}
@@ -317,7 +306,7 @@ export default function MesajlarPage() {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-serif text-lg text-white group-hover:text-white transition-colors truncate">
+                    <span className="font-semibold text-lg text-white group-hover:text-white transition-colors truncate">
                       {conv.username}
                     </span>
                     <span
@@ -338,7 +327,7 @@ export default function MesajlarPage() {
                       {conv.lastMessage}
                     </p>
                     {conv.unreadCount > 0 ? (
-                      <span className="px-2 py-0.5 text-xs font-bold bg-primary-500 text-ink-950 rounded-full shrink-0 shadow-sm">
+                      <span className="px-2 py-0.5 text-xs font-bold bg-primary-500 text-ink-950 rounded-full shrink-0">
                         {conv.unreadCount}
                       </span>
                     ) : (
@@ -359,20 +348,20 @@ export default function MesajlarPage() {
               onClick={() => setSearchQuery('')}
               className="btn-secondary btn-sm mt-4"
             >
-              Aramayı Temizle
+              Aramayı temizle
             </button>
           </div>
         ) : (
           <div className="glass-card p-10 text-center flex flex-col items-center space-y-3">
             <TurkishTeaEmptyIcon />
-            <h2 className="font-serif text-2xl text-white">Henüz mesajın yok</h2>
+            <h2 className="font-semibold text-2xl text-white">Henüz mesajın yok</h2>
             <p className="text-gray-400 text-sm max-w-md leading-relaxed">
-              Takip ettiğin kaşiflerin profiline gidip “Mesaj Gönder” butonunu kullanarak mekan önerileri paylaşabilirsin.
+              Takip ettiğin kaşiflerin profiline gidip “Mesaj gönder” butonunu kullanarak mekan önerileri paylaşabilirsin.
             </p>
             <div className="pt-2">
               <Link href="/kullanicilar" className="btn-primary">
                 <Users className="w-4 h-4" />
-                <span>Kaşifleri Keşfet</span>
+                <span>Kaşifleri keşfet</span>
               </Link>
             </div>
           </div>

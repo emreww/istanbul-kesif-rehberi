@@ -17,7 +17,7 @@ export interface BadgeProgress {
 
 const SEEN_KEY = 'gorulen-rozetler'
 
-/** Rozet kartları. Son ziyaretten beri kazanılan rozet bir kez kutlanır. */
+/** Rozet kartları. Son ziyaretten beri kazanılan rozet bir kez "Yeni kazandın" diye işaretlenir. */
 export default function BadgeGrid({ badges, userId }: { badges: BadgeProgress[]; userId?: string }) {
   const [fresh, setFresh] = useState<string[]>([])
 
@@ -41,10 +41,10 @@ export default function BadgeGrid({ badges, userId }: { badges: BadgeProgress[];
         const current = Math.min(badge.current ?? 0, badge.target)
         return (
           <li key={badge.id} className={`card-static flex flex-col items-center p-6 text-center ${badge.earned ? '!border-gold-300/50' : ''}`}>
-            <span className={`relative inline-flex ${isFresh ? 'badge-win' : ''}`}>
+            <span className="relative inline-flex">
               <BadgeMedal criteria={badge.criteria} target={badge.target} earned={badge.earned} />
             </span>
-            <h2 className="mt-4 font-serif text-xl text-white">{badge.name}</h2>
+            <h2 className="mt-4 font-semibold text-xl text-white">{badge.name}</h2>
             <p className="mt-1 text-sm text-slate-300">{badge.description}</p>
 
             {badge.earned ? (

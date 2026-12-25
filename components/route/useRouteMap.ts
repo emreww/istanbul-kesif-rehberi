@@ -8,29 +8,12 @@ import { MODE_META, ROUTE_THEME } from './constants'
 import { escapeHtml, pathLengthKm, pointsAlongPath, formatDuration, formatDistance } from './geometry'
 import type { RoutePlannerState } from './useRoutePlanner'
 
-/**
- * Rotayı baştan sona çizer. Çizgi uzunluğu transform/opacity ile canlandırılamadığından
- * stroke-dashoffset kullanan tek yer burasıdır. Kesikli çizgide desen bitince geri gelir.
- */
-function drawLine(line: SVGPathElement | null | undefined): Animation | null {
-  if (!line?.getTotalLength || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
-  const length = line.getTotalLength()
-  if (!length) return null
-  return line.animate(
-    [
-      { strokeDasharray: `${length} ${length}`, strokeDashoffset: length },
-      { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 },
-    ],
-    { duration: 1100, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-  )
-}
-
 /** Leaflet haritası: kurulum, konum pini, mekan kümeleri, duraklar ve rota çizimi. */
 export function useRouteMap({
   selectedCategoryId, selectedStops, activeStopIndex, setActiveStopIndex, leafletLoaded,
   setLeafletLoaded, userLocation, routeResult, mapContainerRef, mapInstanceRef,
   userMarkerRef, leafletLibRef, routeRendererRef, sidebarOpenRef, handleAddStop,
-  categoryPlaces, selectedKey,
+  categoryPlaces, selectedKey, setMapStatus, mapAttempt,
 }: RoutePlannerState) {
   /* ---------------------------------------------------------------- */
   /* Leaflet başlatma                                                  */
@@ -41,8 +24,8 @@ export function useRouteMap({
 
     async function initMap() {
       if (typeof window === 'undefined') return
-      const L = (await import('leaflet')).default
-      await import('leaflet/dist/leaflet.css')
+      const [{ default: L }] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')])
+      // Eklenti Leaflet'e bağlandığı için ondan sonra yüklenir
       await import('leaflet.markercluster')
       await import('leaflet.markercluster/dist/MarkerCluster.css')
 
@@ -62,7 +45,18 @@ export function useRouteMap({
         bounceAtZoomLimits: false,
       })
 
-      quietTiles(L, { keepBuffer: 4, updateWhenZooming: false }).addTo(map)
+      const tiles = quietTiles(L, { keepBuffer: 4, updateWhenZooming: false })
+      let tileShown = false
+      tiles.on('tileload', () => {
+        if (tileShown) return
+        tileShown = true
+        setMapStatus('ready')
+      })
+      // Tek tük eksik karo sorun değil; hiçbiri gelmediyse hata göster
+      tiles.on('load', () => {
+        if (!tileShown) setMapStatus('error')
+      })
+      tiles.addTo(map)
 
       L.control.zoom({ position: 'bottomright' }).addTo(map)
 
@@ -78,16 +72,25 @@ export function useRouteMap({
       setLeafletLoaded(true)
     }
 
-    void initMap()
+    setMapStatus('loading')
+    initMap().catch(() => {
+      if (isMounted) setMapStatus('error')
+    })
+    // Yanıt hiç gelmezse kullanıcı sonsuza dek beklemesin
+    const timeout = window.setTimeout(() => {
+      if (isMounted) setMapStatus((status) => (status === 'loading' ? 'error' : status))
+    }, 12000)
 
     return () => {
       isMounted = false
+      window.clearTimeout(timeout)
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove()
         mapInstanceRef.current = null
+        setLeafletLoaded(false)
       }
     }
-  }, [leafletLibRef, mapContainerRef, mapInstanceRef, routeRendererRef, setLeafletLoaded])
+  }, [leafletLibRef, mapContainerRef, mapInstanceRef, routeRendererRef, setLeafletLoaded, setMapStatus, mapAttempt])
 
   /* ---------------------------------------------------------------- */
   /* Kullanıcı konumu pini                                             */
@@ -235,7 +238,7 @@ export function useRouteMap({
             font-weight: 700;
             cursor: pointer;
             width: 100%;
-          ">+ Rotaya Ekle</button>
+          ">+ Rotaya ekle</button>
         </div>
       `)
 
@@ -321,7 +324,7 @@ export function useRouteMap({
 
       marker.bindPopup(`
         <div style="font-family: sans-serif; color: #0b0f19; padding: 4px;">
-          <div style="font-size: 10px; font-weight: 800; color: #e64b2a; text-transform: uppercase;">DURAK #${idx + 1}</div>
+          <div style="font-size: 10px; font-weight: 800; color: #e64b2a; text-transform: ;">DURAK #${idx + 1}</div>
           <h4 style="margin:2px 0 4px 0; font-size:14px; font-weight:700;">${escapeHtml(stop.place.name)}</h4>
           <p style="margin:0 0 6px 0; font-size:12px; color:#475569;">${escapeHtml(stop.place.address || '')}</p>
         </div>
@@ -458,10 +461,8 @@ export function useRouteMap({
     })
 
     const group = L.layerGroup(layers).addTo(map)
-    const drawing = drawLine(mainLine.getElement?.())
 
     return () => {
-      drawing?.cancel()
       try {
         map.removeLayer(group)
       } catch {

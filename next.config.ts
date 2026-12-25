@@ -62,11 +62,16 @@ const nextConfig: NextConfig = {
   },
   // Eski şifre sıfırlama adresleri: gönderilmiş e-postalardaki bağlantılar da çalışsın
   async redirects() {
-    return ["/reset-password", "/sifre-guncelle"].map((source) => ({
-      source,
-      destination: "/password-reset",
-      permanent: false,
-    }));
+    return [
+      ...["/reset-password", "/sifre-guncelle"].map((source) => ({
+        source,
+        destination: "/password-reset",
+        permanent: false,
+      })),
+      // Next sorgu parametrelerini hedefe kendisi taşır
+      { source: "/route", destination: "/rota", permanent: true },
+      { source: "/route/:path*", destination: "/rota/:path*", permanent: true },
+    ];
   },
 };
 

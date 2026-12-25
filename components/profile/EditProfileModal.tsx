@@ -211,10 +211,10 @@ export default function EditProfileModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-xs" onClick={handleClose} />
+      <div className="absolute inset-0 bg-black/70" onClick={handleClose} />
 
-      <div className="relative bg-slate-900/95 border border-white/15 rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-bold text-gray-100 mb-4">Profili Düzenle</h2>
+      <div className="relative bg-slate-900/95 border border-white/15 rounded-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
+        <h2 className="text-xl font-bold text-gray-100 mb-4">Profili düzenle</h2>
 
         {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
         {success && <p className="text-green-400 text-sm mb-3">{success}</p>}
@@ -236,7 +236,7 @@ export default function EditProfileModal({
               )}
             </div>
             <label className="cursor-pointer text-sm font-medium text-secondary-300 hover:text-white transition">
-              Avatar Seç
+              Avatar seç
               <input
                 type="file"
                 accept="image/*"
@@ -249,7 +249,7 @@ export default function EditProfileModal({
           {/* Kullanıcı Adı */}
           <div>
             <label htmlFor="edit-username" className="block text-sm font-medium text-gray-300 mb-1">
-              Kullanıcı Adı
+              Kullanıcı adı
             </label>
             <input
               id="edit-username"
@@ -278,7 +278,7 @@ export default function EditProfileModal({
 
           {/* Sosyal Linkler */}
           <div className="space-y-3 border-t border-white/10 pt-4">
-            <h3 className="text-sm font-semibold text-gray-300">Sosyal Linkler</h3>
+            <h3 className="text-sm font-semibold text-gray-300">Sosyal linkler</h3>
 
             <div>
               <label htmlFor="edit-instagram" className="block text-xs text-gray-400 mb-1">
@@ -324,7 +324,7 @@ export default function EditProfileModal({
 
             <div>
               <label htmlFor="edit-website" className="block text-xs text-gray-400 mb-1">
-                <Icon name="globe" /> Web Sitesi
+                <Icon name="globe" /> Web sitesi
               </label>
               <input
                 id="edit-website"

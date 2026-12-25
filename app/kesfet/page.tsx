@@ -9,6 +9,11 @@ import { List, Map as MapIcon, ChevronLeft, ChevronRight } from 'lucide-react'
 import { EXCLUDED_FILTER_VALUE, EXCLUDED_SET } from '@/lib/categories'
 import { ILCELER } from '@/lib/districts'
 import { searchPatterns } from '@/lib/search'
+import { OZELLIKLER } from '@/lib/features'
+import { LANDMARKS } from '@/lib/landmarks'
+import { findTheme } from '@/lib/themes'
+import { sayiyiBelirt } from '@/lib/turkce'
+import { spreadSameNames } from '@/lib/spread'
 import { pageMetadata } from '@/lib/seo'
 import { createPublicClient } from '@/lib/supabase/public'
 
@@ -17,7 +22,11 @@ export async function generateMetadata({
 }: {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
 }): Promise<Metadata> {
-  const { kategori, ilce } = (await searchParams) ?? {}
+  const { kategori, ilce, tema: temaSlug } = (await searchParams) ?? {}
+  const tema = kategori ? undefined : findTheme(temaSlug)
+  if (tema) {
+    return pageMetadata({ title: tema.title, description: tema.description, path: `/kesfet?tema=${tema.slug}` })
+  }
   const district = typeof ilce === 'string' && ILCELER.includes(ilce) ? ilce : undefined
 
   let category: string | undefined
@@ -34,7 +43,7 @@ export async function generateMetadata({
 
   const subject = [district, category].filter(Boolean).join(' ')
   return pageMetadata({
-    title: subject ? `${subject} Mekanları` : 'Keşfet',
+    title: subject ? `${subject} mekanları` : 'Keşfet',
     description: subject
       ? `İstanbul ${subject} mekanlarını haritada ve listede keşfet, puanları karşılaştır.`
       : "İstanbul'un restoran, kafe, müze, park ve tarihi mekanlarını ilçe ve kategoriye göre keşfet.",
@@ -42,30 +51,15 @@ export async function generateMetadata({
   })
 }
 
-const PAGE_SIZE = 12
-
-const OZELLIKLER = [
-  { value: 'wifi', label: 'Wi-Fi' },
-  { value: 'cocuk-dostu', label: 'Çocuk Dostu' },
-  { value: 'evcil-hayvan-dostu', label: 'Evcil Hayvan Dostu' },
-  { value: 'manzara', label: 'Manzara' },
-  { value: 'alkol-servisi', label: 'Alkol Servisi' },
-  { value: 'vejetaryen', label: 'Vejetaryen Seçenek' },
-  { value: 'otopark', label: 'Otopark' },
-  { value: 'acik-alan', label: 'Açık Alan' },
-  { value: 'deniz-kenari', label: 'Deniz Kenarı' },
-  { value: 'canli-muzik', label: 'Canlı Müzik' },
-  { value: 'rezervasyon', label: 'Rezervasyon' },
-  { value: 'paket-servis', label: 'Paket Servis' },
-  { value: 'vegan-secenek', label: 'Vegan Seçenek' },
-]
+const PAGE_SIZE = 24
+const MAP_LIMIT = 100
 
 const SIRALAMA_SECENEKLERI = [
-  { value: 'populer', label: 'En Popüler' },
-  { value: 'en-yeni', label: 'En Yeni' },
-  { value: 'en-cok-yorum', label: 'En Çok Yorum' },
-  { value: 'en-yuksek-puan', label: 'En Yüksek Puan' },
-  { value: 'en-cok-fotograf', label: 'En Çok Fotoğraf' },
+  { value: 'one-cikanlar', label: 'Öne çıkanlar' },
+  { value: 'en-yeni', label: 'En yeni' },
+  { value: 'en-cok-yorum', label: 'En çok yorum' },
+  { value: 'en-yuksek-puan', label: 'En yüksek puan' },
+  { value: 'en-cok-fotograf', label: 'En çok fotoğraf' },
 ]
 
 
@@ -141,8 +135,10 @@ export default async function KesfetPage({
   const ilce = typeof sp.ilce === 'string' ? sp.ilce : undefined
   const minPuan = typeof sp.minPuan === 'string' && sp.minPuan ? Number(sp.minPuan) : undefined
   const fiyat = typeof sp.fiyat === 'string' && sp.fiyat ? Number(sp.fiyat) : undefined
+  const tema = kategori ? undefined : findTheme(sp.tema)
   const q = typeof sp.q === 'string' && sp.q.trim() ? sp.q.trim() : undefined
-  const siralama = typeof sp.siralama === 'string' && sp.siralama ? sp.siralama : 'populer'
+  // Bilinmeyen ya da eski değer ('populer') varsayılana düşer
+  const siralama = SIRALAMA_SECENEKLERI.find((s) => s.value === sp.siralama)?.value ?? 'one-cikanlar'
   const view = typeof sp.view === 'string' ? sp.view : 'liste'
   const page = typeof sp.sayfa === 'string' ? Math.max(1, Number(sp.sayfa) || 1) : 1
   const ozellikler = sp.ozellikler
@@ -164,79 +160,114 @@ export default async function KesfetPage({
   const from = (page - 1) * PAGE_SIZE
   const to = from + PAGE_SIZE - 1
 
-  let placesQuery = supabase
-    .from('places')
-    .select(
-      `
-      id, name, district, address, image_url, average_rating, total_reviews, total_photos,
-      category_id, price_range, latitude, longitude,
-      categories ( name, slug )
-    `,
-      { count: 'exact' }
-    )
-    .eq('status', 'approved')
+  // Kategori adı sorguya eklenmez: birleştirme bu tabloda süreyi ~10 kat artırıyor, liste zaten elimizde
+  const categoryById = new Map((categories ?? []).map((c) => [c.id, c]))
+  const withCategory = (rows: any[] | null) =>
+    (rows ?? []).map((row) => ({ ...row, categories: categoryById.get(row.category_id) ?? null }))
 
-  if (selectedCategoryId) {
-    placesQuery = placesQuery.eq('category_id', selectedCategoryId)
-  } else if (!q) {
-    // Kategori ya da arama yoksa rehber dışı ve kategorisiz kayıtlar listelenmez
-    placesQuery = placesQuery.not('category_id', 'in', EXCLUDED_FILTER_VALUE)
-  }
-  if (ilce) {
-    placesQuery = placesQuery.eq('district', ilce)
-  }
-  for (const pattern of q ? searchPatterns(q) : []) {
-    placesQuery = placesQuery.ilike('arama', pattern)
-  }
-  if (minPuan) {
-    placesQuery = placesQuery.gte('average_rating', minPuan)
-  }
-  if (fiyat) {
-    placesQuery = placesQuery.eq('price_range', fiyat)
-  }
-  if (ozellikler.length > 0) {
-    placesQuery = placesQuery.contains('features', ozellikler)
-  }
+  const buildQuery = () => {
+    let placesQuery = supabase
+      .from('places')
+      .select(
+        `
+        id, name, district, address, image_url, average_rating, total_reviews, total_photos,
+        category_id, price_range, latitude, longitude, phone, website, instagram, working_hours, features
+      `,
+        { count: 'exact' }
+      )
+      .eq('status', 'approved')
 
-  switch (siralama) {
-    case 'en-yeni':
-      placesQuery = placesQuery.order('created_at', { ascending: false })
-      break
-    case 'en-cok-yorum':
-      placesQuery = placesQuery.order('total_reviews', { ascending: false })
-      break
-    case 'en-yuksek-puan':
-      placesQuery = placesQuery.order('average_rating', { ascending: false })
-      break
-    case 'en-cok-fotograf':
-      placesQuery = placesQuery.order('total_photos', { ascending: false })
-      break
-    case 'populer':
-    default:
-      placesQuery = placesQuery
-        .order('average_rating', { ascending: false })
-        .order('total_reviews', { ascending: false })
-      break
+    if (selectedCategoryId) {
+      placesQuery = placesQuery.eq('category_id', selectedCategoryId)
+    } else if (tema?.placeIds) {
+      placesQuery = placesQuery.in('id', tema.placeIds)
+    } else if (tema?.categories) {
+      placesQuery = placesQuery.in('category_id', tema.categories)
+    } else if (!q) {
+      // Kategori ya da arama yoksa rehber dışı ve kategorisiz kayıtlar listelenmez
+      placesQuery = placesQuery.not('category_id', 'in', EXCLUDED_FILTER_VALUE)
+    }
+    if (ilce) {
+      placesQuery = placesQuery.eq('district', ilce)
+    }
+    for (const pattern of q ? searchPatterns(q) : []) {
+      placesQuery = placesQuery.ilike('arama', pattern)
+    }
+    if (minPuan) {
+      placesQuery = placesQuery.gte('average_rating', minPuan)
+    }
+    if (fiyat) {
+      placesQuery = placesQuery.eq('price_range', fiyat)
+    }
+    if (ozellikler.length > 0) {
+      placesQuery = placesQuery.contains('features', ozellikler)
+    }
+    return placesQuery
   }
 
-  if (view === 'harita') {
-    placesQuery = placesQuery.limit(100)
-  } else {
-    placesQuery = placesQuery.range(from, to)
+  // Her sıralama id ile biter: eşit değerlerde sıra sabit kalır, sayfalar arasında mekan tekrarlanmaz ya da atlanmaz
+  const applySort = (query: ReturnType<typeof buildQuery>, simple: boolean) => {
+    switch (siralama) {
+      case 'en-yeni':
+        return query.order('created_at', { ascending: false }).order('id')
+      case 'en-cok-yorum':
+        return query.order('total_reviews', { ascending: false }).order('id')
+      case 'en-yuksek-puan':
+        return query.order('average_rating', { ascending: false }).order('id')
+      case 'en-cok-fotograf':
+        return query.order('total_photos', { ascending: false }).order('id')
+      default:
+        return simple
+          ? query
+              .order('image_url', { nullsFirst: false })
+              .order('total_reviews', { ascending: false })
+              // Instagram, web ve telefonu olan kayıtlar en dolu olanlar
+              .order('instagram', { nullsFirst: false })
+              .order('website', { nullsFirst: false })
+              .order('phone', { nullsFirst: false })
+              .order('id')
+          : query.order('sube_sirasi').order('vitrin_puani', { ascending: false }).order('id')
+    }
+  }
+
+  const isMap = view === 'harita'
+  const LANDMARK_IDS = LANDMARKS.map((landmark) => landmark.id)
+
+  /**
+   * SQL 16 çalıştırılana kadarki "Öne çıkanlar": simge mekanlar başa alınır, kalanı basit sıralanır.
+   * Simgeler ana sorgudan çıkarılıp aralık kaydırıldığı için sayfalar arasında tekrar ya da boşluk olmaz.
+   */
+  const runSimpleFeatured = async () => {
+    const top = await buildQuery().in('id', LANDMARK_IDS).order('id')
+    if (top.error) return top
+    const pinned = top.data ?? []
+    const [start, end] = isMap ? [0, MAP_LIMIT - 1] : [from, to]
+    const rest = await applySort(buildQuery(), true)
+      .not('id', 'in', `(${LANDMARK_IDS.join(',')})`)
+      .range(Math.max(0, start - pinned.length), Math.max(0, end - pinned.length))
+    if (rest.error) return rest
+    return { ...rest, data: [...pinned.slice(start, end + 1), ...(rest.data ?? [])], count: (rest.count ?? 0) + pinned.length }
+  }
+
+  const runPlaces = async () => {
+    const sorted = applySort(buildQuery(), false)
+    const result = await (isMap ? sorted.limit(MAP_LIMIT) : sorted.range(from, to))
+    // 42703: sütun yok, yani supabase/sql/16_one_cikanlar.sql henüz çalıştırılmamış
+    return result.error?.code === '42703' ? runSimpleFeatured() : result
   }
 
   let recommendedPlaces: any[] = []
   let isPersonalizedRecommendations = false
   let places: any[] | null = null
   let count: number | null = null
+  let loadFailed = false
 
   const TARGET_RECOMMENDATIONS = 10
 
   const topRatedQuery = supabase
     .from('places')
     .select(`
-      id, name, district, address, image_url, average_rating, total_reviews, category_id,
-      categories ( name, slug )
+      id, name, district, address, image_url, average_rating, total_reviews, category_id
     `)
     .eq('status', 'approved')
     .not('category_id', 'in', EXCLUDED_FILTER_VALUE)
@@ -252,10 +283,12 @@ export default async function KesfetPage({
         .eq('user_id', user.id)
         .limit(50),
       topRatedQuery,
-      placesQuery,
+      runPlaces(),
     ])
 
     places = placesResult.data
+
+    loadFailed = Boolean(placesResult.error)
     count = placesResult.count
 
     const favoritedPlaceIds = new Set<string>(
@@ -288,8 +321,7 @@ export default async function KesfetPage({
           supabase
             .from('places')
             .select(`
-              id, name, district, address, image_url, average_rating, total_reviews, category_id,
-              categories ( name, slug )
+              id, name, district, address, image_url, average_rating, total_reviews, category_id
             `)
             .eq('status', 'approved')
             .eq('category_id', catId)
@@ -338,17 +370,22 @@ export default async function KesfetPage({
   } else {
     const [{ data: topRatedData }, placesResult] = await Promise.all([
       topRatedQuery,
-      placesQuery,
+      runPlaces(),
     ])
 
     places = placesResult.data
+
+    loadFailed = Boolean(placesResult.error)
     count = placesResult.count
     recommendedPlaces = shuffleArray(topRatedData ?? []).slice(0, TARGET_RECOMMENDATIONS)
   }
 
+  places = spreadSameNames(withCategory(places))
+  recommendedPlaces = withCategory(recommendedPlaces)
+
   // Puansız rastgele mekanlar "en yüksek puanlı" diye sunulmaz
   const showRecommendations =
-    view !== 'harita' &&
+    !isMap &&
     recommendedPlaces.length >= 3 &&
     (isPersonalizedRecommendations || recommendedPlaces.every((place) => Number(place.average_rating) > 0))
   const totalPages = count ? Math.ceil(count / PAGE_SIZE) : 1
@@ -369,13 +406,23 @@ export default async function KesfetPage({
   )
 
   return (
-    <div className="relative min-h-screen bg-ink-950 text-gray-100 pb-20">
+    <div className="relative min-h-screen bg-ink-950 page-glow text-gray-100 pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-8">
-        <h1 className="display text-3xl sm:text-5xl text-white mb-4 sm:mb-6">İstanbul&apos;u keşfet</h1>
+        <h1 className={`display text-3xl sm:text-5xl text-white ${tema ? '' : 'mb-4 sm:mb-6'}`}>
+          {tema ? tema.title : <>İstanbul&apos;u keşfet</>}
+        </h1>
+        {tema && (
+          <p className="mt-2 mb-5 max-w-2xl text-slate-200">
+            {tema.description}{' '}
+            <Link href="/kesfet?view=liste" className="font-semibold text-white underline underline-offset-4">
+              Tüm mekanlara dön
+            </Link>
+          </p>
+        )}
 
         <FilterForm
           key={buildQueryString(sp, {})}
-          values={{ q, kategori, ilce, siralama, fiyat: fiyat ? String(fiyat) : undefined, minPuan: minPuan ? String(minPuan) : undefined, ozellikler, view }}
+          values={{ q, kategori, ilce, siralama, fiyat: fiyat ? String(fiyat) : undefined, minPuan: minPuan ? String(minPuan) : undefined, ozellikler, view, tema: tema?.slug }}
           guideCategories={(categories ?? []).filter((c) => !EXCLUDED_SET.has(c.id)).map(toOption)}
           otherCategories={(categories ?? []).filter((c) => EXCLUDED_SET.has(c.id)).map(toOption)}
           districts={ILCELER}
@@ -387,11 +434,14 @@ export default async function KesfetPage({
 
         <div className="flex items-center justify-between gap-4 mt-5 mb-4">
           <p className="text-sm text-slate-300">
-            {typeof count === 'number' && (
-              <>
-                <strong className="font-semibold text-white">{count.toLocaleString('tr-TR')}</strong> mekan
-              </>
-            )}
+            {typeof count === 'number' &&
+              (isMap && mapPlaces.length < count ? (
+                `${count.toLocaleString('tr-TR')} mekandan ${sayiyiBelirt(mapPlaces.length)} gösteriliyor`
+              ) : (
+                <>
+                  <strong className="font-semibold text-white">{count.toLocaleString('tr-TR')}</strong> mekan
+                </>
+              ))}
           </p>
           <div className="inline-flex rounded-control border border-white/15 bg-ink-900 p-1">
             {viewLink('liste', 'Liste', List)}
@@ -399,13 +449,20 @@ export default async function KesfetPage({
           </div>
         </div>
 
-        {view === 'harita' ? (
+        {loadFailed ? (
+          <div role="alert" className="card-static p-10 text-center">
+            <h2 className="text-xl font-semibold text-white">Mekanlar yüklenemedi</h2>
+            <p className="mx-auto mt-2 max-w-md text-slate-300">Bağlantı yavaş ya da kesik olabilir.</p>
+            {/* Tam sayfa yenileme: aynı adrese istemci geçişi sorguyu tekrarlamaz */}
+            <a href={`/kesfet?${buildQueryString(sp, {})}`} className="btn-primary mt-6">Tekrar dene</a>
+          </div>
+        ) : isMap ? (
           <div className="rounded-card overflow-hidden border border-white/15 bg-ink-900">
-            <MapView places={mapPlaces} />
+            <MapView places={mapPlaces} fitToPlaces={Boolean(ilce || q)} />
           </div>
         ) : places && places.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {places.map((place) => (
                 <PlaceCard key={place.id} place={place} />
               ))}
@@ -444,7 +501,7 @@ export default async function KesfetPage({
                             aria-current={page === pageNum ? 'page' : undefined}
                             className={`px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition ${
                               page === pageNum
-                                ? 'bg-primary-500 text-ink-950 font-semibold shadow-lg shadow-primary-500/20'
+                                ? 'bg-white/20 text-white font-semibold'
                                 : 'bg-[var(--color-ink-900)] border border-white/10 text-gray-300 hover:border-white/35 hover:text-white'
                             }`}
                           >
@@ -474,7 +531,7 @@ export default async function KesfetPage({
           </>
         ) : (
           <div className="card-static p-10 text-center">
-            <h2 className="font-serif text-2xl text-white">Bu aramaya uyan mekan bulunamadı</h2>
+            <h2 className="font-semibold text-2xl text-white">Bu aramaya uyan mekan bulunamadı</h2>
             <p className="mx-auto mt-3 max-w-md text-slate-300">
               Filtrelerden birini kaldır ya da başka bir kelimeyle ara.
             </p>
@@ -484,10 +541,10 @@ export default async function KesfetPage({
 
         {showRecommendations && (
           <section className="mt-16">
-            <h2 className="font-serif text-2xl text-white mb-4">
+            <h2 className="font-semibold text-2xl text-white mb-4">
               {isPersonalizedRecommendations ? 'Sana özel öneriler' : 'En yüksek puanlı mekanlar'}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {recommendedPlaces.slice(0, 6).map((place) => (
                 <PlaceCard key={place.id} place={place} heading="h3" />
               ))}

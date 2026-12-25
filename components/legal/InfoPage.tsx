@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 /** Kurumsal bilgi sayfalarının (Hakkımızda, İletişim, SSS) ortak düzeni. */
 export default function InfoPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-ink-950 px-4 py-12 text-slate-200 sm:px-6">
+    <div className="min-h-[calc(100vh-4rem)] bg-ink-950 page-glow px-4 py-12 text-slate-200 sm:px-6">
       <article className="mx-auto max-w-3xl leading-relaxed">
         <h1 className="display text-4xl text-white sm:text-5xl">{title}</h1>
         <p className="mt-4 max-w-[60ch] text-lg">{intro}</p>
@@ -16,7 +16,7 @@ export default function InfoPage({ title, intro, children }: { title: string; in
 export function InfoSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 font-serif text-2xl text-white">{title}</h2>
+      <h2 className="mb-3 font-semibold text-2xl text-white">{title}</h2>
       <div className="space-y-3">{children}</div>
     </section>
   )

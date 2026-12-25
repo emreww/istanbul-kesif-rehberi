@@ -13,9 +13,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .maybeSingle()
 
   return pageMetadata({
-    title: tour?.title ?? 'Sesli Tur',
+    title: tour?.title ?? 'Sesli tur',
     description: tour?.description || 'İstanbul’u sesli anlatımla, durak durak yürüyerek keşfet.',
-    path: `/route/audio/${slug}`,
+    path: `/rota/audio/${slug}`,
     index: Boolean(tour),
   })
 }

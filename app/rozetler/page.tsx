@@ -48,28 +48,13 @@ export default async function RozetlerPage() {
   const progressPct = totalCount > 0 ? Math.round((earnedCount / totalCount) * 100) : 0
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 50% 6%, rgba(255, 197, 61, 0.12), rgba(255, 107, 74, 0.08) 45%, transparent 72%)',
-          }}
-        />
-      </div>
-
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
         {/* HERO KART + GOLDEN EMBERS */}
-        <div className="glass-panel relative overflow-hidden p-8 sm:p-11 mb-10 text-center animate-[var(--animate-page-enter)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-96 rounded-full bg-secondary-500/15 blur-3xl"
-          />
+        <div className="glass-panel relative overflow-hidden p-8 sm:p-11 mb-10 text-center">
 
           <div className="relative z-10 max-w-2xl mx-auto">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-secondary-500/15 border border-white/15 flex items-center justify-center text-secondary-300 mb-4 shadow-[0_0_24px_rgba(255,197,61,0.2)]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-secondary-500/15 border border-white/15 flex items-center justify-center text-secondary-300 mb-4">
               <Award className="w-6 h-6" strokeWidth={1.9} />
             </div>
 
@@ -86,7 +71,7 @@ export default async function RozetlerPage() {
                 <div className="flex items-center justify-between text-xs mb-2">
                   <span className="font-semibold text-gray-200 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-secondary-300" />
-                    <span>Koleksiyon İlerlemen</span>
+                    <span>Koleksiyon ilerlemen</span>
                   </span>
                   <span className="font-bold text-secondary-300">
                     {earnedCount} / {totalCount} Rozet (%{progressPct})
@@ -94,7 +79,7 @@ export default async function RozetlerPage() {
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-[var(--color-ink-950)] overflow-hidden p-0.5 border border-white/5">
                   <div
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-all duration-200"
                     style={{
                       width: `${progressPct}%`,
                       background: 'var(--color-gold-400)',
@@ -110,7 +95,7 @@ export default async function RozetlerPage() {
                 </Link>
                 <Link href="/kesfet" className="btn-secondary">
                   <Compass className="w-4 h-4" strokeWidth={2} />
-                  <span>Keşfetmeye Başla</span>
+                  <span>Keşfetmeye başla</span>
                 </Link>
               </div>
             )}
@@ -134,7 +119,7 @@ export default async function RozetlerPage() {
         ) : (
           <div className="glass-card p-10 text-center max-w-md mx-auto">
             <Award className="w-8 h-8 text-primary-400 mx-auto mb-3" />
-            <h2 className="font-serif text-xl text-white">Henüz tanımlı rozet yok</h2>
+            <h2 className="font-semibold text-xl text-white">Henüz tanımlı rozet yok</h2>
             <p className="text-xs text-gray-400 mt-1.5">
               Yakında yeni kaşif görevleri ve rozetleri eklenecek.
             </p>

@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo'
 
 // Sayfa istemci bileşeni olduğu için başlık bilgisi burada tanımlanır
 export const metadata = pageMetadata({
-  title: 'Mekan Karşılaştır',
+  title: 'Mekan karşılaştır',
   description: 'İki İstanbul mekanını puan, fiyat ve özelliklerine göre yan yana karşılaştır.',
   path: '/karsilastir',
 })

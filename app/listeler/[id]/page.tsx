@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { ratingText } from '@/lib/rating'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import AnimatedBackground from '@/components/ui/AnimatedBackground'
 import AnimatedSection from '@/components/ui/AnimatedSection'
 import { createPublicClient } from '@/lib/supabase/public'
 import { pageMetadata } from '@/lib/seo'
@@ -19,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     .maybeSingle()
 
   return pageMetadata({
-    title: list?.name ? `${list.name} listesi` : 'Mekan Listesi',
+    title: list?.name ? `${list.name} listesi` : 'Mekan listesi',
     description: list?.name
       ? `${list.name}: İstanbul mekanlarından oluşan liste.`
       : 'İstanbul mekanlarından oluşan liste.',
@@ -60,7 +59,6 @@ export default async function ListeDetayPage({
 
   return (
     <div className="relative min-h-screen">
-      <AnimatedBackground />
       <div className="relative z-10 max-w-5xl mx-auto px-4 py-12">
         <AnimatedSection>
           <div className="mb-8">
@@ -68,7 +66,7 @@ export default async function ListeDetayPage({
               href="/listeler"
               className="inline-block text-sm text-gray-400 hover:text-gray-200 transition mb-3"
             >
-              ← Tüm Listelere Dön
+              ← Tüm listelere dön
             </Link>
 
             <h1 className="text-3xl font-bold text-gray-100">{list.name}</h1>
@@ -120,7 +118,7 @@ export default async function ListeDetayPage({
                 <AnimatedSection key={item.id}>
                   <Link
                     href={`/mekan/${place.id}`}
-                    className="flex flex-col justify-between h-full bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition"
+                    className="flex flex-col justify-between h-full bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition"
                   >
                     <div>
                       <h2 className="text-xl font-bold text-gray-100">{place.name}</h2>
@@ -144,7 +142,7 @@ export default async function ListeDetayPage({
             })}
           </div>
         ) : (
-          <div className="text-center py-16 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl">
+          <div className="text-center py-16 bg-white/5 border border-white/10 rounded-2xl">
             <div className="text-5xl mb-3"><Icon name="list" /></div>
             <p className="text-gray-400">Bu liste boş.</p>
           </div>

@@ -100,7 +100,7 @@ export default function ScraperDashboard() {
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">
               <Terminal className="w-4 h-4" />
-              <span>İstanbul Keşif Rehberi Bot Konsolu</span>
+              <span>Keşif İstanbul Bot Konsolu</span>
             </div>
             <h1 className="font-serif text-3xl text-white">Otomatik Mekan Fotoğraf Tarayıcı</h1>
             <p className="text-sm text-slate-400 mt-1">{statusText}</p>

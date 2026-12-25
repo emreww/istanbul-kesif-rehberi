@@ -7,7 +7,7 @@ import ScraperDashboard from './ScraperDashboard'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Görsel Tarama | İstanbul Keşif Rehberi',
+  title: 'Görsel Tarama | Keşif İstanbul',
   robots: { index: false, follow: false, nocache: true },
 }
 

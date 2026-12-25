@@ -106,8 +106,8 @@ export default function ProfileHeader({
   const ttHandle = tiktok ? normalizeHandle(tiktok) : ''
 
   return (
-    <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-6 md:p-8 mb-8 flex flex-col md:flex-row items-center gap-6">
-      <div className="w-24 h-24 rounded-full bg-gradient-to-r from-primary-400 to-secondary-400 flex items-center justify-center text-3xl text-white font-bold overflow-hidden shrink-0">
+    <div className="bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 mb-8 flex flex-col md:flex-row items-center gap-6">
+      <div className="w-24 h-24 rounded-full bg-ink-700 flex items-center justify-center text-3xl text-white font-bold overflow-hidden shrink-0">
         {avatarUrl ? (
           <img
             src={avatarUrl}
@@ -139,7 +139,7 @@ export default function ProfileHeader({
                 href={`https://instagram.com/${encodeURIComponent(igHandle)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xl hover:scale-110 transition"
+                className="text-xl transition"
                 title="Instagram"
               >
                 <Icon name="camera" />
@@ -150,7 +150,7 @@ export default function ProfileHeader({
                 href={`https://x.com/${encodeURIComponent(twHandle)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xl hover:scale-110 transition"
+                className="text-xl transition"
                 title="X (Twitter)"
               >
                 <Icon name="at" />
@@ -161,7 +161,7 @@ export default function ProfileHeader({
                 href={`https://tiktok.com/@${encodeURIComponent(ttHandle)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xl hover:scale-110 transition"
+                className="text-xl transition"
                 title="TikTok"
               >
                 <Icon name="music" />
@@ -172,8 +172,8 @@ export default function ProfileHeader({
                 href={safeWebsite}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xl hover:scale-110 transition"
-                title="Web Sitesi"
+                className="text-xl transition"
+                title="Web sitesi"
               >
                 <Icon name="globe" />
               </a>
@@ -206,7 +206,7 @@ export default function ProfileHeader({
               href={`/mesajlar/${userId}`}
               className="px-5 py-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition border border-blue-500 text-sm font-medium text-center"
             >
-              <Icon name="message" /> Mesaj Gönder
+              <Icon name="message" /> Mesaj gönder
             </Link>
           )}
           {currentUserId && <ReportModal targetType="user" targetId={userId} />}

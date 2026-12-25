@@ -19,6 +19,7 @@ interface FilterValues {
   minPuan?: string
   ozellikler: string[]
   view: string
+  tema?: string
 }
 
 /**
@@ -46,7 +47,7 @@ export default function FilterForm({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const extraCount =
-    Number(values.siralama !== 'populer') + Number(!!values.fiyat) + Number(!!values.minPuan) + values.ozellikler.length
+    Number(values.siralama !== 'one-cikanlar') + Number(!!values.fiyat) + Number(!!values.minPuan) + values.ozellikler.length
 
   const submitOnChange = (event: React.ChangeEvent<HTMLSelectElement>) => event.currentTarget.form?.requestSubmit()
 
@@ -55,9 +56,10 @@ export default function FilterForm({
       action="/kesfet"
       role="search"
       onSubmit={() => dialogRef.current?.close()}
-      className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-[minmax(0,1fr)_13rem_12rem_auto]"
+      className="bar grid grid-cols-2 gap-2 p-2.5 sm:p-3 sm:gap-3 lg:grid-cols-[minmax(0,1fr)_13rem_12rem_auto]"
     >
       {values.view === 'harita' && <input type="hidden" name="view" value="harita" />}
+      {values.tema && <input type="hidden" name="tema" value={values.tema} />}
 
       <div className="relative col-span-2 lg:col-span-1">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-300" strokeWidth={1.8} />
@@ -110,7 +112,7 @@ export default function FilterForm({
       >
         <div className="space-y-6 p-5 sm:p-7">
           <div className="flex items-center justify-between gap-4">
-            <h2 id="filtre-baslik" className="font-serif text-2xl text-white">Tüm filtreler</h2>
+            <h2 id="filtre-baslik" className="font-semibold text-2xl text-white">Tüm filtreler</h2>
             <button type="button" aria-label="Kapat" onClick={() => dialogRef.current?.close()} className="action-chip !px-3">
               <X className="h-4 w-4" />
             </button>

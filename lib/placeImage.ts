@@ -28,3 +28,8 @@ export function placeImage(place: { id: string; image_url?: string | null }): Pl
   const source = commonsPage(place.image_url)
   return { src: place.image_url, ...(source ? { source, credit: 'Wikimedia Commons' } : {}) }
 }
+
+/** Commons görselinin daha küçük hazır boyutu; başka kaynaklarda adres değişmez. Küçük kartlarda 960 px indirilmesin. */
+export function thumbnail(src: string, width: 330 | 500): string {
+  return src.includes('wikimedia.org/') ? src.replace(/\/960px-/, `/${width}px-`) : src
+}

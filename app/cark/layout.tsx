@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo'
 
 // Sayfa istemci bileşeni olduğu için başlık bilgisi burada tanımlanır
 export const metadata = pageMetadata({
-  title: 'Keşif Çarkı',
+  title: 'Keşif çarkı',
   description: "Nereye gideceğine karar veremiyor musun? Çarkı çevir, İstanbul'da bir mekan seçelim.",
   path: '/cark',
 })

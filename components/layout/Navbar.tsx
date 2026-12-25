@@ -141,7 +141,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: '/kesfet', label: 'Keşfet' },
-    { href: '/route', label: 'Rota' },
+    { href: '/rota', label: 'Rota' },
     { href: '/yakinimda', label: 'Yakınımda' },
     { href: '/listeler', label: 'Listeler' },
   ]
@@ -152,10 +152,10 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`sticky top-0 z-50 transition-all duration-300 border-b pt-[env(safe-area-inset-top)] ${
+      className={`sticky top-0 z-50 transition-all duration-200 border-b pt-[env(safe-area-inset-top)] ${
         scrolled
-          ? 'bg-[#0a2447]/95 border-white/15 shadow-xl shadow-[#06142c]/50 backdrop-blur-xl'
-          : 'bg-[#0a2447]/80 border-white/10 backdrop-blur-md'
+          ? 'bg-ink-950 border-white/15/50'
+          : 'bg-ink-950 border-white/10'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -167,12 +167,12 @@ export default function Navbar() {
           >
             <span className="w-9 h-9 rounded-xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 transition-all duration-200">
               <Compass
-                className="w-4 h-4 group-hover:rotate-180 transition-transform duration-500"
+                className="w-4 h-4 transition-transform duration-200"
                 strokeWidth={2}
               />
             </span>
-            <span className="font-serif text-lg sm:text-xl text-white group-hover:text-white transition-colors">
-              İstanbul Keşif<span className="hidden sm:inline lg:hidden xl:inline"> Rehberi</span>
+            <span className="font-semibold text-lg sm:text-xl text-white group-hover:text-white transition-colors">
+              Keşif İstanbul
             </span>
           </Link>
 
@@ -203,12 +203,12 @@ export default function Navbar() {
               href="/mekan-ekle"
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 min-h-[40px] ${
                 isActive('/mekan-ekle')
-                  ? 'bg-gradient-to-r from-primary-400 to-primary-500 text-slate-950 border-primary-400'
+                  ? 'bg-ink-700 text-slate-950 border-primary-400'
                   : 'bg-[#0e3560]/85 text-secondary-300 border-white/15 hover:border-white/35 hover:bg-primary-400/15'
               }`}
             >
               <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
-              <span>Mekan Ekle</span>
+              <span>Mekan ekle</span>
             </Link>
 
             {user ? (
@@ -257,7 +257,7 @@ export default function Navbar() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.97 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute right-0 mt-2 w-52 bg-[#0e3560]/98 backdrop-blur-xl rounded-2xl shadow-2xl shadow-[#06142c]/60 border border-white/15 py-2 z-50"
+                      className="absolute right-0 mt-2 w-52 bg-ink-900 rounded-2xl/60 border border-white/15 py-2 z-50"
                     >
                       <Link
                         href={`/profil/${user.id}`}
@@ -332,7 +332,7 @@ export default function Navbar() {
                         className="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-sm text-slate-200 hover:bg-red-950/60 hover:text-red-300 transition-colors"
                       >
                         <LogOut className="w-4 h-4 text-red-400" strokeWidth={1.8} />
-                        <span>Çıkış Yap</span>
+                        <span>Çıkış yap</span>
                       </button>
                     </motion.div>
                   )}
@@ -341,9 +341,9 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/giris"
-                className="btn-primary btn-sm"
+                className="btn-secondary btn-sm"
               >
-                Giriş Yap
+                Giriş yap
               </Link>
             )}
           </div>
@@ -372,7 +372,7 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-[#0a2447]/98 border-t border-white/15 backdrop-blur-xl overflow-y-auto overscroll-contain max-h-[calc(100dvh-4rem)]"
+            className="lg:hidden bg-ink-950 border-t border-white/15 overflow-y-auto overscroll-contain max-h-[calc(100dvh-4rem)]"
           >
             <div className="px-4 py-4 space-y-1.5 pb-6">
               {navLinks.map((link) => {
@@ -399,7 +399,7 @@ export default function Navbar() {
                 className="flex items-center gap-2 min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold text-secondary-300 bg-secondary-500/15 border border-secondary-400/35 hover:bg-primary-400/25 transition-colors touch-manipulation"
               >
                 <Plus className="w-4 h-4" strokeWidth={2.2} />
-                <span>Mekan Ekle</span>
+                <span>Mekan ekle</span>
               </Link>
 
               {user ? (
@@ -475,7 +475,7 @@ export default function Navbar() {
                     className="flex items-center gap-2.5 min-h-[44px] w-full text-left px-3.5 py-2.5 text-sm text-slate-200 hover:bg-red-950/60 hover:text-red-300 rounded-xl touch-manipulation"
                   >
                     <LogOut className="w-4 h-4 text-red-400" strokeWidth={1.8} />
-                    <span>Çıkış Yap</span>
+                    <span>Çıkış yap</span>
                   </button>
                 </div>
               ) : (
@@ -483,9 +483,9 @@ export default function Navbar() {
                   <Link
                     href="/giris"
                     onClick={() => setIsOpen(false)}
-                    className="btn-primary w-full text-center text-sm"
+                    className="btn-secondary w-full text-center text-sm"
                   >
-                    Giriş Yap
+                    Giriş yap
                   </Link>
                 </div>
               )}

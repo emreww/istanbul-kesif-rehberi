@@ -136,7 +136,7 @@ export default function KarsilastirPage() {
     const labels: Record<number, string> = {
       1: '₺ (Ekonomik)',
       2: '₺₺ (Orta)',
-      3: '₺₺₺ (Üst Segment)',
+      3: '₺₺₺ (üst segment)',
       4: '₺₺₺₺ (Lüks)',
     }
     return labels[price] || '₺'.repeat(price)
@@ -164,24 +164,13 @@ export default function KarsilastirPage() {
   const rating2 = place2 ? Number(place2.average_rating) || 0 : 0
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10">
         {/* BAŞLIK */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 animate-[var(--animate-page-enter)]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <h1 className="display text-4xl sm:text-5xl text-white">
-              Mekan Karşılaştır
+              Mekan karşılaştır
             </h1>
             <p className="text-gray-300 text-sm sm:text-base mt-2 max-w-xl">
               Kararsız kaldığın iki İstanbul durağını puan, fiyat aralığı, çalışma saatleri ve özellikleriyle yan yana kıyasla.
@@ -195,7 +184,7 @@ export default function KarsilastirPage() {
               className="btn-secondary self-start sm:self-auto shrink-0"
             >
               <ArrowLeftRight className="w-4 h-4 text-secondary-300" />
-              <span>Yer Değiştir</span>
+              <span>Yer değiştir</span>
             </button>
           )}
         </div>
@@ -207,9 +196,9 @@ export default function KarsilastirPage() {
             <div className="flex items-center justify-between mb-2">
               <label
                 htmlFor="place-search-1"
-                className="text-xs font-medium uppercase tracking-wider text-secondary-300"
+                className="text-xs font-medium text-secondary-300"
               >
-                1. Durak Seçimi
+                1. Durak seçimi
               </label>
               {place1 && (
                 <button
@@ -236,7 +225,7 @@ export default function KarsilastirPage() {
             </div>
 
             {suggestions1.length > 0 && (
-              <div className="mt-2 bg-[var(--color-ink-900)] border border-white/15 rounded-xl overflow-hidden shadow-2xl divide-y divide-white/5">
+              <div className="mt-2 bg-[var(--color-ink-900)] border border-white/15 rounded-xl overflow-hidden divide-y divide-white/5">
                 {suggestions1.map((place) => (
                   <button
                     key={place.id}
@@ -245,7 +234,7 @@ export default function KarsilastirPage() {
                     className="w-full text-left px-4 py-3 hover:bg-primary-500/15 transition flex items-center justify-between gap-2 cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <div className="font-serif text-base text-white truncate">{place.name}</div>
+                      <div className="font-semibold text-base text-white truncate">{place.name}</div>
                       <div className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
                         <MapPin className="w-3 h-3 text-secondary-300 shrink-0" />
                         <span>{place.district || 'İstanbul'}</span>
@@ -268,7 +257,7 @@ export default function KarsilastirPage() {
                     {getCategoryName(place1)}
                   </span>
                   )}
-                  <div className="font-serif text-lg text-white truncate">{place1.name}</div>
+                  <div className="font-semibold text-lg text-white truncate">{place1.name}</div>
                   <div className="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
                     <MapPin className="w-3 h-3 text-secondary-300 shrink-0" />
                     <span>{place1.district}</span>
@@ -291,9 +280,9 @@ export default function KarsilastirPage() {
             <div className="flex items-center justify-between mb-2">
               <label
                 htmlFor="place-search-2"
-                className="text-xs font-medium uppercase tracking-wider text-secondary-300"
+                className="text-xs font-medium text-secondary-300"
               >
-                2. Durak Seçimi
+                2. Durak seçimi
               </label>
               {place2 && (
                 <button
@@ -320,7 +309,7 @@ export default function KarsilastirPage() {
             </div>
 
             {suggestions2.length > 0 && (
-              <div className="mt-2 bg-[var(--color-ink-900)] border border-white/15 rounded-xl overflow-hidden shadow-2xl divide-y divide-white/5">
+              <div className="mt-2 bg-[var(--color-ink-900)] border border-white/15 rounded-xl overflow-hidden divide-y divide-white/5">
                 {suggestions2.map((place) => (
                   <button
                     key={place.id}
@@ -329,7 +318,7 @@ export default function KarsilastirPage() {
                     className="w-full text-left px-4 py-3 hover:bg-secondary-500/15 transition flex items-center justify-between gap-2 cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <div className="font-serif text-base text-white truncate">{place.name}</div>
+                      <div className="font-semibold text-base text-white truncate">{place.name}</div>
                       <div className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
                         <MapPin className="w-3 h-3 text-secondary-300 shrink-0" />
                         <span>{place.district || 'İstanbul'}</span>
@@ -352,7 +341,7 @@ export default function KarsilastirPage() {
                     {getCategoryName(place2)}
                   </span>
                   )}
-                  <div className="font-serif text-lg text-white truncate">{place2.name}</div>
+                  <div className="font-semibold text-lg text-white truncate">{place2.name}</div>
                   <div className="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
                     <MapPin className="w-3 h-3 text-secondary-300 shrink-0" />
                     <span>{place2.district}</span>
@@ -373,33 +362,33 @@ export default function KarsilastirPage() {
 
         {/* KARŞILAŞTIRMA MATRİSİ VEYA BOŞ DURUM */}
         {place1 && place2 ? (
-          <div className="glass-panel overflow-hidden animate-[var(--animate-page-enter)]">
+          <div className="glass-panel overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="bg-[var(--color-ink-900)]/90 hairline-b">
-                    <th className="text-left p-4 sm:p-5 text-xs font-semibold uppercase tracking-wider text-gray-400 w-1/4 min-w-[140px]">
+                    <th className="text-left p-4 sm:p-5 text-xs font-semibold text-gray-400 w-1/4 min-w-[140px]">
                       Kriter
                     </th>
                     <th className="text-left p-4 sm:p-5 w-[37.5%] min-w-[210px]">
-                      <span className="block text-xs uppercase tracking-wider text-secondary-300 mb-1">
+                      <span className="block text-xs text-secondary-300 mb-1">
                         1. Durak
                       </span>
                       <Link
                         href={`/mekan/${place1.id}`}
-                        className="font-serif text-xl text-white hover:text-white transition-colors inline-flex items-center gap-1.5"
+                        className="font-semibold text-xl text-white hover:text-white transition-colors inline-flex items-center gap-1.5"
                       >
                         <span>{place1.name}</span>
                         <ArrowUpRight className="w-4 h-4 text-secondary-300 shrink-0" />
                       </Link>
                     </th>
                     <th className="text-left p-4 sm:p-5 w-[37.5%] min-w-[210px]">
-                      <span className="block text-xs uppercase tracking-wider text-secondary-300 mb-1">
+                      <span className="block text-xs text-secondary-300 mb-1">
                         2. Durak
                       </span>
                       <Link
                         href={`/mekan/${place2.id}`}
-                        className="font-serif text-xl text-white hover:text-secondary-300 transition-colors inline-flex items-center gap-1.5"
+                        className="font-semibold text-xl text-white hover:text-secondary-300 transition-colors inline-flex items-center gap-1.5"
                       >
                         <span>{place2.name}</span>
                         <ArrowUpRight className="w-4 h-4 text-secondary-300 shrink-0" />
@@ -446,7 +435,7 @@ export default function KarsilastirPage() {
                     <td className="p-4 sm:p-5 text-gray-400 font-medium">
                       <span className="inline-flex items-center gap-2">
                         <Star className="w-4 h-4 text-gold-300" />
-                        <span>Ortalama Puan</span>
+                        <span>Ortalama puan</span>
                       </span>
                     </td>
                     <td className="p-4 sm:p-5">
@@ -491,7 +480,7 @@ export default function KarsilastirPage() {
                     <td className="p-4 sm:p-5 text-gray-400 font-medium">
                       <span className="inline-flex items-center gap-2">
                         <Wallet className="w-4 h-4 text-secondary-300" />
-                        <span>Fiyat Aralığı</span>
+                        <span>Fiyat aralığı</span>
                       </span>
                     </td>
                     <td className="p-4 sm:p-5 text-gray-200 font-medium">
@@ -508,7 +497,7 @@ export default function KarsilastirPage() {
                     <td className="p-4 sm:p-5 text-gray-400 font-medium">
                       <span className="inline-flex items-center gap-2">
                         <Clock className="w-4 h-4 text-secondary-300" />
-                        <span>Çalışma Saatleri</span>
+                        <span>Çalışma saatleri</span>
                       </span>
                     </td>
                     <td className="p-4 sm:p-5 text-gray-300">
@@ -554,7 +543,7 @@ export default function KarsilastirPage() {
                     <td className="p-4 sm:p-5 text-gray-400 font-medium">
                       <span className="inline-flex items-center gap-2">
                         <Globe className="w-4 h-4 text-gray-400" />
-                        <span>Web Sitesi</span>
+                        <span>Web sitesi</span>
                       </span>
                     </td>
                     <td className="p-4 sm:p-5 text-gray-300">
@@ -637,7 +626,7 @@ export default function KarsilastirPage() {
         ) : (
           <div className="glass-card p-10 text-center max-w-lg mx-auto flex flex-col items-center space-y-3">
             <TurkishTeaEmptyIcon />
-            <h2 className="font-serif text-2xl text-white">
+            <h2 className="font-semibold text-2xl text-white">
               {place1 || place2
                 ? 'İkinci durağı da seç'
                 : 'Kıyaslamak için iki mekan seç'}

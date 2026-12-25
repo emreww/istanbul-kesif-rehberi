@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'İstanbul Keşif Rehberi',
-    short_name: 'İstanbul Keşif',
+    name: 'Keşif İstanbul',
+    short_name: 'Keşif İstanbul',
     description: "İstanbul'daki restoran, kafe, müze ve tarihi mekanları keşfedin.",
     start_url: '/',
     display: 'standalone',

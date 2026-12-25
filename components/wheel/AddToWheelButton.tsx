@@ -61,7 +61,7 @@ export default function AddToWheelButton({ placeId }: { placeId: string }) {
       className="action-chip"
     >
       <span><Icon name="wheel" /></span>
-      <span>{isAdded ? 'Çarkta Ekli' : 'Çarkıma ekle'}</span>
+      <span>{isAdded ? 'Çarkta ekli' : 'Çarkıma ekle'}</span>
     </button>
   )
 }

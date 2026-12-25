@@ -1,11 +1,14 @@
 'use client'
 
 import { useState, useEffect, useRef, useMemo, useCallback, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { EXCLUDED_SET } from '@/lib/categories'
 import { createClient } from '@/lib/supabase/client'
 import { ROUTING_BASE } from './constants'
 import { calculateDistance, snapIndices, estimateDurationMinutes, buildFallbackRoute } from './geometry'
 import type { Place, CategoryItem, RouteStop, TravelMode, LatLng, RouteLeg, RouteResult } from './types'
 import { useRouteMap } from './useRouteMap'
+
+export type MapStatus = 'loading' | 'ready' | 'error'
 
 /** Haritanın ihtiyaç duyduğu durum ve başvurular. */
 export interface RoutePlannerState {
@@ -15,6 +18,9 @@ export interface RoutePlannerState {
   setActiveStopIndex: Dispatch<SetStateAction<number | null>>
   leafletLoaded: boolean
   setLeafletLoaded: Dispatch<SetStateAction<boolean>>
+  setMapStatus: Dispatch<SetStateAction<MapStatus>>
+  /** Artınca harita baştan kurulur */
+  mapAttempt: number
   userLocation: { lat: number; lng: number } | null
   routeResult: RouteResult | null
   mapContainerRef: RefObject<HTMLDivElement | null>
@@ -29,14 +35,21 @@ export interface RoutePlannerState {
 }
 
 /** Rota sayfasının verisi, durakları ve OSRM rotası. Harita çizimi useRouteMap içindedir. */
-export function useRoutePlanner() {
+export function useRoutePlanner(initialCategories: CategoryItem[] | null) {
   const supabase = useMemo(() => createClient(), [])
 
-  const [categories, setCategories] = useState<CategoryItem[]>([])
+  const [categories, setCategories] = useState<CategoryItem[]>(initialCategories ?? [])
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
   const [categoryRawPlaces, setCategoryRawPlaces] = useState<Place[]>([])
   const [loadingPlaces, setLoadingPlaces] = useState(false)
-  const [loadingCategories, setLoadingCategories] = useState(true)
+  const [loadingCategories, setLoadingCategories] = useState(!initialCategories)
+  const [categoriesError, setCategoriesError] = useState(false)
+  const [placesError, setPlacesError] = useState(false)
+  // Artınca ilgili istek yeniden yapılır
+  const [categoryAttempt, setCategoryAttempt] = useState(0)
+  const [placesAttempt, setPlacesAttempt] = useState(0)
+  const [mapStatus, setMapStatus] = useState<MapStatus>('loading')
+  const [mapAttempt, setMapAttempt] = useState(0)
 
   const [selectedStops, setSelectedStops] = useState<RouteStop[]>([])
   const [activeStopIndex, setActiveStopIndex] = useState<number | null>(null)
@@ -131,36 +144,25 @@ export function useRoutePlanner() {
   }, [])
 
   useEffect(() => {
+    // Sunucudan geldiyse yeniden istemeye gerek yok
+    if (initialCategories && categoryAttempt === 0) return
     let isCancelled = false
 
     async function fetchCategories() {
-      try {
-        setLoadingCategories(true)
-        const { data, error } = await supabase
-          .from('categories')
-          .select('id, name, slug')
-          .order('id')
-
-        if (error) {
-          console.error('Kategoriler çekilemedi:', error.message)
-          return
-        }
-
-        if (!isCancelled && data) {
-          setCategories(data)
-        }
-      } catch (err) {
-        console.error('Kategori yükleme hatası:', err)
-      } finally {
-        if (!isCancelled) setLoadingCategories(false)
-      }
+      setLoadingCategories(true)
+      setCategoriesError(false)
+      const { data, error } = await supabase.from('categories').select('id, name, slug').order('name')
+      if (isCancelled) return
+      if (error) setCategoriesError(true)
+      else setCategories(data.filter((category) => !EXCLUDED_SET.has(category.id)))
+      setLoadingCategories(false)
     }
 
     void fetchCategories()
     return () => {
       isCancelled = true
     }
-  }, [supabase])
+  }, [supabase, initialCategories, categoryAttempt])
 
   const selectedCategoryObj = useMemo(
     () => categories.find((c) => Number(c.id) === Number(selectedCategoryId)) ?? null,
@@ -179,11 +181,14 @@ export function useRoutePlanner() {
 
       try {
         setLoadingPlaces(true)
+        setPlacesError(false)
         const { data, error } = await supabase.rpc('places_by_category', { category: selectedCategoryId })
 
         if (error) {
-          console.error('Kategori mekanları çekilemedi:', error.message)
-          if (!isCancelled) setCategoryRawPlaces([])
+          if (!isCancelled) {
+            setCategoryRawPlaces([])
+            setPlacesError(true)
+          }
           return
         }
 
@@ -233,9 +238,11 @@ export function useRoutePlanner() {
         if (!isCancelled) {
           setCategoryRawPlaces(interleavedTopByDistrict)
         }
-      } catch (err) {
-        console.error('Mekan sorgu hatası:', err)
-        if (!isCancelled) setCategoryRawPlaces([])
+      } catch {
+        if (!isCancelled) {
+          setCategoryRawPlaces([])
+          setPlacesError(true)
+        }
       } finally {
         if (!isCancelled) setLoadingPlaces(false)
       }
@@ -245,7 +252,7 @@ export function useRoutePlanner() {
     return () => {
       isCancelled = true
     }
-  }, [supabase, selectedCategoryId, selectedCategoryObj?.name])
+  }, [supabase, selectedCategoryId, selectedCategoryObj?.name, placesAttempt])
 
   const categoryPlaces = useMemo(() => {
     if (!selectedCategoryId) return []
@@ -317,7 +324,7 @@ export function useRoutePlanner() {
     selectedCategoryId, selectedStops, activeStopIndex, setActiveStopIndex, leafletLoaded,
     setLeafletLoaded, userLocation, routeResult, mapContainerRef, mapInstanceRef,
     userMarkerRef, leafletLibRef, routeRendererRef, sidebarOpenRef, handleAddStop,
-    categoryPlaces, selectedKey,
+    categoryPlaces, selectedKey, setMapStatus, mapAttempt,
   }
   useRouteMap(mapState)
 
@@ -520,7 +527,10 @@ export function useRoutePlanner() {
     userLocation, isLocating, startFromUser, setStartFromUser, isRoutingLoading,
     routeResult, mapContainerRef, handleGetUserLocation, handleAddStop, selectedCategoryObj,
     categoryPlaces, routePoints, handleSortByProximity, handleRemoveStop, handleMoveStop,
-    loadSample, sampleError,
+    loadSample, sampleError, categoriesError, placesError, mapStatus,
+    retryCategories: () => setCategoryAttempt((n) => n + 1),
+    retryPlaces: () => setPlacesAttempt((n) => n + 1),
+    retryMap: () => setMapAttempt((n) => n + 1),
     handleFocusPlace, handleOpenInGoogleMaps, getLegBeforeStop, hasRoute,
   }
 }

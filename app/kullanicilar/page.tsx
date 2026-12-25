@@ -18,11 +18,11 @@ import {
 } from 'lucide-react'
 
 const SIRALAMA_SECENEKLERI = [
-  { value: 'en-yeni', label: 'En Yeni' },
-  { value: 'en-cok-yorum', label: 'En Çok Yorum Yapan' },
-  { value: 'en-cok-takipci', label: 'En Çok Takipçi' },
-  { value: 'en-cok-fotograf', label: 'En Çok Fotoğraf' },
-  { value: 'en-cok-favori', label: 'En Çok Favori' },
+  { value: 'en-yeni', label: 'En yeni' },
+  { value: 'en-cok-yorum', label: 'En çok yorum yapan' },
+  { value: 'en-cok-takipci', label: 'En çok takipçi' },
+  { value: 'en-cok-fotograf', label: 'En çok fotoğraf' },
+  { value: 'en-cok-favori', label: 'En çok favori' },
 ]
 
 function getMemberBadge(totalReviews: number, totalPhotos: number) {
@@ -36,13 +36,13 @@ function getMemberBadge(totalReviews: number, totalPhotos: number) {
   }
   if (score >= 8) {
     return {
-      label: 'Aktif Üye',
+      label: 'Aktif üye',
       badgeClass: 'bg-secondary-500/15 border-secondary-400/30 text-secondary-200',
       iconClass: 'text-secondary-300',
     }
   }
   return {
-    label: 'Yeni Üye',
+    label: 'Yeni üye',
     badgeClass: 'bg-primary-500/15 border-primary-400/30 text-primary-200',
     iconClass: 'text-secondary-300',
   }
@@ -185,24 +185,13 @@ export default function KullanicilarPage() {
   const hasFilter = Boolean(q.trim() || siralama !== 'en-yeni')
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 18% 6%, rgba(255, 107, 74, 0.11), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10">
         {/* BAŞLIK */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 animate-[var(--animate-page-enter)]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <h1 className="display text-4xl sm:text-5xl text-white">
-              İstanbul Kaşifleri
+              İstanbul kaşifleri
             </h1>
             <p className="text-gray-300 text-sm sm:text-base mt-2 max-w-xl">
               Şehri keşfeden üyeleri incele, deneyimlerini takip et ve topluluğa katıl.
@@ -216,7 +205,7 @@ export default function KullanicilarPage() {
             <div className="md:col-span-6">
               <label
                 htmlFor="kullanici-ara"
-                className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                className="block text-xs font-medium text-gray-300 mb-2"
               >
                 Arama
               </label>
@@ -249,7 +238,7 @@ export default function KullanicilarPage() {
             <div className="md:col-span-4">
               <label
                 htmlFor="kullanici-siralama"
-                className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                className="block text-xs font-medium text-gray-300 mb-2"
               >
                 Sıralama
               </label>
@@ -289,7 +278,7 @@ export default function KullanicilarPage() {
               className="link-underline inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-300 hover:text-white cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Filtreleri Temizle</span>
+              <span>Filtreleri temizle</span>
             </button>
           </div>
         )}
@@ -301,7 +290,7 @@ export default function KullanicilarPage() {
             <p className="text-sm text-gray-400">Kaşifler yükleniyor...</p>
           </div>
         ) : profiles.length > 0 ? (
-          <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {profiles.map((profile) => {
               const badge = getMemberBadge(profile.total_reviews, profile.total_photos)
 
@@ -331,7 +320,7 @@ export default function KullanicilarPage() {
 
                     <div className="flex items-center gap-3.5">
                       <Link href={`/profil/${profile.id}`} className="shrink-0">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500/25 to-secondary-500/25 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-serif text-2xl text-white font-bold overflow-hidden transition-colors">
+                        <div className="w-16 h-16 rounded-2xl bg-ink-700 border border-white/15 group-hover:border-white/35 flex items-center justify-center font-semibold text-2xl text-white overflow-hidden transition-colors">
                           {profile.avatar_url ? (
                             <img
                               src={profile.avatar_url}
@@ -347,9 +336,9 @@ export default function KullanicilarPage() {
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/profil/${profile.id}`}
-                          className="block font-serif text-xl text-white group-hover:text-white transition-colors truncate"
+                          className="block font-semibold text-xl text-white group-hover:text-white transition-colors truncate"
                         >
-                          {profile.username || 'İstanbul Kaşifi'}
+                          {profile.username || 'İstanbul kaşifi'}
                         </Link>
                         <p className="text-xs text-gray-400 mt-0.5">
                           Katılım: {new Date(profile.created_at).toLocaleDateString('tr-TR')}
@@ -448,7 +437,7 @@ export default function KullanicilarPage() {
         ) : (
           <div className="glass-card p-10 text-center max-w-md mx-auto flex flex-col items-center space-y-3">
             <TurkishTeaEmptyIcon />
-            <h2 className="font-serif text-2xl text-white">
+            <h2 className="font-semibold text-2xl text-white">
               Kriterlere uygun kaşif bulunamadı
             </h2>
             <p className="text-sm text-gray-400 leading-relaxed">
@@ -457,7 +446,7 @@ export default function KullanicilarPage() {
             {hasFilter && (
               <div className="pt-2">
                 <button type="button" onClick={resetFilters} className="btn-primary">
-                  Filtreleri Sıfırla
+                  Filtreleri sıfırla
                 </button>
               </div>
             )}

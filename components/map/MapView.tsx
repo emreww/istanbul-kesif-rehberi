@@ -24,9 +24,11 @@ const escapeHtml = (text: string) =>
 
 interface MapViewProps {
   places: MapPlace[]
+  /** Kapalıyken harita İstanbul'a odaklı kalır; ilçe ya da arama seçiliyken sonuçlara yaklaşır */
+  fitToPlaces?: boolean
 }
 
-export default function MapView({ places }: MapViewProps) {
+export default function MapView({ places, fitToPlaces = false }: MapViewProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapInstanceRef = useRef<unknown>(null)
   const clusterGroupRef = useRef<unknown>(null)
@@ -245,7 +247,7 @@ export default function MapView({ places }: MapViewProps) {
 
       marker.bindPopup(`
         <div style="font-family: sans-serif; color: #0f172a; padding: 4px; min-width: 170px;">
-          <div style="font-size: 10px; font-weight: 800; color: #ff6b4a; text-transform: uppercase;">${escapeHtml(category?.name || 'MEKAN')}</div>
+          <div style="font-size: 10px; font-weight: 800; color: #ff6b4a; text-transform: ;">${escapeHtml(category?.name || 'MEKAN')}</div>
           <h4 style="margin:2px 0 4px 0; font-size:14px; font-weight:700;">${escapeHtml(place.name)}</h4>
           <p style="margin:0 0 8px 0; font-size:12px; color:#64748b;">
             ${escapeHtml(place.district || '')} ${Number(place.average_rating) > 0 ? `• ${ratingText(place.average_rating)} puan` : ''} ${place.total_reviews ? `(${place.total_reviews} yorum)` : ''}
@@ -260,7 +262,7 @@ export default function MapView({ places }: MapViewProps) {
             border-radius: 6px;
             font-size: 11px;
             font-weight: 600;
-          ">Mekanı İncele →</a>
+          ">Mekanı incele</a>
         </div>
       `)
 
@@ -271,31 +273,27 @@ export default function MapView({ places }: MapViewProps) {
     map.addLayer(markersCluster)
     clusterGroupRef.current = markersCluster
 
-    // Filtrelenen tüm mekanların görünmesi için harita sınırlarını otomatik ayarla
-    if (bounds.length > 0) {
+    if (fitToPlaces && bounds.length > 0) {
       map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 })
+    } else {
+      map.setView([41.04, 29.0], 11)
     }
-  }, [places, mapReady])
+  }, [places, mapReady, fitToPlaces])
 
   return (
-    <div className="relative w-full h-[650px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+    <div className="relative w-full h-[min(650px,75dvh)] overflow-hidden">
       {/* Harita Konteynırı */}
       <div ref={mapContainerRef} className="w-full h-full z-10" />
 
       {/* Harita Üstü Kontroller & Rozetler */}
       <div className="absolute top-4 right-4 z-20 flex flex-col items-end gap-2 pointer-events-none">
-        <div className="glass-panel px-3 py-1.5 rounded-full text-xs font-semibold text-gray-200 border border-white/10 shadow-lg flex items-center gap-2 pointer-events-auto bg-gray-900/80 backdrop-blur-md">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>{places.length} Mekan Haritada</span>
-        </div>
-
         <button
           onClick={handleGetUserLocation}
           disabled={isLocating}
-          className="pointer-events-auto py-1.5 px-3 rounded-full text-xs font-semibold bg-gray-900/80 backdrop-blur-md text-gray-200 border border-white/10 hover:bg-white/10 transition shadow-lg flex items-center gap-1.5"
+          className="action-chip pointer-events-auto !bg-ink-950"
         >
           <Icon name="pin" />
-          {isLocating ? 'Konum Alınıyor...' : userLocation ? 'Konumun Aktif' : 'Konumumu Bul'}
+          {isLocating ? 'Konum alınıyor' : userLocation ? 'Konumun gösteriliyor' : 'Konumumu bul'}
         </button>
       </div>
     </div>

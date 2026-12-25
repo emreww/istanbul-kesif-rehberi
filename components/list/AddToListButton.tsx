@@ -123,14 +123,14 @@ export default function AddToListButton({ placeId }: { placeId: string }) {
       className="action-chip"
       >
         <span><Icon name="list" /></span>
-        <span>{isPlaceInAnyList ? 'Listede Ekli' : 'Listeye Ekle'}</span>
+        <span>{isPlaceInAnyList ? 'Listede ekli' : 'Listeye ekle'}</span>
       </button>
 
       {isOpen && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60" onClick={() => setIsOpen(false)} />
           <div className="relative bg-gray-900 border border-white/10 rounded-2xl p-6 w-full max-w-md">
-            <h3 className="text-lg font-bold text-gray-100 mb-4">Listeye Ekle</h3>
+            <h3 className="text-lg font-bold text-gray-100 mb-4">Listeye ekle</h3>
 
             {lists.length > 0 ? (
               <div className="space-y-3">
@@ -154,7 +154,7 @@ export default function AddToListButton({ placeId }: { placeId: string }) {
                   disabled={loading || !selectedListId}
                   className="btn-primary w-full"
                 >
-                  Eklemeyi Tamamla
+                  Eklemeyi tamamla
                 </button>
               </div>
             ) : (
@@ -169,7 +169,7 @@ export default function AddToListButton({ placeId }: { placeId: string }) {
                 type="text"
                 value={newListName}
                 onChange={(e) => setNewListName(e.target.value)}
-                placeholder="Liste adı (örn. Hafta Sonu Rotası)"
+                placeholder="Liste adı (örn. hafta sonu rotası)"
                 className="input-field"
               />
               <button
@@ -177,7 +177,7 @@ export default function AddToListButton({ placeId }: { placeId: string }) {
                 disabled={loading || !newListName.trim()}
                 className="btn-secondary w-full"
               >
-                Oluştur ve Ekle
+                Oluştur ve ekle
               </button>
             </div>
 

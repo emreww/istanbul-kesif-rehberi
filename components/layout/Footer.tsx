@@ -8,7 +8,7 @@ const GROUPS = [
     links: [
       { href: '/kesfet', label: 'Tüm mekanlar' },
       { href: '/yakinimda', label: 'Yakınımda' },
-      { href: '/route', label: 'Rota oluştur' },
+      { href: '/rota', label: 'Rota oluştur' },
       { href: '/cark', label: 'Çarkı çevir' },
       { href: '/karsilastir', label: 'Mekan karşılaştır' },
     ],
@@ -42,18 +42,18 @@ const GROUPS = [
 ]
 
 // Tam ekran harita ve sohbet sayfaları kendi yüksekliğini yönetir
-const HIDDEN = [/^\/admin/, /^\/route/, /^\/mesajlar\/.+/]
+const HIDDEN = [/^\/admin/, /^\/rota/, /^\/mesajlar\/.+/]
 
 export default function Footer() {
   const pathname = usePathname() ?? ''
   if (HIDDEN.some((pattern) => pattern.test(pathname))) return null
 
   return (
-    <footer className="relative z-10 bg-ink-950 text-slate-300">
+    <footer className="relative z-10 border-t border-white/10 bg-ink-950 text-slate-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-10">
           <div className="col-span-2 md:col-span-3 lg:col-span-2">
-            <p className="font-serif text-2xl text-white">İstanbul Keşif Rehberi</p>
+            <p className="font-semibold text-2xl text-white">Keşif İstanbul</p>
             <p className="mt-3 text-sm leading-relaxed max-w-xs">
               39 ilçenin mekanlarını keşfet, puanla ve kendi rotanı çiz.
             </p>
@@ -74,7 +74,7 @@ export default function Footer() {
           ))}
         </div>
         <div className="hairline mt-10 pt-6 flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} İstanbul Keşif Rehberi</p>
+          <p>© {new Date().getFullYear()} Keşif İstanbul</p>
           <p>
             Harita ve mekan verisi{' '}
             <a

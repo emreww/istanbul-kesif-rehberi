@@ -114,7 +114,7 @@ export default function KesfetIntro() {
       role="dialog"
       aria-modal="true"
       aria-label="İstanbul'a yaklaşan dünya animasyonu"
-      className={`fixed inset-0 z-[100] bg-[radial-gradient(ellipse_at_center,#12356b_0%,#0a2447_55%,#050f24_100%)] transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[100] bg-[radial-gradient(ellipse_at_center,#12356b_0%,#0a2447_55%,#050f24_100%)] transition-opacity duration-200 ${
         phase === 'fade' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -122,7 +122,7 @@ export default function KesfetIntro() {
         <KesifGlobe intro onReady={markReady} onDone={finish} style={{ minHeight: 0 }} />
       </SilentBoundary>
 
-      <p className="pointer-events-none absolute left-5 top-[max(1.6rem,env(safe-area-inset-top))] font-serif text-2xl sm:text-3xl text-white">
+      <p className="pointer-events-none absolute left-5 top-[max(1.6rem,env(safe-area-inset-top))] font-semibold text-2xl sm:text-3xl text-white">
         İstanbul&apos;u keşfet
       </p>
 
@@ -130,7 +130,7 @@ export default function KesfetIntro() {
         ref={skipRef}
         type="button"
         onClick={finish}
-        className="absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] min-h-[48px] rounded-control bg-white px-6 text-base font-semibold text-ink-950 shadow-lg transition-colors hover:bg-slate-200"
+        className="absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] min-h-[48px] rounded-control bg-white px-6 text-base font-semibold text-ink-950 transition-colors hover:bg-slate-200"
       >
         Atla
       </button>

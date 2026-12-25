@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/seo'
 
 export const metadata = pageMetadata({
   title: 'İletişim',
-  description: 'İstanbul Keşif Rehberi’ne ulaşmak, hatalı bilgi bildirmek veya kişisel veri başvurusu yapmak için iletişim bilgileri.',
+  description: 'Keşif İstanbul’a ulaşmak, hatalı bilgi bildirmek veya kişisel veri başvurusu yapmak için iletişim bilgileri.',
   path: '/iletisim',
 })
 
@@ -13,7 +13,7 @@ export default function IletisimPage() {
   return (
     <InfoPage title="İletişim" intro="Sorun, önerin ya da düzeltme isteğin varsa bize yaz.">
       <section className="card-static p-6">
-        <h2 className="font-serif text-2xl text-white">E-posta</h2>
+        <h2 className="font-semibold text-2xl text-white">E-posta</h2>
         <p className="mt-2">
           <a href={`mailto:${LEGAL_EMAIL}`} className={`${infoLink} break-all text-lg`}>{LEGAL_EMAIL}</a>
         </p>

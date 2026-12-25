@@ -437,19 +437,19 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
     <section className="card-static p-6 md:p-8">
       {/* Üst Başlık ve Yan Yana Sekme (Tab) Butonları */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/10 pb-5 mb-6 gap-4">
-        <h2 className="font-serif text-2xl text-white flex items-center gap-2">
+        <h2 className="font-semibold text-2xl text-white flex items-center gap-2">
           <Icon name="message" /> Yorumlar
           {displayedReviews.length > 0 && <span className="font-sans text-sm text-gray-400">({displayedReviews.length})</span>}
         </h2>
 
         {/* Sekmeler yalnızca Google yorumu varsa anlamlı */}
-        {googleReviews.length > 0 && <div className="flex p-1 bg-slate-950/70 rounded-2xl border border-white/10 backdrop-blur-md self-start sm:self-auto">
+        {googleReviews.length > 0 && <div className="flex p-1 bg-slate-950/70 rounded-2xl border border-white/10 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setActiveTab('site')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 ${
               activeTab === 'site'
-                ? 'bg-secondary-500/20 text-secondary-300 border border-white/15 shadow-lg shadow-amber-500/10'
+                ? 'bg-secondary-500/20 text-secondary-300 border border-white/15'
                 : 'text-gray-400 hover:text-white border border-transparent'
             }`}
           >
@@ -461,7 +461,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
             onClick={() => setActiveTab('google')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 ${
               activeTab === 'google'
-                ? 'bg-secondary-500/20 text-secondary-300 border border-white/15 shadow-lg shadow-amber-500/10'
+                ? 'bg-secondary-500/20 text-secondary-300 border border-white/15'
                 : 'text-gray-400 hover:text-white border border-transparent'
             }`}
           >
@@ -477,7 +477,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
       {activeTab === 'site' && (
         user ? (
           <form onSubmit={handleSubmit} className="mb-8 bg-white/5 border border-white/10 rounded-xl p-4">
-            <h3 className="font-semibold text-gray-200 mb-3">Yorum Yap</h3>
+            <h3 className="font-semibold text-gray-200 mb-3">Yorum yap</h3>
             <div className="flex items-center gap-1 mb-3">
               {[1, 2, 3, 4, 5].map(star => (
                 <button
@@ -504,7 +504,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
             />
 
             <label htmlFor="review-file" className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-200 rounded-full cursor-pointer hover:bg-gray-700 transition mb-3">
-              <Icon name="camera" /> Fotoğraf Ekle
+              <Icon name="camera" /> Fotoğraf ekle
               <input
                 id="review-file"
                 type="file"
@@ -517,13 +517,13 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
 
             {error && <p className="text-red-400 text-sm mb-2">{error}</p>}
             <button type="submit" disabled={loading} className="btn-primary">
-              {loading ? 'Gönderiliyor...' : 'Yorumu Gönder'}
+              {loading ? 'Gönderiliyor...' : 'Yorumu gönder'}
             </button>
           </form>
         ) : (
           <div className="mb-8 bg-white/5 border border-white/10 rounded-xl p-4 text-center">
             <p className="text-gray-200">Yorum yazmak ve fotoğraf eklemek için hesabına gir.</p>
-            <Link href="/giris" className="btn-secondary btn-sm mt-3">Giriş Yap</Link>
+            <Link href="/giris" className="btn-secondary btn-sm mt-3">Giriş yap</Link>
           </div>
         )
       )}
@@ -542,7 +542,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
             return (
               <div key={review.id} className="border border-white/10 rounded-xl p-4 bg-white/5 hover:bg-white/10 transition">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary-400 to-secondary-400 flex items-center justify-center text-white font-bold shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-ink-700 flex items-center justify-center text-white font-bold shrink-0">
                     {isGoogleReview ? (
                       <span className="text-xs font-bold text-secondary-300">G</span>
                     ) : profile?.avatar_url ? (
@@ -555,7 +555,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-gray-100 flex items-center gap-2">
                         {isGoogleReview ? (
-                          <span className="text-secondary-300 font-medium">Google Kullanıcısı</span>
+                          <span className="text-secondary-300 font-medium">Google kullanıcısı</span>
                         ) : (
                           <Link href={`/profil/${review.user_id}`} className="hover:text-white transition">
                             {profile?.username || 'Anonim'}
@@ -693,7 +693,7 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
                               className="input-field"
                             />
                             <label htmlFor={`reply-file-${review.id}`} className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-200 rounded-full cursor-pointer hover:bg-gray-700 transition">
-                              <Icon name="camera" /> Fotoğraf Ekle
+                              <Icon name="camera" /> Fotoğraf ekle
                               <input
                                 id={`reply-file-${review.id}`}
                                 type="file"

@@ -227,7 +227,7 @@ export default function YakinimdaPage() {
 
   if (locationLoading || error) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-ink-950 px-4 py-16 text-gray-100">
+      <div className="min-h-[calc(100vh-4rem)] bg-ink-950 page-glow px-4 py-16 text-gray-100">
         <div className="mx-auto max-w-md">
           <h1 className="display text-3xl sm:text-4xl text-white">Yakınımdaki mekanlar</h1>
           <p role="status" className="mt-3 text-slate-200">
@@ -248,8 +248,8 @@ export default function YakinimdaPage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 pb-20">
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-10 animate-[var(--animate-page-enter)]">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] page-glow text-gray-100 pb-20">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-10">
         {/* ÜST BAŞLIK & KONUM YENİLE */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div>
@@ -277,7 +277,7 @@ export default function YakinimdaPage() {
         {/* MESAFE YARIÇAPI & SIRALAMA */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 mr-1">
+            <span className="text-xs font-semibold text-gray-400 mr-1">
               Mesafe:
             </span>
             {RADIUS_OPTIONS.map((opt) => (
@@ -287,7 +287,7 @@ export default function YakinimdaPage() {
                 onClick={() => setMaxRadius(opt.value)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                   maxRadius === opt.value
-                    ? 'bg-primary-500 text-ink-950 shadow-sm'
+                    ? 'bg-white/20 text-white font-semibold'
                     : 'bg-[var(--color-ink-900)] hover:bg-white/[0.08] text-gray-300 border border-white/10'
                 }`}
               >
@@ -301,19 +301,19 @@ export default function YakinimdaPage() {
               type="button"
               onClick={() => setSortBy('distance')}
               className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-                sortBy === 'distance' ? 'bg-primary-500 text-ink-950 shadow-sm' : 'text-gray-300 hover:text-white'
+                sortBy === 'distance' ? 'bg-white/20 text-white font-semibold' : 'text-gray-300 hover:text-white'
               }`}
             >
-              En Yakın
+              En yakın
             </button>
             <button
               type="button"
               onClick={() => setSortBy('rating')}
               className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-                sortBy === 'rating' ? 'bg-primary-500 text-ink-950 shadow-sm' : 'text-gray-300 hover:text-white'
+                sortBy === 'rating' ? 'bg-white/20 text-white font-semibold' : 'text-gray-300 hover:text-white'
               }`}
             >
-              En Yüksek Puan
+              En yüksek puan
             </button>
           </div>
         </div>
@@ -321,7 +321,7 @@ export default function YakinimdaPage() {
         {/* FİLTRE PANELİ */}
         <div className="glass-panel p-5 sm:p-6 mb-8 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-300">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-300">
               <SlidersHorizontal className="w-3.5 h-3.5 text-secondary-300" />
               <span>Filtrele</span>
             </span>
@@ -339,7 +339,7 @@ export default function YakinimdaPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1.5">
+              <label className="block text-xs font-medium text-gray-400 mb-1.5">
                 Arama
               </label>
               <div className="relative">
@@ -365,7 +365,7 @@ export default function YakinimdaPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1.5">
+              <label className="block text-xs font-medium text-gray-400 mb-1.5">
                 Kategori
               </label>
               <select
@@ -406,7 +406,7 @@ export default function YakinimdaPage() {
             ))}
           </div>
         ) : places.length > 0 ? (
-          <div className="stagger space-y-4">
+          <div className="space-y-4">
             {places.map((place) => {
               const catName = place.category_id ? categoryMap.get(Number(place.category_id)) : null
               const priceLabel = formatPriceRange(place.price_range)
@@ -430,7 +430,7 @@ export default function YakinimdaPage() {
                         )}
                       </div>
 
-                      <h2 className="font-serif text-xl sm:text-2xl text-white group-hover:text-white transition-colors truncate">
+                      <h2 className="font-semibold text-xl sm:text-2xl text-white group-hover:text-white transition-colors truncate">
                         {place.name}
                       </h2>
 
@@ -457,7 +457,7 @@ export default function YakinimdaPage() {
                     {/* Sağ Mesafe & Yol Tarifi Alanı */}
                     <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/10 shrink-0">
                       <div className="sm:text-right">
-                        <div className="font-serif text-2xl sm:text-3xl font-bold text-secondary-300 leading-none">
+                        <div className="font-semibold text-2xl sm:text-3xl text-secondary-300 leading-none">
                           {place.distance_km < 1
                             ? `${Math.round(place.distance_km * 1000)} m`
                             : `${place.distance_km.toFixed(1)} km`}
@@ -472,7 +472,7 @@ export default function YakinimdaPage() {
                         className="btn-secondary btn-sm hover:!border-secondary-400/50 hover:!text-secondary-300"
                       >
                         <Navigation className="w-3.5 h-3.5 text-secondary-300" />
-                        <span>Yol Tarifi</span>
+                        <span>Yol tarifi</span>
                         <ExternalLink className="w-3 h-3 opacity-75" />
                       </a>
                     </div>
@@ -486,7 +486,7 @@ export default function YakinimdaPage() {
             <div className="w-12 h-12 rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 mx-auto mb-3">
               <MapPin className="w-6 h-6" />
             </div>
-            <h3 className="font-serif text-xl text-white">Kriterlere uygun yakın mekan bulunamadı</h3>
+            <h3 className="font-semibold text-xl text-white">Kriterlere uygun yakın mekan bulunamadı</h3>
             <p className="text-xs sm:text-sm text-gray-400 mt-1.5 max-w-md mx-auto leading-relaxed">
               Mesafe yarıçapını artırabilir veya aktif filtreleri sıfırlayarak çevrendeki tüm durakları görebilirsin.
             </p>
@@ -497,7 +497,7 @@ export default function YakinimdaPage() {
                 className="btn-secondary btn-sm mt-5"
               >
                 <X className="w-3.5 h-3.5 text-secondary-300" />
-                <span>Filtreleri Temizle</span>
+                <span>Filtreleri temizle</span>
               </button>
             )}
           </div>

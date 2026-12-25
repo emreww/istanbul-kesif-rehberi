@@ -118,18 +118,7 @@ export default function SifreGuncellePage() {
 
   return (
     <div className="relative min-h-[calc(100vh-4rem)] bg-[var(--color-ink-950)] text-gray-100 flex items-center justify-center px-4 py-12">
-      {/* Boğaz Gecesi ambient ışık katmanı */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 50% 10%, rgba(255, 107, 74, 0.13), transparent 65%), radial-gradient(45% 45% at 80% 80%, rgba(20, 168, 159, 0.09), transparent 65%)',
-          }}
-        />
-      </div>
-
-      <div className="relative z-10 w-full max-w-md animate-[var(--animate-page-enter)]">
+      <div className="relative z-10 w-full max-w-md">
         {/* Üst Geri Dönüş */}
         <div className="mb-5">
           <Link
@@ -137,17 +126,17 @@ export default function SifreGuncellePage() {
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-400 hover:text-white transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Giriş Sayfasına Dön</span>
+            <span>Giriş sayfasına dön</span>
           </Link>
         </div>
 
         <div className="glass-panel p-7 sm:p-9">
           <div className="text-center mb-7">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 mb-4 shadow-[0_0_24px_rgba(255,107,74,0.2)]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-secondary-500/15 border border-secondary-400/35 flex items-center justify-center text-secondary-300 mb-4">
               <KeyRound className="w-6 h-6" strokeWidth={1.9} />
             </div>
             <h1 className="display text-3xl sm:text-4xl text-white">
-              Yeni Şifre Belirle
+              Yeni şifre belirle
             </h1>
             <p className="text-gray-300 text-xs sm:text-sm mt-2 leading-relaxed">
               {mode === 'link'
@@ -167,11 +156,11 @@ export default function SifreGuncellePage() {
                 }}
                 className={`py-2 rounded-full transition-all cursor-pointer ${
                   mode === 'code'
-                    ? 'bg-primary-500 text-ink-950 shadow-sm'
+                    ? 'bg-white/20 text-white font-semibold'
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
-                6 Haneli Kod ile
+                6 Haneli kod ile
               </button>
               <button
                 type="button"
@@ -181,11 +170,11 @@ export default function SifreGuncellePage() {
                 }}
                 className={`py-2 rounded-full transition-all cursor-pointer ${
                   mode === 'link'
-                    ? 'bg-primary-500 text-ink-950 shadow-sm'
+                    ? 'bg-white/20 text-white font-semibold'
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
-                Bağlantı ile Geldim
+                Bağlantı ile geldim
               </button>
             </div>
           )}
@@ -200,7 +189,7 @@ export default function SifreGuncellePage() {
           {basarili ? (
             <div className="bg-secondary-500/15 border border-secondary-400/35 text-secondary-200 p-5 rounded-2xl text-center space-y-2">
               <CheckCircle2 className="w-8 h-8 text-secondary-300 mx-auto" strokeWidth={2} />
-              <p className="font-serif text-lg text-white">Şifren başarıyla güncellendi</p>
+              <p className="font-semibold text-lg text-white">Şifren başarıyla güncellendi</p>
               <p className="text-xs text-secondary-200/80">
                 Giriş sayfasına yönlendiriliyorsun...
               </p>
@@ -212,9 +201,9 @@ export default function SifreGuncellePage() {
                   <div>
                     <label
                       htmlFor="reset-email"
-                      className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                      className="block text-xs font-medium text-gray-300 mb-2"
                     >
-                      E-posta Adresi
+                      E-posta adresi
                     </label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -233,9 +222,9 @@ export default function SifreGuncellePage() {
                   <div>
                     <label
                       htmlFor="reset-code"
-                      className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                      className="block text-xs font-medium text-gray-300 mb-2"
                     >
-                      Maildeki 6 Haneli Kod
+                      Maildeki 6 haneli kod
                     </label>
                     <div className="relative">
                       <Hash className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -258,9 +247,9 @@ export default function SifreGuncellePage() {
               <div>
                 <label
                   htmlFor="new-password"
-                  className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                  className="block text-xs font-medium text-gray-300 mb-2"
                 >
-                  Yeni Şifre
+                  Yeni şifre
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -287,9 +276,9 @@ export default function SifreGuncellePage() {
               <div>
                 <label
                   htmlFor="confirm-password"
-                  className="block text-xs font-medium uppercase tracking-wider text-gray-300 mb-2"
+                  className="block text-xs font-medium text-gray-300 mb-2"
                 >
-                  Yeni Şifre Tekrar
+                  Yeni şifre tekrar
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -319,7 +308,7 @@ export default function SifreGuncellePage() {
                   disabled={yukleniyor}
                   className="btn-primary w-full disabled:opacity-50"
                 >
-                  {yukleniyor ? 'Güncelleniyor...' : 'Şifreyi Güncelle'}
+                  {yukleniyor ? 'Güncelleniyor...' : 'Şifreyi güncelle'}
                 </button>
               </div>
             </form>

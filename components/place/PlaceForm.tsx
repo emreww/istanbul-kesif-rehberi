@@ -7,18 +7,18 @@ import { ILCELER } from '@/lib/districts'
 
 const OZELLIKLER = [
   { value: 'wifi', label: 'Wi-Fi' },
-  { value: 'cocuk-dostu', label: 'Çocuk Dostu' },
-  { value: 'evcil-hayvan-dostu', label: 'Evcil Hayvan Dostu' },
+  { value: 'cocuk-dostu', label: 'Çocuk dostu' },
+  { value: 'evcil-hayvan-dostu', label: 'Evcil hayvan dostu' },
   { value: 'manzara', label: 'Manzara' },
-  { value: 'alkol-servisi', label: 'Alkol Servisi' },
-  { value: 'vejetaryen', label: 'Vejetaryen Seçenek' },
+  { value: 'alkol-servisi', label: 'Alkol servisi' },
+  { value: 'vejetaryen', label: 'Vejetaryen seçenek' },
   { value: 'otopark', label: 'Otopark' },
-  { value: 'acik-alan', label: 'Açık Alan' },
-  { value: 'deniz-kenari', label: 'Deniz Kenarı' },
-  { value: 'canli-muzik', label: 'Canlı Müzik' },
+  { value: 'acik-alan', label: 'Açık alan' },
+  { value: 'deniz-kenari', label: 'Deniz kenarı' },
+  { value: 'canli-muzik', label: 'Canlı müzik' },
   { value: 'rezervasyon', label: 'Rezervasyon' },
-  { value: 'paket-servis', label: 'Paket Servis' },
-  { value: 'vegan-secenek', label: 'Vegan Seçenek' },
+  { value: 'paket-servis', label: 'Paket servis' },
+  { value: 'vegan-secenek', label: 'Vegan seçenek' },
 ]
 
 interface Category {
@@ -104,7 +104,7 @@ export default function PlaceForm() {
       return
     }
 
-    addNotification('Mekan öneriniz alındı! Onay sonrası yayınlanacak.', 'success')
+    addNotification('Mekan öneriniz alındı! onay sonrası yayınlanacak.', 'success')
     router.push('/kesfet')
     router.refresh()
   }
@@ -112,18 +112,18 @@ export default function PlaceForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-6 md:p-8 space-y-6"
+      className="bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 space-y-6"
     >
-      <h2 className="text-2xl font-bold text-gray-100">Yeni Mekan Öner</h2>
+      <h2 className="text-2xl font-bold text-gray-100">Yeni mekan öner</h2>
 
       {error && <p className="text-red-400 text-sm mb-2">{error}</p>}
 
       {/* Temel Bilgiler */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-200">Temel Bilgiler</h3>
+        <h3 className="text-lg font-semibold text-gray-200">Temel bilgiler</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Mekan Adı *</label>
+            <label className="block text-sm font-medium text-gray-300 mb-1">Mekan adı *</label>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="input-field" placeholder="Örn: Karaköy Güllüoğlu" required />
           </div>
           <div>
@@ -158,7 +158,7 @@ export default function PlaceForm() {
           onClick={() => setShowDetails(!showDetails)}
           className="w-full flex items-center justify-between text-left text-lg font-semibold text-gray-200 hover:text-white transition"
         >
-          <span>Detaylı Bilgiler (opsiyonel)</span>
+          <span>Detaylı bilgiler (opsiyonel)</span>
           <span className={`cursor-pointer transform transition-transform ${showDetails ? '-rotate-1' : 'rotate-90'}`}>
             ▼
           </span>
@@ -172,7 +172,7 @@ export default function PlaceForm() {
                 <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} className="input-field" placeholder="Açık adres" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Fiyat Aralığı</label>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Fiyat aralığı</label>
                 <select value={priceRange} onChange={(e) => setPriceRange(e.target.value)} className="input-field">
                   <option value="">Seçiniz</option>
                   <option value="1">₺</option>
@@ -189,7 +189,7 @@ export default function PlaceForm() {
                 <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} className="input-field" placeholder="0xxx xxx xx xx" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Web Sitesi</label>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Web sitesi</label>
                 <input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} className="input-field" placeholder="https://..." />
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function PlaceForm() {
                 <input type="text" value={instagram} onChange={(e) => setInstagram(e.target.value)} className="input-field" placeholder="kullaniciadi" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Çalışma Saatleri</label>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Çalışma saatleri</label>
                 <input type="text" value={workingHours} onChange={(e) => setWorkingHours(e.target.value)} className="input-field" placeholder="Örn: 09:00 - 22:00" />
               </div>
             </div>
@@ -225,8 +225,8 @@ export default function PlaceForm() {
         )}
       </div>
 
-      <button type="submit" disabled={loading} className="w-full py-3 px-4 rounded-md bg-[#FBBF24] hover:bg-[#FCC93F] active:bg-amber-500 disabled:opacity-50 disabled:pointer-events-none text-neutral-950 text-xs sm:text-sm font-bold tracking-wider uppercase transition duration-300 ease-in-out shadow-sm cursor-pointer">
-        {loading ? 'Gönderiliyor...' : 'Mekanı Öner'}
+      <button type="submit" disabled={loading} className="btn-primary w-full">
+        {loading ? 'Gönderiliyor...' : 'Mekanı öner'}
       </button>
     </form>
   )

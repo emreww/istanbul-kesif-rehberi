@@ -6,7 +6,7 @@ import { LEGAL_EMAIL } from '@/components/legal/LegalPage'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata = pageMetadata({
-  title: 'Sık Sorulan Sorular',
+  title: 'Sık sorulan sorular',
   description: 'Üyelik, mekan bilgileri, puanlar, rota ve konum paylaşımı hakkında sık sorulan sorular.',
   path: '/sss',
 })

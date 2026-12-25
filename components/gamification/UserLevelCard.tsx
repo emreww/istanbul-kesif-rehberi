@@ -37,9 +37,9 @@ export default function UserLevelCard({
   }
 
   return (
-    <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-2xl">
+    <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
       <div className="flex items-center gap-4 mb-4">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500/20 to-amber-500/20 border border-white/10 flex items-center justify-center text-3xl">
+        <div className="w-16 h-16 rounded-2xl bg-ink-700 border border-white/10 flex items-center justify-center text-3xl">
           <Icon name={level.icon} />
         </div>
         <div>
@@ -56,12 +56,12 @@ export default function UserLevelCard({
         <div className="flex justify-between text-xs text-gray-400 mb-1.5">
           <span>İlerleme</span>
           <span>
-            {isMaxLevel ? 'Maksimum Seviye!' : `Sonraki seviyeye ${xpToNext} XP`}
+            {isMaxLevel ? 'Maksimum seviye!' : `Sonraki seviyeye ${xpToNext} XP`}
           </span>
         </div>
         <div className="w-full bg-white/5 rounded-full h-3 border border-white/10 overflow-hidden">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-primary-500 to-amber-500"
+            className="h-full rounded-full bg-ink-700"
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 1.2, ease: 'easeOut' }}
@@ -99,7 +99,7 @@ export default function UserLevelCard({
 
       {/* All Levels Preview */}
       <div className="mt-5 pt-4 border-t border-white/5">
-        <div className="text-xs font-semibold text-gray-400 mb-3 uppercase tracking-wider">Tüm Seviyeler</div>
+        <div className="text-xs font-semibold text-gray-400 mb-3 ">Tüm seviyeler</div>
         <div className="flex flex-wrap gap-2">
           {LEVELS.map((l) => (
             <div

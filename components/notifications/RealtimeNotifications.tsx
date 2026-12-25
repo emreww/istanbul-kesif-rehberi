@@ -108,7 +108,7 @@ export default function RealtimeNotifications() {
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 50 }}
-            className={`px-4 py-3 rounded-xl shadow-2xl text-white flex items-center gap-2 ${
+            className={`px-4 py-3 rounded-xl text-white flex items-center gap-2 ${
               notification.type === 'success'
                 ? 'bg-green-600'
                 : notification.type === 'warning'
